@@ -446,6 +446,11 @@ Větev `claude/nove-podnety-zlepseni-bba235`, vydáno v 0.9.7 (do té doby CHANG
 - **Známé omezení:** `mapa` drží jeden rozsah snímků na písmeno. Roční rejstříky (písmeno roztroušené po knize) se řeší deníkem a označením písmene až po projití všech ročníků. Víc rozsahů na písmeno, až to bude potřeba.
 - **Limity:** výchozí stropy týden do ~98 %, pětihodinové okno neplánovat přes ~90 %, nedá-li uživatel jiné (stropy uživatel používá ve svém projektu). Claude stav limitů nevidí (`/usage` ukazuje čísla uživateli), proto se ptá před kolem a po první dávce, nemá-li nástroj. **Zavržené:** pevný strop na kolo bez ptaní (neví, kolik už je vyčerpáno).
 
+## Vydání 0.9.9 (2026-11-28)
+
+- **Číslo 0.9.9 zvolil uživatel.** Claude doporučoval 0.11.0 (nové funkce zvedají `Y`), ale ukázalo se, že upstream `sarsonj/rodokmen-skill` má tagy `v0.10.0` až `v0.11.1` (`git ls-remote --tags upstream`), takže by se 0.10.x i 0.11.x střetly; 0.9.8 se přeskočila. `docs/vydani.md` teď řadu upstreamových tagů uvádí a odkazuje na ověření.
+- **Vydávalo se z větve s nevydanou prací, ne z `main`:** `chore/release-0.9.9` vznikla z `feat/rejstrik-po-pismenech` (nesla i `feat/knihy-slozka`), protože ty větve nebyly pushnuté. PR #16, merge `a9c244a`, tag a vydání `v0.9.9`.
+
 ## Vějíř s jiným předkem uprostřed (2026-11-28)
 
 Uživatel se zeptal, jestli jde vějíř vygenerovat i pro jiné osoby než výchozí; po rozboru zvolil doporučenou variantu.

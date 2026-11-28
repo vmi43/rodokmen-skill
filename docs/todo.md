@@ -88,7 +88,6 @@ Rešerše: stažen a přečten celý upstream `dejiny-domu-skill` (0.5.0, větev
 ## Po vydání 0.9.5 (2026-11-24): co zbývá (rozhodnuto, viz `docs/decisions.md`, „Vydání 0.9.5: zkouška indexu…“)
 
 - **Krok „index před knihou“ je zapsaný v 0.9.6 (2026-11-24) bez opakované zkoušky; zda ho Claude podle `SKILL.md` opravdu použije, ověř při příštím hledání v projektu s indexem (v přepisu hledej `indexy.py hledej` před čtením knihy) a výsledek dopiš do `decisions.md`.**
-- **`LICENSE`: druhý řádek s uživatelovým copyrightem** (rozhodl uživatel), pod původní „Copyright (c) 2026 Jindřich Šaršon“, který zůstane: `Copyright (c) 2026 Vaclav Miller`. Udělat v dalším PR; číslo verze to nevyžaduje.
 - **Pilotní řádky rejstříku 3823 (F): 44 × 42.** Deník č. 227 uvádí 42 řádků, v `data/indexy/85cf0e6e.tsv` je 44. Skill tvrdí, že pilotní soubor jich měl 44 a deník se spletl; ověřit `awk 'END{print NR-1}' pracovni/index_3823/index_F.tsv` v projektu. Je-li výsledek 42, dohledat dva řádky navíc.
 - **Návrhy z poznámek uživatele, neprovedené:** `indexy.py` s importem z jednoduchého TSV (pilot byl ručně přepsaný TSV a převáděl se skriptem); hledat kmen příjmení je od 0.9.5 vyřešeno v nástroji, nápověda a upozornění k `--typ` a řádkům `I` od 2026-11-28 (CHANGELOG „Nevydáno“).
 
@@ -112,5 +111,12 @@ Kód (`indexy.py mapa`/`prepsano`, evidence `<klíč>.pismena.json`, kontrola v 
 - **neověřeno na živém projektu:** že Claude podle `SKILL.md` před knihou najde rejstřík, zmapuje písmena a přepíše jen písmeno hledaného příjmení, a že se před kolem zeptá na stav limitů; při první zkoušce zapsat do `decisions.md` cenu mapy a jednoho písmene;
 - **známé omezení:** `mapa` drží jeden rozsah snímků na písmeno; u ročních rejstříků (písmeno po celé knize) doplnit víc rozsahů, až to bude na skutečné knize potřeba.
 
+## Vějíř s rodičem nebo prarodičem uprostřed: vydat a ověřit (provedeno 2026-11-28, větev `feat/vejir-stred`)
+
+Kód, testy a návody jsou hotové a commitnuté (`fd82276`); rozhodnutí v `decisions.md`, „Vějíř s jiným předkem uprostřed“; CHANGELOG „Nevydáno“. Větev není pushnutá. Zbývá:
+- PR do `main` a vydání s příští verzí (`docs/vydani.md`);
+- **neověřeno:** stránka vějíře s výběrem „Uprostřed“ na mobilní šířce (lišta se zalamuje, výběr má `max-width: 52vw`); v prohlížeči ověřeno jen na počítači na ukázkovém projektu;
+- **neověřeno na živém projektu:** `npm run data` vyrobí `web/public/vejir/2–7.svg` a výběr funguje i za přihlášením (nginx / Cloudflare / Netlify).
+
 ## Parkované v session
-- **Ověřit, že nainstalovaný plugin běží ve verzi 0.9.7** (2026-11-27): po `git pull` a `/reload-plugins` má hlavní checkout `shared/VERZE` 0.9.7, ale `~/.claude/plugins/installed_plugins.json` dál uvádí 0.9.6. Nevíme, jestli je to jen zastaralý údaj (plugin se čte ze složky), nebo se nová verze nenačetla. Ověřit v příští session v projektu (Claude by měl hlásit 0.9.7); podle výsledku opravit kontrolu v `docs/vydani.md`, *Ověření*, nebo postup v kroku 9.
+- **Ověřit, že nainstalovaný plugin běží ve verzi 0.9.7** (2026-11-27): po `git pull` a `/reload-plugins` má hlavní checkout `shared/VERZE` 0.9.7, ale `~/.claude/plugins/installed_plugins.json` dál uvádí 0.9.6. Nevíme, jestli je to jen zastaralý údaj (plugin se čte ze složky), nebo se nová verze nenačetla. Od 2026-11-28 je vydaná 0.9.9 a hlavní checkout má `shared/VERZE` 0.9.9 (`git pull` udělal Claude, `/reload-plugins` je na uživateli). Ověřit v příští session v projektu (Claude by měl hlásit 0.9.9); podle výsledku opravit kontrolu v `docs/vydani.md`, *Ověření*, nebo postup v kroku 9.
