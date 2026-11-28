@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Vějíř předků (360°) z data/osoby.py jako SVG.
 Použití: fan_chart.py <out_dir>                         (plakát: SVG + HTML s nadpisem a legendou, PNG přes Chrome, je-li k dispozici)
+         fan_chart.py <out_dir> --stred <číslo>         (plakát s předkem <číslo> uprostřed, třeba 4 = otcův otec;
+                                                          soubory rodokmen_vejir_<číslo>.*, hlavní plakát se nepřepíše)
          fan_chart.py <out_file.svg> --web <hrefs.json>  (holé klikací SVG pro web – volá ho export_web.py)"""
 import html, itertools, json, math, os, re, subprocess, sys
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
@@ -8,9 +10,27 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
         _s.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(ROOT, "vystupy")
+
+
+def _volba(jmeno):
+    """Hodnota volby `--jmeno hodnota`, nebo None."""
+    if jmeno not in sys.argv:
+        return None
+    i = sys.argv.index(jmeno)
+    if i + 1 >= len(sys.argv):
+        sys.exit(f"Chybí hodnota za {jmeno}.")
+    return sys.argv[i + 1]
+
+
+_hodnoty = {i + 1 for i, a in enumerate(sys.argv) if a in ("--web", "--stred")}
+_pozicni = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith("--") and i not in _hodnoty]
+OUT = os.path.abspath(_pozicni[0]) if _pozicni else os.path.join(ROOT, "vystupy")
 WEB = "--web" in sys.argv
-HREFS = {int(k): v for k, v in json.load(open(sys.argv[sys.argv.index("--web") + 1])).items()} if WEB else {}
+HREFS = {int(k): v for k, v in json.load(open(_volba("--web"))).items()} if WEB else {}
+_stred = _volba("--stred")
+if _stred is not None and not _stred.isdigit():
+    sys.exit(f"--stred chce číslo předka podle data/osoby.py (2 = otec, 3 = matka, 4 = otcův otec…), ne „{_stred}“.")
+STRED = int(_stred) if _stred is not None else 1
 CHROME = next((c for c in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
                            "C:/Program Files/Google/Chrome/Application/chrome.exe",
                            "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
@@ -80,7 +100,42 @@ def gen(k):
     return k.bit_length() - 1
 
 
-SAME = ns.get("SAME", {})
+def _canon(k, same):
+    for j in range(gen(k) + 1):
+        if (k >> j) in same:
+            return _canon((same[k >> j] << j) | (k & ((1 << j) - 1)), same)
+    return k
+
+
+def preciluj(stred, p, lines, same, hrefs):
+    """Přečísluje rodokmen tak, aby předek `stred` měl číslo 1: jeho otec 2, matka 3… Předek k z jeho větve
+    dostane číslo (1 << g) | (k & ((1 << g) - 1)), kde g je o kolik generací je nad `stred`.
+    Zrcadlení (SAME) uvnitř větve zůstane zrcadlením; větev zrcadlená odjinud se do nového čísla zkopíruje."""
+    gs = gen(stred)
+    mimo = lambda k: gen(k) < gs or (k >> (gen(k) - gs)) != stred
+    nove = lambda k: (1 << (gen(k) - gs)) | (k & ((1 << (gen(k) - gs)) - 1))
+    stare = lambda m: (stred << gen(m)) | (m & ((1 << gen(m)) - 1))
+    same2 = {nove(b): nove(a) for b, a in same.items() if not mimo(b) and not mimo(a)}
+    p2, hrefs2 = {}, {}
+    for m in range(1, 1 << len(RINGS)):
+        k = stare(m)
+        if k in p and k not in same:
+            p2[m] = p[k]
+        elif _canon(m, same2) == m and _canon(k, same) in p:   # data zrcadlená z místa mimo větev
+            p2[m] = p[_canon(k, same)]
+        else:
+            continue
+        if _canon(k, same) in hrefs:
+            hrefs2[m] = hrefs[_canon(k, same)]
+    # rody (8–15) mají smysl jen ve stejné generaci; u jiného středu se legenda rodů vynechá
+    lines2 = {nove(k): v for k, v in lines.items() if not mimo(k) and gen(nove(k)) == 3}
+    return p2, lines2, same2, hrefs2
+
+
+if STRED != 1:
+    if _canon(STRED, SAME) not in P or P[_canon(STRED, SAME)].get("st") == "unk":
+        sys.exit(f"Předek číslo {STRED} v data/osoby.py není (nebo je neznámý); uprostřed vějíře musí být známá osoba.")
+    P, LINES, SAME, HREFS = preciluj(STRED, P, LINES, SAME, HREFS)
 VLASTNI = set(P) - set(SAME)   # osoby bez zrcadlených kopií – pro statistiku
 
 
@@ -312,9 +367,10 @@ if WEB:
     print(OUT, len(links), "odkazů")
     sys.exit(0)
 os.makedirs(OUT, exist_ok=True)
-svg_path = os.path.join(OUT, "rodokmen_vejir.svg")
-html_path = os.path.join(OUT, "rodokmen_vejir.html")
-png_path = os.path.join(OUT, "rodokmen_vejir.png")
+_jmeno = "rodokmen_vejir" if STRED == 1 else f"rodokmen_vejir_{STRED}"
+svg_path = os.path.join(OUT, _jmeno + ".svg")
+html_path = os.path.join(OUT, _jmeno + ".html")
+png_path = os.path.join(OUT, _jmeno + ".png")
 open(svg_path, "w", encoding="utf-8", newline="\n").write(svg)
 open(html_path, "w", encoding="utf-8", newline="\n").write(f'<!doctype html><meta charset="utf-8"><style>html,body{{margin:0;background:#FBF8F2}}</style>{svg}')
 import shutil, tempfile

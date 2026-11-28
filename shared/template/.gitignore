@@ -16,6 +16,7 @@ web/src/data/site.json
 web/src/generated/
 web/public/img/
 web/public/zdroje/
+web/public/vejir/
 web/public/prihlaseni.html
 web/nginx.conf
 web/netlify/edge-functions/

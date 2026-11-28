@@ -6,6 +6,12 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## Nevydáno
+
+**Novinky**
+- Na stránce s vějířem jde vybrat, kdo je uprostřed: výchozí osoba, rodiče nebo prarodiče. Jejich vějíře se vyrobí při `npm run data` a načtou se až po výběru.
+- Vějíř předků jako plakát i pro jiného předka než výchozí osobu: `fan_chart.py vystupy/ --stred 4` dá doprostřed třeba dědečka (číslo 4) a uloží `rodokmen_vejir_4.*` vedle hlavního plakátu.
+
 ## 0.9.9 – 28. 11. 2026
 
 **Novinky**

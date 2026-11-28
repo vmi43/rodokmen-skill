@@ -445,3 +445,12 @@ Větev `claude/nove-podnety-zlepseni-bba235`, vydáno v 0.9.7 (do té doby CHANG
 - **Jiné tvary počátečního písmene** (V/W, Č/C/Cz/Tsch, Š/Ž/Sch, I/J/Y …) `hledej` jen připomene, jsou-li zmapované; výčet je vodítko, ne úplný.
 - **Známé omezení:** `mapa` drží jeden rozsah snímků na písmeno. Roční rejstříky (písmeno roztroušené po knize) se řeší deníkem a označením písmene až po projití všech ročníků. Víc rozsahů na písmeno, až to bude potřeba.
 - **Limity:** výchozí stropy týden do ~98 %, pětihodinové okno neplánovat přes ~90 %, nedá-li uživatel jiné (stropy uživatel používá ve svém projektu). Claude stav limitů nevidí (`/usage` ukazuje čísla uživateli), proto se ptá před kolem a po první dávce, nemá-li nástroj. **Zavržené:** pevný strop na kolo bez ptaní (neví, kolik už je vyčerpáno).
+
+## Vějíř s jiným předkem uprostřed (2026-11-28)
+
+Uživatel se zeptal, jestli jde vějíř vygenerovat i pro jiné osoby než výchozí; po rozboru zvolil doporučenou variantu.
+
+- **Jen předek výchozí osoby, volbou `fan_chart.py --stred N`.** Předci jsou v `data/osoby.py` číslovaní Kekulého čísly od osoby 1, takže větev předka N se jen přečísluje (předek k nad N dostane `(1 << g) | (k & ((1 << g) - 1))`). Zrcadlení (`SAME`) uvnitř větve zůstane, větev zrcadlená odjinud se zkopíruje.
+- **Zavrženo:** vějíř pro manžela nebo jinou rodinu v témž projektu. Jejich předci v datech nejsou (`SIDE` má jen krátký popis bez předků) a víc rodokmenů v jednom projektu by byla velká změna datového modelu; pro jinou rodinu je samostatný projekt. Vějíř pro sourozence by byl totožný, jen s jiným jménem uprostřed – nedělá se.
+- **Soubory `rodokmen_vejir_<N>.*`**, aby plakát předka nepřepsal hlavní plakát. Legenda rodů se u jiného středu vynechá (rody jsou osm pradědečků výchozí osoby a u jiného středu leží v jiném prstenci); počet zápisů v podtitulu zůstává za celý projekt.
+- **Na webu výběr „Uprostřed“ pro rodiče a prarodiče (2–7)** (rozhodl uživatel: stačí on a dvě generace zpět). Vějíře předgeneruje `export_web.py` týmž `fan_chart.py --stred` do `web/public/vejir/<číslo>.svg` a stránka je načte až po výběru (jeden má gzip ~13 KB). Zavrženo kreslení vějíře v prohlížeči (JavaScript): kreslení by existovalo dvakrát a rozešlo by se. Brána přihlášení chrání `.svg` stejně jako zbytek webu.

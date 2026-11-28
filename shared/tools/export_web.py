@@ -4,7 +4,7 @@
 Čte data/osoby.py (bez něj jen dějiny domu), data/domy.py (jen je-li; dějiny domu a obce, viz domy_web.py),
 data/mapy.json, data/zaznamy.json, data/svazky.json, data/prepisy.json, data/zvyrazneni.json,
 data/mista.json, data/web.json, data/dokumenty.json a markdownové poznámky. Zapisuje
-web/src/data/site.json, web/src/generated/*, web/public/{img,zdroje}, web/public/prihlaseni.html,
+web/src/data/site.json, web/src/generated/*, web/public/{img,zdroje,vejir}, web/public/prihlaseni.html,
 web/nginx.conf a web/netlify/edge-functions/brana.js.
 
 Spouští se z web/ příkazem `npm run data` (nebo přímo `python3 -I tools/export_web.py`, na Windows `python -I -X utf8 …`).
@@ -469,6 +469,19 @@ def main():
         json.dump({k: f"/osoba/{s}/" for k, s in slugs.items()}, open(hrefs, "w", encoding="utf-8", newline="\n"))
         subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(TOOLS, "fan_chart.py"),
                         os.path.join(gen_dir, "fan.svg"), "--web", hrefs], check=True, capture_output=True)
+    VZTAH = {2: "otec", 3: "matka", 4: "otcův otec", 5: "otcova matka", 6: "matčin otec", 7: "matčina matka"}
+    # vějíře rodičů a prarodičů (2–7): stránka vějíře mezi nimi přepíná a načítá je až na vyžádání
+    fan_dir = os.path.join(WEB, "public", "vejir")
+    os.makedirs(fan_dir, exist_ok=True)
+    fan_keys = [k for k in range(2, 8) if have_people and k in P and k in slugs and P[k].get("st") != "unk"]
+    for old in os.listdir(fan_dir):
+        if old.endswith(".svg") and old[:-4] not in {str(k) for k in fan_keys}:
+            os.remove(os.path.join(fan_dir, old))
+    for k in fan_keys:
+        subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(TOOLS, "fan_chart.py"),
+                        os.path.join(fan_dir, f"{k}.svg"), "--web", hrefs, "--stred", str(k)], check=True, capture_output=True)
+    write(os.path.join(gen_dir, "fan_stredy.json"),
+          json.dumps([dict(k=k, name=f'{P[k]["n"]} ({VZTAH[k]})') for k in fan_keys], ensure_ascii=False) + "\n")
 
     gated = login_files(cfg)
 

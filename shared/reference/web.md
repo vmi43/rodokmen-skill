@@ -104,8 +104,17 @@ Styly `web/src/styles/global.css` (barvy v `:root`), rozložení `web/src/layout
 Barvy rodů jsou v `tools/export_web.py` (`LINE_COLORS`) a `tools/fan_chart.py` (`BASE`). Upravuj jen na přání uživatele
 a po úpravě zkontroluj web na mobilu i počítači.
 
+Stránka vějíře má výběr „Uprostřed“: výchozí osoba, rodiče a prarodiče (čísla 2–7, jen známí). Jejich vějíře vyrobí
+`export_web.py` do `web/public/vejir/<číslo>.svg` (mimo git) a stránka je načte až po výběru. Vzdálenější předek jen
+jako plakát (níž).
+
 ## Vějíř jako plakát
 `python3 -I tools/fan_chart.py vystupy/` → SVG a HTML (a PNG, je-li nainstalovaný Google Chrome, na Windows i Microsoft Edge) k tisku.
+
+Vějíř jiného předka (třeba pro dědečka jako dárek): `python3 -I tools/fan_chart.py vystupy/ --stred 4` dá doprostřed
+předka číslo 4 z `data/osoby.py` (2 = otec, 3 = matka, 4 = otcův otec…) a uloží `rodokmen_vejir_4.*`; hlavní plakát
+se nepřepíše. Legenda rodů se u jiného středu vynechá (rody jsou pradědečkové výchozí osoby), počet zápisů v podtitulu
+je za celý projekt. Manžel nebo jiná rodina takhle nejde, jejich předci v `osoby.py` nejsou – na to je samostatný projekt.
 
 ## Aktualizace staršího projektu
 Znovu spusť `python3 -I SHARED_DIR/tools/novy_projekt.py <složka projektu>`. Data (`data/`, výřezy) zůstanou. Projekt má
