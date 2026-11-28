@@ -99,18 +99,16 @@ rychlý průchod celou knihou (narození, sňatky, úmrtí) přes pomocníka na 
 použije před hledáním jména. Při příští „domácí“ knize to zkus a dopiš do `decisions.md`, co se ukázalo (cena, přesnost čtení, počet
 „?“). **Odesílání** (`prispevek.py`): živě neověřené. První odeslání udělej malé (pár řádků) a zkontroluj výsledný pull request v `pe-pan/matriky-index`; ověř, že schránka přijme `cetl` s „(z rodokmenu)“ a že přijde odkaz na PR. Zvážit až po zkušenosti: hledání i v komunitním indexu (`sdileni.py kniha`) přímo z `indexy.py hledej`.
 
-## Celé knihy do složky `knihy/`: vydat a ověřit na živém projektu (provedeno 2026-11-28, větev `feat/knihy-slozka`)
+## Celé knihy do složky `knihy/`: ověřit na živém projektu (vydáno v 0.9.9, 2026-11-28)
 
-Kód, testy a návody jsou hotové (rozhodnutí i provedení v `decisions.md`, „Celé knihy do složky `knihy/`“; CHANGELOG „Nevydáno“). Zbývá:
-- vydání (`docs/vydani.md`); uživatel 2026-11-28 vydání odložil („zatím nevydávat“). Číslo verze nerozhodnuto: nová funkce by zvedla `Y` na 0.10.0, ale tag `v0.10.0` už je v lokálním repozitáři z upstreamu (`sarsonj`), takže Claude doporučil **0.11.0** (bez střetu tagu, semver přeskočení dovoluje). Větev (nepushnutá) nese i `3fbdc66` (`pomucka.py` stejnojmenné obce, `indexy.py --typ` a řádky `I`) a `547984e` (poznámky uživatele: eBadatelna, mapa rejstříku, genitiv); vše v CHANGELOG „Nevydáno“;
+Kód, testy a návody jsou hotové (rozhodnutí i provedení v `decisions.md`, „Celé knihy do složky `knihy/`“). **Vydáno 2026-11-28 jako 0.9.9** (PR #16, merge `a9c244a`, tag a vydání `v0.9.9` na `vmi43/rodokmen-skill`) spolu s rejstříkem po písmenech, `pomucka.py` (stejnojmenné obce), `indexy.py --typ` a poznámkami o eBadatelně a genitivu. Číslo 0.9.9 zvolil uživatel; 0.10.x a 0.11.x by se střetly s tagy upstreamu `sarsonj` (ten má k 2026-11-28 až `v0.11.1`). Zbývá:
 - **neověřeno na živé pomůcce NAD 190:** seskupení `pomucka.py hledej` podle místa, okresu a fary (jen testy); vyzkoušet na obci, u které se dřív vypsala cizí stejnojmenná obec první;
 - **neověřeno na živém projektu:** aktualizace uživatelova projektu (116 knih, 35 GB) – po ní zkontrolovat výpis přesunutých knih, `git status` (knihy nesmí být v gitu), upozornění `kontrola.py` a nabídnout přepsání starých cest v `data/`;
 - při příštím zápisu ověřit, že Claude podle `SKILL.md` píše vstupy do `pracovni/_vstupy/`.
 
-## Rejstřík po písmenech: vydat a ověřit na živém projektu (provedeno 2026-11-28, větev `feat/rejstrik-po-pismenech`)
+## Rejstřík po písmenech: ověřit na živém projektu (vydáno v 0.9.9, 2026-11-28)
 
-Kód (`indexy.py mapa`/`prepsano`, evidence `<klíč>.pismena.json`, kontrola v `kontrola.py`), test a návody jsou hotové a commitnuté (`3d4e6bf`); rozhodnutí v `decisions.md`, „Rejstřík po písmenech podle potřeby, hlídání limitů“. Větev vychází z `feat/knihy-slozka` (nepushnutá), vydává se tedy spolu s ní (viz předchozí sekce, číslo verze nerozhodnuto). Zbývá:
-- push, PR a vydání (`docs/vydani.md`, `gh` vždy s `--repo vmi43/rodokmen-skill`);
+Kód (`indexy.py mapa`/`prepsano`, evidence `<klíč>.pismena.json`, kontrola v `kontrola.py`), test a návody jsou hotové (`3d4e6bf`) a vydané v 0.9.9 (viz předchozí sekce); rozhodnutí v `decisions.md`, „Rejstřík po písmenech podle potřeby, hlídání limitů“. Zbývá:
 - **neověřeno na živém projektu:** že Claude podle `SKILL.md` před knihou najde rejstřík, zmapuje písmena a přepíše jen písmeno hledaného příjmení, a že se před kolem zeptá na stav limitů; při první zkoušce zapsat do `decisions.md` cenu mapy a jednoho písmene;
 - **známé omezení:** `mapa` drží jeden rozsah snímků na písmeno; u ročních rejstříků (písmeno po celé knize) doplnit víc rozsahů, až to bude na skutečné knize potřeba.
 
