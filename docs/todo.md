@@ -92,7 +92,7 @@ Rozdělaná práce, která se dokončuje jako první. Leží na větvi `feat/ups
 **Co přerušilo a co se udělalo.** Přerušení kvůli délce session (práh kontextu). Uživatel zvolil skupinu 2 (nové funkce) před opravou brzdy a ověřením skupiny 1. **Skupina 2 je hotová, ale necommitnutá** – necommitnuté soubory jsou všechny její: `shared/tools/{mapa_knihy,kontrola,zapis,export_web,ged_export}.py`, nový `shared/tools/folio.py`, `shared/reference/{data,instalace,matriky}.md`, `shared/template/data/osoby.py`, `shared/template/ukazka/osoby.py` (jen čárky u 176 sňatků), `shared/template/web/package.json`, `shared/template/web/scripts/data.mjs`, `skills/rodokmen/SKILL.md`, `tests/kontrola/test_cisla.py`, `tests/podminky/test_zapis.py`, nové `tests/folio/`, `tests/mapa/`, plus zápis v `docs/decisions.md` a `docs/todo.md`. Nic rozbitého: `test_sloupce` 7/7, `test_folio` 10/10, `test_cisla` 88/88, `test_zapis` 25/25, `test_ged_export` 26/26, `tests/podminky/*` rc=0, `test_export_domy` rc=0, export webu na ukázce rc=0. Mimo sandbox nespuštěno `test_verze`, `test_overit`, `test_cloudflare` (bind portu).
 
 **Zbývající položky:**
-- **Commit skupiny 2.** Uživatel ho ještě neodsouhlasil. Doporučení: jeden commit `feat: adopt upstream new features from sarsonj 0.10.1-0.12.1` s vyjmenovanými cestami výš (vč. `docs/decisions.md`, `docs/todo.md`), přes `git commit -o -- <cesty>`, jen na výslovný pokyn.
+- ~~Commit skupiny 2~~ – hotovo 2026-12-06 (`c90bb41`, zápis přerušení `db813ba`).
 - **Převzít pravidlo „Záporný výsledek pomocníka jen s dokladem“** z upstreamového `SKILL.md` (0.10.2; hledej v `git show upstream/main:skills/rodokmen/SKILL.md` text „Záporný výsledek pomocníka“): chybné „není“ od pomocníka schová předka natrvalo, proto přijmout jen s prvním a posledním jménem a rozsahem dat u každého snímku, se snímky ve zvětšení, s překryvem úseků; v deníku rozlišit „s dokladem“ a „orientačně“; čtení knihy bez rejstříku silnějšímu modelu. Varianty: převzít do našeho odstavce o pomocnících v `SKILL.md` (doplní pravidlo o rejstříku po sloupcích, `SKILL.md` naroste asi o 600 znaků), nebo nepřebírat. **Doporučení: převzít**, protože jde o stejnou třídu chyby jako „v rejstříku není“, kterou skupina 2 řeší. Uživatel se k tomu ještě nevyjádřil.
 - Dál podle sekce „Přebírání … 0.10.0 → 0.12.1“: oprava brzdy u `slusne.py curl -L`, ověření skupin 1 a 2, skupina 3, skupina 4, číslo vydání.
 
@@ -100,7 +100,7 @@ Rozdělaná práce, která se dokončuje jako první. Leží na větvi `feat/ups
 
 **Rozhodnuté v běhu:** pořadí skupina 2 před brzdou (uživatel); co se ze skupiny 2 převzalo a co ne – `docs/decisions.md`, „Přebírání … skupina 2: nové funkce (2026-12-05)“.
 
-**Jak pokračovat:** ukaž uživateli `git status --short` a navrhni commit skupiny 2 (první položka); po něm se zeptej na pravidlo o záporném výsledku pomocníka. Pak pokračuj podle sekce „Přebírání … 0.10.0 → 0.12.1“ – uživateli nabídni jako další opravu brzdy u `curl -L`. Blok smaž, až jsou obě první položky vyřízené (zbytek žije v té sekci).
+**Jak pokračovat:** zeptej se uživatele na pravidlo o záporném výsledku pomocníka (druhá položka). Pak pokračuj podle sekce „Přebírání … 0.10.0 → 0.12.1“ – uživateli nabídni jako další opravu brzdy u `curl -L`. Blok smaž, až je vyřízená i druhá položka (zbytek žije v té sekci).
 
 ## Po vydání 0.9.5 (2026-11-24): co zbývá (rozhodnuto, viz `docs/decisions.md`, „Vydání 0.9.5: zkouška indexu…“)
 
