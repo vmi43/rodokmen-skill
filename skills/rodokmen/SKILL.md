@@ -210,6 +210,11 @@ Na velké kolo (např. „projdi 5 svazků a najdi všechny Nováky“) můžeš
 Každému dej přesné zadání (svazek, snímky, koho hledat, formát výsledku: klíč, snímek, souřadnice zápisu, přepis)
 a pravidla výše. Pomocník píše jen do `pracovni/pom_<větev>/`, **do `data/` nikdy**. Zapisuješ ty.
 Ať zmíní i zjevně související výskyty (viz krok 6 výše). Rejstřík ať čte po sloupcích (`mapa_knihy.py … --sloupce`, `reference/matriky.md` → Čtení písma) – jeho „v rejstříku není“ bez toho neber jako výsledek. Výstupy pomocníků v `pracovni/` nemaž, dokud nejsou vytěžené.
+**Záporný výsledek pomocníka („prošel jsem snímky 20–60, není tam“) přijmi jen s dokladem** – chybné „není“ schová předka
+natrvalo. Doklad je řádek v `postup.md` u každého snímku (viz níž), čtený ve zvětšení; navazující úseky ať se o snímek
+překrývají. Do zadání napiš strukturu pramene (co je v kterém sloupci, jestli je rejstřík jen zemřelých, nebo společný).
+V deníku rozliš úsek prošlý **s dokladem** a jen **orientačně** – „znovu nehledat“ platí jen pro první. Čtení knihy bez
+rejstříku (hledání naslepo) dej silnějšímu modelu.
 **Jejich čtení vždy ověř sám na snímku** (`python3 -I tools/overit.py <snímek> x0,y0,x1,y1 pracovni/over`, souřadnice jako zlomky 0–1 šířky a výšky, ne pixely, rozdělí zápis
 na dvě čitelné poloviny), než ho zapíšeš jako `doc`. Uživateli to vysvětli správně: pomocníci nečtou hůř, je to stejný
 model. Jde o princip čtyř očí a pomocník nemá kontext (dvě rodiny stejného jména ve vsi, dva Janové na statku).

@@ -13,7 +13,7 @@ bez sítě nebo při chybě se ho prostě nezeptá. Poslední řádek začíná 
 Kopie v tools/ projektu najde nainstalovaný plugin sama (registr pluginů Claude Code).
 Kód je vždy 0 (kontrola nesmí zastavit práci).
 """
-import json, os, re, sys, time, urllib.request
+import glob, json, os, re, sys, time, urllib.request
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo kontroly (jinak by „--help“ bral jako složku projektu)
     print(__doc__.strip())
     sys.exit(0)   # kód vždy 0, viz výše
@@ -94,7 +94,34 @@ def nainstalovany(projekt_dir):
         verze = cti(os.path.join(cesta, "VERZE")) or z.get("version")
         if cislo(verze):
             return verze, cesta
-    return None, None
+    return desktop()
+
+
+def desktop():
+    """Plugin v aplikaci Claude desktop, který není v registru Claude Code – macOS ~/Library/Application Support/
+    Claude/local-agent-mode-sessions/<účet>/<session>/rpm/plugin_…, Windows %LOCALAPPDATA%\\Claude-Data\\claude_…\\
+    rpm\\…\\plugin_… (podle upstreamu, #186). Náš plugin pozná podle skills/rodokmen/SKILL.md; vrátí nejvyšší
+    nalezenou verzi a cestu ke složce shared/, jinak (None, None)."""
+    home = os.path.expanduser("~")
+    zaklady = [os.path.join(os.environ[k], j) for k, j in (("LOCALAPPDATA", "Claude-Data"), ("APPDATA", "Claude"))
+               if os.environ.get(k)]
+    zaklady += [os.path.join(home, "Library", "Application Support", j) for j in ("Claude-Data", "Claude")]
+    nalez = []
+    for z in dict.fromkeys(zaklady):
+        if not os.path.isdir(z):
+            continue
+        for vzor in ("*/rpm/plugin_*", "*/rpm/*/plugin_*", "*/rpm/*/*/plugin_*", "*/*/*/rpm/plugin_*"):
+            for d in glob.glob(os.path.join(z, vzor)):
+                if not os.path.isfile(os.path.join(d, "skills", "rodokmen", "SKILL.md")):
+                    continue
+                cesta = os.path.join(d, "shared")
+                v = cti(os.path.join(cesta, "VERZE"))
+                if cislo(v):
+                    nalez.append((cislo(v), v, cesta))
+    if not nalez:
+        return None, None
+    _, v, d = max(nalez)
+    return v, d
 
 
 def main():

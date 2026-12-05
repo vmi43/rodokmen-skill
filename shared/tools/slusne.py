@@ -611,12 +611,102 @@ def _curl_adresy(args):
     return out
 
 
+_CURL_DATA = {"--data", "--data-raw", "--data-binary", "--data-urlencode", "--data-ascii", "--json", "--form",
+              "--form-string"}
+_MAX_PRESMEROVANI = 20
+
+
+def _bez_location(args):
+    """-L / --location vyjme z příkazu: přesměrování sleduje brzda sama, aby i cíl prošel zákazem a čekáním.
+    Vrátí (args bez -L, sledovat, nejvýš přesměrování)."""
+    out, sledovat, maxr, i = [], False, _MAX_PRESMEROVANI, 0
+    while i < len(args):
+        a = args[i]
+        if a in ("--location", "--location-trusted"):
+            sledovat = True
+        elif a.startswith("--max-redirs"):
+            h = a.partition("=")[2] if "=" in a else (args[i + 1] if i + 1 < len(args) else "")
+            try:
+                maxr = int(h)
+            except ValueError:
+                pass
+            if maxr < 0 or maxr > _MAX_PRESMEROVANI:   # -1 = curl bez omezení
+                maxr = _MAX_PRESMEROVANI
+            out.append(a)
+            if "=" not in a and i + 1 < len(args):
+                out.append(args[i + 1])
+                i += 1
+        elif a.startswith("--"):
+            out.append(a)
+            if a in _CURL_HODNOTA and i + 1 < len(args):
+                out.append(args[i + 1])
+                i += 1
+        elif a.startswith("-") and len(a) > 1:
+            k, nove, hodnota_dalsi = a[1:], "", False
+            for j, c in enumerate(k):
+                if c in _CURL_KRATKE:   # od volby s hodnotou dál je zbytek hodnota („-Lo L.jpg“ i „-oL“)
+                    nove += k[j:]
+                    hodnota_dalsi = j == len(k) - 1
+                    break
+                if c == "L":
+                    sledovat = True
+                else:
+                    nove += c
+            if nove:
+                out.append("-" + nove)
+            if hodnota_dalsi and i + 1 < len(args):
+                out.append(args[i + 1])
+                i += 1
+        else:
+            out.append(a)
+        i += 1
+    return out, sledovat, maxr
+
+
+def _bez_dat(args):
+    """Příkaz bez dat formuláře (-d, --data…, -F…): po 301/302/303 posílá curl -L další dotaz jako GET bez dat."""
+    out, i = [], 0
+    while i < len(args):
+        a = args[i]
+        if a in _CURL_DATA:
+            i += 2
+            continue
+        if a.split("=", 1)[0] in _CURL_DATA:
+            i += 1
+            continue
+        if a.startswith("--"):
+            out.append(a)
+            if a in _CURL_HODNOTA and i + 1 < len(args):
+                out.append(args[i + 1])
+                i += 1
+        elif a.startswith("-") and len(a) > 1:
+            k = a[1:]
+            j = next((j for j, c in enumerate(k) if c in _CURL_KRATKE), None)
+            if j is not None and k[j] in "dF":   # -d hodnota, -dhodnota, -sd hodnota
+                if k[:j]:
+                    out.append("-" + k[:j])
+                if j == len(k) - 1:
+                    i += 1
+            else:
+                out.append(a)
+                if j is not None and j == len(k) - 1 and i + 1 < len(args):
+                    out.append(args[i + 1])
+                    i += 1
+        else:
+            out.append(a)
+        i += 1
+    return out
+
+
 def _curl(args):
     real, umi_stderr = _najdi_curl()
     if not any(a in ("-A", "--user-agent") or a.startswith("--user-agent=") or re.match(r"(?i)\s*user-agent\s*:", a)
                for a in args):
         args = ["-A", UA, *args]   # představit se jako nástroje; výchozí „curl/…“ některé archivy odmítají (403)
-    urls = [u for _, u in _curl_adresy(args)]
+    # -L by curl sledoval přesměrování sám a cíl (třeba zakázaný web) by brzdou neprošel – sledujeme ho tady
+    args, sledovat, max_presmerovani = _bez_location(args)
+    adresy = _curl_adresy(args)
+    urls = [u for _, u in adresy]
     if len(urls) > 1:   # curl by je poslal hned za sebou, brzda by nestihla čekat ani zastavit
         print("slusne: jeden curl = jedna adresa. Víc snímků stahuj postupně (každý zvlášť přes brzdu).", file=sys.stderr)
         return 2
@@ -630,7 +720,7 @@ def _curl(args):
     # vlastní -w: brzda ho spojí se svou značkou (curl použije jen poslední -w); -w @soubor a starý curl beze značky
     # \n jako zpětné lomítko + n: curl ho v -w sám převede na nový řádek a argument nemá skutečný konec řádku –
     # ten by se přes curl.cmd/.bat (i podvržený curl v testu na Windows) nepředal a značka by se usekla
-    znacka = r"%{stderr}\n@@slusne %{http_code} %{url_effective}\n"
+    znacka = r"%{stderr}\n@@slusne %{http_code} %{url_effective} %{redirect_url}\n"
     w_poz = [i for i, a in enumerate(args) if a in ("-w", "--write-out") or a.startswith("--write-out=")]
     vlastni = None
     if w_poz:
@@ -638,18 +728,48 @@ def _curl(args):
         vlastni = args[i][len("--write-out="):] if args[i].startswith("--write-out=") else (args[i + 1] if i + 1 < len(args) else "")
         if not vlastni.startswith("@"):
             args = [a for j, a in enumerate(args) if j not in w_poz and not (j - 1 in w_poz and not args[j - 1].startswith("--write-out="))]
-    if not umi_stderr or (vlastni or "").startswith("@"):
+    bez_znacky = not umi_stderr or (vlastni or "").startswith("@")
+    if sledovat and urls and bez_znacky:
+        print("slusne: -L (sledovat přesměrování) jde přes brzdu jen s curl 7.63 a novějším a bez -w @soubor – brzda "
+              "musí vidět cíl každého přesměrování. Aktualizuj curl, nebo stahuj bez -L.", file=sys.stderr)
+        return 2
+    if bez_znacky:
         extra = []
+    elif sledovat and vlastni:
+        # vlastní -w by se vypsal po každém skoku; brzda ho zachytí a vypíše jen po posledním (jako curl -L)
+        extra = ["-w", "%{stderr}@@slusne_w<" + vlastni + "%{stderr}>@@slusne_w" + znacka]
     else:
         extra = ["-w", (vlastni or "") + znacka]
-    p = _bez_prepisu(subprocess.run, [real, *args, *extra], stderr=subprocess.PIPE)
-    err = p.stderr.decode("utf-8", "replace").replace("\r\n", "\n")   # curl na Windows píše do stderr \r\n
-    kody = re.findall(r"^@@slusne (\d+) (\S*)$", err, re.M)
-    sys.stderr.write(re.sub(r"\n?@@slusne \d+ \S*\n", "", err))
-    for kod, url in kody:
-        kontroluj_odpoved(urlsplit(url).hostname, int(kod), je_obrazek(url), cesta=urlsplit(url).path)
-    if p.returncode in (7, 28, 35, 56) and urls:   # nepřipojil se / timeout / spojení přerušeno
-        _spojeni_selhalo(urlsplit(urls[0]).hostname, ConnectionError(f"curl kód {p.returncode}"))
+    adresy = _curl_adresy(args)   # po vyjmutí vlastního -w se indexy posunuly
+    skoku = 0
+    while True:
+        p = _bez_prepisu(subprocess.run, [real, *args, *extra], stderr=subprocess.PIPE)
+        err = p.stderr.decode("utf-8", "replace").replace("\r\n", "\n")   # curl na Windows píše do stderr \r\n
+        w_vystup = re.findall(r"@@slusne_w<(.*?)>@@slusne_w", err, re.S)
+        err = re.sub(r"@@slusne_w<.*?>@@slusne_w", "", err, flags=re.S)
+        kody = re.findall(r"^@@slusne (\d+) (\S*) ?(\S*)$", err, re.M)
+        sys.stderr.write(re.sub(r"\n?@@slusne \d+ \S* ?\S*\n", "", err))
+        for kod, url, _ in kody:
+            kontroluj_odpoved(urlsplit(url).hostname, int(kod), je_obrazek(url), cesta=urlsplit(url).path)
+        if p.returncode in (7, 28, 35, 56) and urls:   # nepřipojil se / timeout / spojení přerušeno
+            _spojeni_selhalo(urlsplit(urls[0]).hostname, ConnectionError(f"curl kód {p.returncode}"))
+        kod, _, dalsi = kody[-1] if kody else ("0", "", "")
+        if not (sledovat and urls and p.returncode == 0 and 300 <= int(kod) < 400 and dalsi):
+            break
+        skoku += 1
+        if skoku > max_presmerovani:
+            print(f"slusne: víc než {max_presmerovani} přesměrování, stahování zastaveno.", file=sys.stderr)
+            return 47   # jako curl: Too many redirects
+        pockej(dalsi)   # zakázaný cíl přesměrování -> Zastaveno dřív, než se stáhne
+        i = adresy[0][0]
+        args = args[:i] + [("--url=" + dalsi) if args[i].startswith("--url=") else dalsi] + args[i + 1:]
+        if kod in ("301", "302", "303"):
+            args = _bez_dat(args)
+        adresy = _curl_adresy(args)
+        urls = [u for _, u in adresy]
+    if w_vystup:
+        sys.stdout.write(w_vystup[-1])
+        sys.stdout.flush()
     return p.returncode
 
 
