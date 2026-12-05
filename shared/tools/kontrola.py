@@ -25,6 +25,10 @@ def jload(name, default):
     return json.load(open(p, encoding="utf-8-sig")) if os.path.exists(p) else default
 
 
+DATUM_TOKEN = re.compile(r"^(?:asi|≈\S*|cca|kolem|před|po|mezi|od|a|do|[\d./–?-]+,?|(?:leden|ledna|únor|února|březen|"
+                         r"března|duben|dubna|květen|května|červen|června|červenec|července|srpen|srpna|září|říjen|"
+                         r"října|listopad|listopadu|prosinec|prosince),?)$")
+PREDLOZKY = {"nad", "pod", "u", "v", "ve", "na", "při", "za", "pri", "an", "der", "bei", "im", "am", "ob", "in"}
 _SLOVO = "[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽÄÖÜ][a-záčďéěíňóřšťúůýžäöüß]+"
 OBEC_RE = re.compile(rf"(?:\b(?i:v|ve|z|ze|na|u)\s+|[*†×]\s*[\d.\s]*\d\s+)"
                      rf"((?:{_SLOVO[:-1]}*(?:[áéíý]|[éíý]m|[ýí]ch|ého|ou)\s+)?{_SLOVO})")   # „Nové Vsi“, „Vysokém Mýtě“
@@ -265,6 +269,30 @@ def main():
     for d in jload("dokumenty.json", []):
         if isinstance(d, dict) and not (d.get("popis") or "").strip():
             warn.append(f"dokument {d.get('img')} nemá popis – na webu bude bez popisku")
+        if isinstance(d, dict) and d.get("img") and not os.path.exists(os.path.join(ROOT, "vyrezy", d["img"] + ".jpg")):
+            warn.append(f"dokument {d.get('img')}: chybí vyrezy/{d['img']}.jpg – na webu se nezobrazí "
+                        "(originál z dokumenty/ zmenši do vyrezy/, reference/data.md)")
+    for i, x in enumerate(ns.get("ISSUES", [])):
+        if not (isinstance(x, str) or (isinstance(x, (tuple, list)) and len(x) == 2
+                                       and all(isinstance(y, str) for y in x))):
+            err.append(f"ISSUES[{i}]: má být text, nebo dvojice (\"Otázka\", \"Stav…\"), ne {type(x).__name__} "
+                       f"{str(x)[:60]} – export webu by na tom spadl")
+    for i, h in enumerate(ns.get("HYPOTEZY", [])):
+        if not isinstance(h, dict):
+            err.append(f"HYPOTEZY[{i}]: má být dict(rod=…, nadpis=…, text=…, polozky=[…], zaznamy=[…]), ne "
+                       f"{type(h).__name__} {str(h)[:60]} – na webu by se nezobrazila (reference/data.md)")
+        elif any(not (isinstance(x, (tuple, list)) and len(x) == 2) for x in h.get("polozky", [])):
+            err.append(f"HYPOTEZY[{i}]: každá položka v „polozky“ má být dvojice (\"jméno\", \"text\") – export by spadl")
+    for k, t in jload("prepisy.json", {}).items():
+        if not isinstance(t, dict):
+            err.append(f"prepisy.json „{k}“: má být {{\"orig\": …, \"cs\": …}}")
+            continue
+        nezname = sorted(set(t) - {"orig", "cs"})
+        if nezname:
+            warn.append(f"prepisy.json „{k}“: neznámý klíč {', '.join(nezname)} – web čte jen „orig“ (přepis) "
+                        "a „cs“ (překlad), text se nezobrazí")
+        elif not (t.get("cs") or "").strip():
+            warn.append(f"prepisy.json „{k}“: chybí překlad („cs“)")
 
     cited = (cited_domy | {r for p in P.values() for r in p.get("r", [])} | {r for s in SIDE for r in s.get("r", [])}
              | {r for h in ns.get("HYPOTEZY", []) if isinstance(h, dict) for r in h.get("zaznamy", [])})
@@ -336,6 +364,8 @@ def main():
 
     def neznamy(p):   # jako placeholder() v export_web.py
         return p.get("n", "").startswith(("otec neuveden", "matka neuvedena")) or p.get("n", "") in ("", "?")
+
+    bez_carky, mimo_mista = [], []
     for k, p in P.items():   # sňatek „× Jméno“ má jmenovat partnera na sousedním čísle (k ^ 1, SAME vzít v úvahu)
         satky = [kmeny(bez_obce(f)) for f in p.get("f", []) if isinstance(f, str) and f.startswith("×")]
         satky = [s for s in satky if s]
@@ -347,6 +377,59 @@ def main():
             sp = min(partneri)
             warn.append(f"osoba {k} ({p.get('n')}): žádný sňatek (×) nejmenuje partnera {sp} ({P[sp].get('n')})"
                         " – patří sňatek k této osobě, je číslo správně?")
+        jmena = set().union(*(kmeny(P[sp].get("n", "")) for sp in partneri)) if partneri else set()
+        for f in p.get("f", []):   # „× 1919 Ústí nad Orlicí Josefa Pokorná“ → čárka mezi místem a partnerem
+            if not (isinstance(f, str) and f.startswith("×")):
+                continue
+            usek = re.sub(r"\(.*?\)", "", f[re.match(r"×[\s\d.,?/–-]*", f).end():]).split(",")[0].split(";")[0]
+            usek = re.sub(r"(?<!\w)(?:čp\.|č\.\s?p\.|č\.)\s*\d+[\w/]*", " ", usek)
+            slova = usek.split()
+            i = next((j for j, w in enumerate(slova) if kmeny(w) & jmena), None)
+            if i:
+                bez_carky.append(f"{k}: „{f}“ → „… {' '.join(slova[:i])}, {' '.join(slova[i:])}“")
+            misto = " ".join(slova[:i] if i is not None else slova)
+            # místo sňatku, které export nenajde v mista.json: obec doplnit, nebo je v „místě“ jméno („Řetová Dorota, …“)
+            if misto and misto[:1].isupper() and not any(rx.search(misto) for rx in obce):
+                mimo_mista.append(f"{k}: „{f}“ (místo „{misto}“)")
+    if bez_carky:
+        warn.append(f"{len(bez_carky)} sňatků bez čárky mezi místem a partnerem (do exportu GEDCOM by se jméno mohlo "
+                    "dostat do místa) – oprav v data/osoby.py na „× datum místo, partner“: " + "; ".join(bez_carky[:5])
+                    + (" …" if len(bez_carky) > 5 else ""))
+    if mimo_mista:
+        warn.append(f"{len(mimo_mista)} sňatků s místem, které není v mista.json – web ho nedá na mapu a export GEDCOM "
+                    "vezme text před čárkou jako místo, jak je. Je-li to obec, přidej ji "
+                    "(mista.py pridej); je-li v místě jméno nebo jiný text, přepiš fakt na „× datum obec, partner“ "
+                    "(nejasné se zeptej uživatele): " + "; ".join(mimo_mista[:8]) + (" …" if len(mimo_mista) > 8 else ""))
+    doplnky = []   # „† 1944 Holice tuberkulóza“ → „† 1944 Holice, tuberkulóza“ (doplněk za místem vždy za čárkou)
+    for k, p in P.items():
+        for f in p.get("f", []):
+            if not (isinstance(f, str) and f[:1] in "*†"):
+                continue
+            tokeny = f[1:].split()
+            i = 0
+            while i < len(tokeny) and DATUM_TOKEN.match(tokeny[i]):
+                i += 1
+            if i and tokeny[i - 1].endswith(","):
+                continue                                   # „* 1890, nemanželský“ – bez místa
+            usek = re.split(r",|;|\s[–—]\s(?=[a-záčďéěíňóřšťúůýž])", re.sub(r"\(.*?\)", " ", " ".join(tokeny[i:])))[0]
+            usek = re.sub(r"(?<!\w)(?:čp\.|č\.\s?p\.|č\.)\s*\d+[\w/]*", " ", usek)
+            slova = usek.split()
+            if len(slova) < 2:
+                continue
+            # doplněk = první slovo s malým písmenem za názvem obce, které není předložka („Holice tuberkulóza“,
+            # ne „Ústí nad Orlicí“ ani „v Holicích“); víceslovné obce mají další slova velkým písmenem
+            c = next((j for j, w in enumerate(slova) if w[:1].isupper()), None)
+            j = next((j for j, w in enumerate(slova) if c is not None and j > c and w[:1].islower()
+                      and (w not in PREDLOZKY or j + 1 == len(slova) or slova[j + 1][:1].islower())), None)
+            if j is None:
+                continue
+            misto, zbytek = " ".join(slova[:j]), slova[j:]
+            if zbytek and not all(w.isdigit() for w in zbytek):
+                doplnky.append(f"{k}: „{f}“ → „… {misto}, {' '.join(zbytek)}“")
+    if doplnky:
+        warn.append(f"{len(doplnky)} faktů (*, †) s doplňkem za místem bez čárky (v exportu GEDCOM by "
+                    "skončil v místě) – oprav v data/osoby.py na „* datum místo, doplněk“: " + "; ".join(doplnky[:5])
+                    + (" …" if len(doplnky) > 5 else ""))
 
     # Číslo domu v zápisu: za „čp.“, „č.“, „čís.“, „No“, „N.“, „N°“, „Nro“, „Nr.“, „Haus“, „domu“, v poli „[Dům] …“
     # nebo hned za obcí z mista.json („z Břilic 23“). Datum („5. 1. 1767“, „23. února“, „9. 9bris“), věk, rok
@@ -414,7 +497,8 @@ def main():
 
     # Citlivé věci, které jdou na web: ISSUES („Co hledáme“), poznámky a fakta osob, boční příbuzní, texty.
     citlive = re.compile(r"sebevra|vzal[a]? si život|oběsil|zastřelil[a]? se|utopil[a]? se|alkohol|vězen|kriminál|"
-                         r"rozvod|rozvedl|psychiatr|léčebn|duševn|rakovin|nemanželsk|cizoložst|dluh|exekuc|interrupc|potrat", re.I)
+                         r"rozvod|rozvedl|psychiatr|léčebn|duševn|rakovin|nemanželsk|cizoložst|dluh|exekuc|interrupc|potrat|"
+                         r"příčina:", re.I)   # „† 1990 Praha, příčina: …“ – zdravotní údaj
 
     hranice = datetime.date.today().year - 100   # posledních ~100 let; staré matriční údaje (nemanželské dítě v 18. stol.) nevadí
 
@@ -436,7 +520,8 @@ def main():
                     return True
                 i = text.find(s, i + 1)
         return False
-    texty = [("ISSUES", i if isinstance(i, str) else " ".join(i)) for i in ns.get("ISSUES", [])]
+    texty = [("ISSUES", i if isinstance(i, str) else " ".join(map(str, i.values() if isinstance(i, dict) else i)))
+             for i in ns.get("ISSUES", []) if isinstance(i, (str, tuple, list, dict))]
     for k, p in P.items():
         text = " ".join(p.get("f", [])) + " " + p.get("note", "")
         roky = [int(y) for y in re.findall(r"\b1[5-9]\d\d|20\d\d\b", p.get("y", "") + " " + text)]

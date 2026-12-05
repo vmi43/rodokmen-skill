@@ -125,10 +125,33 @@ class TestZapis(Projekt):
         self.assertEqual(len(pred.splitlines()), len(po.splitlines()))
         self.assertEqual(len(zmenene), 1, zmenene)   # zbytek souboru doslova stejný
 
-    def test_bez_sloucit_nahradi_celou_polozku(self):
+    def test_nahrazeni_bez_poli_odmitne_beze_zmeny(self):
         self.zapis("zaznamy", "a_1", {"nazev": "x", "datum": "1890"})
-        self.zapis("zaznamy", "a_1", {"nazev": "y"})
+        pred = self.text("data", "zaznamy.json")
+        vstup = self.path("pracovni", "_vstupy", "a.json")
+        os.makedirs(os.path.dirname(vstup), exist_ok=True)
+        with open(vstup, "w", encoding="utf-8") as f:
+            json.dump({"nazev": "y"}, f)
+        p = self.nastroj("zapis.py", "zaznamy", "a_1", vstup)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("datum", p.stderr)
+        self.assertIn("--prepsat", p.stderr)
+        self.assertEqual(self.text("data", "zaznamy.json"), pred)
+        self.assertTrue(os.path.exists(vstup))   # odmítnutý vstup se nesmaže
+
+    def test_nahrazeni_se_stejnymi_poli_projde(self):
+        self.zapis("zaznamy", "a_1", {"nazev": "x", "datum": "1890"})
+        self.assertEqual(self.zapis("zaznamy", "a_1", {"nazev": "y", "datum": "1891"}).returncode, 0)
+        self.assertEqual(self.data("zaznamy")[0]["datum"], "1891")
+
+    def test_prepsat_nahradi_celou_polozku(self):
+        self.zapis("zaznamy", "a_1", {"nazev": "x", "datum": "1890"})
+        self.assertEqual(self.zapis("zaznamy", "a_1", {"nazev": "y"}, "--prepsat").returncode, 0)
         self.assertNotIn("datum", self.data("zaznamy")[0])
+
+    def test_sloucit_a_prepsat_spolu_nejdou(self):
+        p = self.zapis("zaznamy", "a_1", {"nazev": "y"}, "--sloucit", "--prepsat")
+        self.assertNotEqual(p.returncode, 0)
 
     def test_sloucit_doplni_pole(self):
         self.zapis("zaznamy", "a_1", {"nazev": "x", "datum": "1890"})

@@ -3,14 +3,16 @@
 řádků LF), takže změna v historii je jen ta jedna položka.
 
 Použití (z kořene projektu):
-  zapis.py <soubor> <klíč> <vstup.json> [--sloucit]
+  zapis.py <soubor> <klíč> <vstup.json> [--sloucit | --prepsat]
     soubor     zaznamy | svazky | prepisy | zvyrazneni | mista | dokumenty | mapy | web   (= data/<soubor>.json)
     klíč       zaznamy: „klic“ zápisu; dokumenty, mapy: „img“; web: pole nastavení (uvod, pribeh, prihlaseni,
                zajimavosti_na_uvodu, nazev…); ostatní: klíč ve slovníku (id svazku, klíč zápisu, obec)
     vstup.json soubor s jedním objektem JSON (napiš ho nástrojem Write do pracovni/_vstupy/; odtud ho zapis.py po
                úspěšném zápisu smaže, jinde nic nemaže), „-“ = ze vstupu
     --sloucit  jen změní / doplní uvedená pole, ostatní pole položky nechá
-Položka se stejným klíčem se nahradí, jinak se přidá na konec. Python skripty ani `sed -i` na data nepoužívej.
+    --prepsat  nahradí položku celou, i když nový vstup některá dosavadní pole nemá (ta se ztratí)
+Položka se stejným klíčem se nahradí, jinak se přidá na konec. Chyběla-li by v náhradě pole, která položka měla,
+nástroj nic nezmění a vypíše je (pak --sloucit, nebo --prepsat). Python skripty ani `sed -i` na data nepoužívej.
   zapis.py denik "<zdroj>" "<rozsah>" "<hledáno>" "<výsledek>" "<citace>" [--datum "10. 11. 2026"]
     přidá řádek do deníku data/research_log.md; číslo # přidělí sám (nejvyšší + 1) až pod zámkem těsně před
     zápisem – dvě session na jedné zakázce si čísla nepřepíšou. Datum výchozí dnes. Řádky deníku piš jen takhle.
@@ -21,6 +23,7 @@ Souběžní pomocníci se střídají přes zámek (pracovni/.zamky/), žádný 
 
 Původ: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/tools/zapis.py), commit 32bef07; úpravy: věta o ostatních nástrojích, mazání vstupu z pracovni/_vstupy/.
 Podpříkaz `odkaz` (a čtení vstupu v UTF-8): převzato z sarsonj/rodokmen-skill (skills/rodokmen/tools/zapis.py), commit 0fb0c03.
+Ochrana před tichým přepsáním (--prepsat): podle sarsonj/rodokmen-skill, commit 7feb9d9.
 """
 import ast, contextlib, json, os, re, sys, tempfile, time
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
@@ -101,7 +104,7 @@ def zamek(nazev):
             odemkni()
 
 
-def zapis(nazev, klic, obj, sloucit=False):
+def zapis(nazev, klic, obj, sloucit=False, prepsat=False):
     """Přidá nebo nahradí položku `klic` v data/<nazev>.json; vrací True, když ji přidal."""
     if not isinstance(obj, dict) and nazev not in LIBOVOLNE:
         sys.exit("Vstup musí být jeden objekt JSON ({…}).")
@@ -131,6 +134,10 @@ def zapis(nazev, klic, obj, sloucit=False):
             idx = next((n for n, (k, _, _) in enumerate(poz) if k == klic), None)
         stare = None if idx is None else (data[idx] if seznam else data[klic])
         nove = {**stare, **obj} if sloucit and isinstance(stare, dict) else obj
+        ztracena = sorted(set(stare) - set(nove)) if isinstance(stare, dict) and isinstance(nove, dict) and not prepsat else []
+        if ztracena:   # tiché přepsání by smazalo pole (např. podrobný seznam obcí svazku)
+            sys.exit(f"data/{nazev}.json: „{klic}“ už existuje a náhrada nemá pole {', '.join(ztracena)} – nic jsem "
+                     "nezměnil. Doplnit / změnit jen uvedená pole: --sloucit; nahradit celé (pole se ztratí): --prepsat.")
         if not poz:   # prázdný nebo nový soubor
             text = json.dumps([nove] if seznam else {klic: nove}, ensure_ascii=False, indent=1) + "\n"
         elif idx is not None:   # nahradit jen text té jedné položky, zbytek souboru zůstane doslova
@@ -327,7 +334,10 @@ def main():
             sys.exit('Použití: zapis.py denik "<zdroj>" "<rozsah>" "<hledáno>" "<výsledek>" "<citace>" [--datum "10. 11. 2026"]')
         print(f"data/research_log.md: přidán řádek {zapis_denik(*a, datum=datum)}")
         return
-    args = [a for a in sys.argv[1:] if a != "--sloucit"]
+    args = [a for a in sys.argv[1:] if a not in ("--sloucit", "--prepsat")]
+    sloucit, prepsat = "--sloucit" in sys.argv, "--prepsat" in sys.argv
+    if sloucit and prepsat:
+        sys.exit("--sloucit a --prepsat nejdou spolu – vyber jedno.")
     if len(args) != 3 or args[0] not in {*SEZNAMY, *SLOVNIKY}:
         sys.exit(__doc__)
     nazev, klic, vstup = args
@@ -341,7 +351,7 @@ def main():
         sys.exit(f"Vstup {vstup} není platný JSON: {e}")
     if nazev == "prepisy" and (not isinstance(obj, dict) or set(obj) - {"orig", "cs"}):
         sys.exit("prepisy: povolené klíče jsou jen 'orig' (přepis) a 'cs' (překlad), viz reference/data.md")
-    pridano = zapis(nazev, klic, obj, sloucit="--sloucit" in sys.argv)
+    pridano = zapis(nazev, klic, obj, sloucit=sloucit, prepsat=prepsat)
     print(f"data/{nazev}.json: {'přidáno' if pridano else 'změněno'} „{klic}“")
     if vstup != "-" and os.path.dirname(os.path.realpath(vstup)) == os.path.realpath(VSTUPY):
         os.remove(vstup)   # obsah je v data/ (a v gitu); vstupy jinde nemažeme

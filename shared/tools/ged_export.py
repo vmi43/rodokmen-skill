@@ -93,7 +93,8 @@ def parse_event(txt, partner=""):
         addr = "čp. " + m.group(1)
         rest = (rest[:m.start()] + rest[m.end():]).strip()
     place, _, tail = rest.partition(",")
-    return dict(date=date, place=place.strip(), addr=addr, cause=tail.strip(), note=[n for n in notes if n])
+    cause = re.sub(r"^příčina:\s*", "", tail.strip(), flags=re.I)   # „† 1850 Holice, příčina: cholera“ (data.md)
+    return dict(date=date, place=place.strip(), addr=addr, cause=cause, note=[n for n in notes if n])
 
 
 def coords(place, addr, mista):
