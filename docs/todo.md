@@ -114,5 +114,15 @@ Kód (`indexy.py mapa`/`prepsano`, evidence `<klíč>.pismena.json`, kontrola v 
 - **neověřeno na živém projektu:** že Claude podle `SKILL.md` před knihou najde rejstřík, zmapuje písmena a přepíše jen písmeno hledaného příjmení, a že se před kolem zeptá na stav limitů; při první zkoušce zapsat do `decisions.md` cenu mapy a jednoho písmene;
 - **známé omezení:** `mapa` drží jeden rozsah snímků na písmeno; u ročních rejstříků (písmeno po celé knize) doplnit víc rozsahů, až to bude na skutečné knize potřeba.
 
+## Přebírání `sarsonj/rodokmen-skill` 0.10.0 → 0.12.1 (rozhodnuto 2026-12-05, větev `feat/upstream-archivy`)
+
+Rozbor: `git log 0fb0c03..upstream/main` (po `git fetch upstream` s povoleným `github.com`). Skupina 1 (pravidla archivů) je provedená, viz `docs/decisions.md`. Zbývá:
+- **Ověřit skupinu 1:** `tests/brzda/test_brzda.py` (potřebuje loopback aliasy `127.0.0.2`/`.3` a běh mimo sandbox, viz `tests/brzda/README.md`); `cache.py z-chromu` na skutečném snímku ZA Opava nebo AHMP v Claude in Chrome; Slovensko 90 let proti znění zákona 395/2002 Z. z.
+- **Skupina 2, nové funkce:** `mapa_knihy.py --sloupce` a pravidlo v `matriky.md` (rejstřík po sloupcích, ozdobné Š), `folio.py`, `kontrola.py` (tvar faktů s čárkou, čp. v adrese, ISSUES), `zapis.py` bez tichého přepsání, Node ≥ 22.12 v `data.mjs` a návodu.
+- **Skupina 3, drobné opravy:** `vyrez.py` (nepřepíše vlastní vstup), `mista.py` (chyba geokodéru, `--souradnice`), `verze.py` v Claude desktop, `npm run overit` na Windows, `napady.py`, `policie_prihlasky.py` `.JPG`, `ramecek.py`, `anno_snap.py`.
+- **Skupina 4, jen nápady:** pravidla upstreamového GEDCOM exportu do našeho `ged_export.py` (místo sňatku bez hádání, příčina jen „příčina:“, ochrana osob bez roků, data s „(?)“); brána `.htaccess` pro Apache jen na přání (test přepsat z Dockeru na Podman).
+- **Nepřebírat:** `template/ukazka/osoby.py` z upstreamu.
+- **Číslo vydání:** upstream má tagy až `v0.12.1`, řada 0.10–0.12 je obsazená; vybrat s uživatelem před vydáním (`docs/vydani.md`).
+
 ## Parkované v session
 - **Ověřit, že nainstalovaný plugin běží ve verzi 0.9.7** (2026-11-27): po `git pull` a `/reload-plugins` má hlavní checkout `shared/VERZE` 0.9.7, ale `~/.claude/plugins/installed_plugins.json` dál uvádí 0.9.6. Nevíme, jestli je to jen zastaralý údaj (plugin se čte ze složky), nebo se nová verze nenačetla. Ověřit v příští session v projektu (Claude by měl hlásit 0.9.7); podle výsledku opravit kontrolu v `docs/vydani.md`, *Ověření*, nebo postup v kroku 9.
