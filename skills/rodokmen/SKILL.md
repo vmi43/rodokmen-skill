@@ -65,9 +65,18 @@ Cíl: znát co nejvíc o 3–4 generacích nazpět, než sáhneš do matrik.
   (formát v hlavičce souboru a v `reference/data.md`). Žijící lidé jen jméno a rok narození.
 - **Rodinný strom** (GEDCOM `.ged`, záloha MyHeritage `.ftb`, starší Brother's Keeper): `tools/ged_import.py`,
   `tools/ftb_export.py` – postup v `reference/data.md` → Import rodinného stromu. Poznámky ve stromu bývají plné
-  rodinných historek, vytěž je do `udaje_od_rodiny.md`.
+  rodinných historek, vytěž je do `udaje_od_rodiny.md`. Pole `ged`/`uid` z importu u osob nech (vazba pro sloučení
+  s MyHeritage).
 - Strom, který si rodina vede sama, má stav `fam`. Cizí stromy z internetu (stromy jiných lidí na MyHeritage, Geni,
   FamilySearch) jsou **jen vodítko**, stav `mh`, nikdy `doc`.
+- **Export do GEDCOM** (rodokmen do MyHeritage, MacFamilyTree, Gramps a jiných programů; do vlastního stromu na MyHeritage
+  rozdílově `--rozdil`, přehled změn projdi s uživatelem před importem): `tools/ged_export.py` – postup
+  a soukromí v `reference/data.md` → Export do GEDCOM. Předtím `kontrola.py` a oprav tvar faktů (čárka, obec v `mista.json`).
+  **Před spuštěním se zeptej, zda exportovat i žijící osoby**
+  (výchozí ne: žijící a nedávno zemřelí jsou jen „Žijící / Chráněná osoba“; ano = `--zijici`, vysvětli, že údaje dostane cílová služba).
+  Export nabídni sám, když uživatel zmíní MyHeritage, Ancestry, Geni nebo test DNA; jinak občas (na konci kola,
+  u hotové větve) jednou větou připomeň, že export jde. Nevnucuj ho. Sloučení s vlastním stromem na MyHeritage
+  (`--rozdil`) je pokročilý postup: uživatel potřebuje Family Tree Builder a kotvy v něm spojuje ručně.
 
 ## Fáze 2 – Matriky, generace po generaci
 Podrobný postup čtení: `reference/matriky.md`. Portály archivů: `reference/portaly.md`. Metodika (spojování záznamů, ztotožnění, mrtvé body, prameny mimo ČR): `reference/metodika.md`.
@@ -344,8 +353,8 @@ Nedělej to pořád. Postup:
 | `soal_zoomify.py <cesta nebo adresa> 0 out.jpg` | snímek SOA Litoměřice (knihu najdi v prohlížeči; pozor na blokování); ZA Opava jen v Claude in Chrome (`portaly.md`) |
 | `matricula_dl.sh`, `matricula_batch.sh` | snímky z Matriculy (Rakousko…), URL se bere z prohlížeče |
 | `anno.py`, `anno_snap.py`, `kramerius.py` | noviny: ANNO (rakouské; `--ztraty` = seznamy ztrát 1914–1919), Kramerius (české) |
-| `ged_import.py strom.ged "Jméno"` | předci z rodinného stromu (GEDCOM) + fronta zápisů |
-| `ged_export.py [out.ged] [--verze 7] [--bez-zivych]` | opačně: `data/osoby.py` → složka `pracovni/gedcom/` s GEDCOM a výřezy zápisů pro MacFamilyTree, Gramps aj. (`reference/data.md` → Export do GEDCOM) |
+| `ged_import.py strom.ged "Jméno" [--osoby | --ged-id [--zapsat]]` | předci z rodinného stromu (GEDCOM) + fronta zápisů; `--ged-id` vazba osob na strom (`ged`, `uid`) pro sloučení s MyHeritage |
+| `ged_export.py` | export rodokmenu do GEDCOM (ZIP s obrázky, `--slozka` rozbalený; do MyHeritage s obrázky jen přes Family Tree Builder; `--verze 7` GEDCOM 7.0 pro MacFamilyTree) – `data.md` |
 | `ftb_export.py strom.ftb out.ged ["Jméno" rok linie.md [Photos/]]` | záloha z MyHeritage (.ftb) → GEDCOM + přímá linie s původem údajů |
 | `mapa_knihy.py aron/pf/ahmp <kniha> <od> <do> [krok]`, `--vedle --ostre --vyrez …`, `soubory …` | mapa knihy (horní pruhy snímků pod sebou) a montáž sloupce se jmény vedle sebe – orientace v knihách po vsích; `--sloupce N` rozřeže rejstřík na svislé pruhy v plném rozlišení (`matriky.md`) |
 | `folio.py <snímek>=<folio> … <folio>` | folio nebo strana → číslo snímku z několika známých dvojic (`matriky.md`) |
@@ -356,6 +365,7 @@ Nedělej to pořád. Postup:
 | `mista.py pridej "Obec"` / `nova` / `znovu` / `mista.py` | místa pro mapu; souřadnice obcí **i přesný bod každé adresy s čp.** z Mapy.com (potřebuje API klíč, viz `reference/data.md` → `mista.json`) |
 | `zapis.py <soubor> <klíč> <vstup.json> [--sloucit \| --prepsat]` | přidá / změní položku v `zaznamy`, `svazky`, `prepisy`, `dokumenty`, `mapy`, `web`… beze změny formátu; souběžné zápisy se střídají přes zámek |
 | `zapis.py odkaz <číslo osoby \| část jména z SIDE> <klíč> […]` | přidá klíč zápisu do `r` u osoby v `osoby.py`; zbytek souboru zůstane doslova, klíč musí být v `zaznamy.json` |
+| `zapis.py ged <číslo osoby> <@I…@> [<uid>]` | vazba osoby na původní strom (pole `ged`, `uid`) pro sloučení s MyHeritage |
 | `zapis.py denik "<zdroj>" "<rozsah>" "<hledáno>" "<výsledek>" "<citace>"` | řádek do `data/research_log.md` s automaticky přiděleným číslem |
 | `slusne.py <skript.py> / curl … / bash x.sh / stav` | brzda proti zablokování archivem – vlastní skripty a curl spouštěj přes ni |
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh |

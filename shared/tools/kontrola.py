@@ -2,7 +2,7 @@
 """Kontrola konzistence dat rodokmenu. Spouštějte po každé větší změně a před stavbou webu.
 
 Použití: kontrola.py
-Vypíše CHYBY (rozbijí web nebo jsou věcně špatně) a UPOZORNĚNÍ (něco chybí, doplnit).
+Vypíše CHYBY (rozbijí web nebo jsou věcně špatně), UPOZORNĚNÍ (něco chybí, doplnit) a INFORMACE (stav, nic opravovat).
 Návratový kód 1, pokud jsou chyby.
 """
 import datetime, glob, json, os, re, sys, unicodedata
@@ -170,7 +170,7 @@ def kontrola_knih(svazky):
 
 
 def main():
-    err, warn = [], []
+    err, warn, info = [], [], []
     ns = {}
     domy = {}
     jen_dum = not os.path.exists(os.path.join(DATA, "osoby.py")) and os.path.exists(os.path.join(DATA, "domy.py"))
@@ -365,6 +365,26 @@ def main():
     def neznamy(p):   # jako placeholder() v export_web.py
         return p.get("n", "").startswith(("otec neuveden", "matka neuvedena")) or p.get("n", "") in ("", "?")
 
+    # vazba na původní strom (ged/uid z ged_import.py) – pro sloučení s MyHeritage (ged_export.py --rozdil)
+    gedy = {}
+    for k, p in P.items():
+        g = p.get("ged")
+        if g is None:
+            continue
+        if not isinstance(g, str) or not re.fullmatch(r"@[^@\s]+@", g):
+            err.append(f"osoba {k}: ged {g!r} není ID osoby z GEDCOM (tvar @I123@)")
+            continue
+        gedy.setdefault(g, []).append(k)
+    for g, ks in gedy.items():
+        hlavni = {SAME.get(k, k) for k in ks}
+        if len(hlavni) > 1:
+            warn.append(f"osoby {', '.join(map(str, sorted(ks)))} mají stejné ged {g} – jde o tutéž osobu (pak SAME), "
+                        "nebo je jedno ID špatně")
+    if gedy:
+        bez = sorted(k for k, p in P.items() if isinstance(k, int) and k not in SAME and not neznamy(p) and not p.get("ged"))
+        if bez:
+            info.append(f"{len(bez)} osob bez vazby na původní strom (ged) – nově zjištěné, při sloučení s MyHeritage "
+                        f"budou nové osoby: {', '.join(map(str, bez[:20]))}{' …' if len(bez) > 20 else ''}")
     bez_carky, mimo_mista = [], []
     for k, p in P.items():   # sňatek „× Jméno“ má jmenovat partnera na sousedním čísle (k ^ 1, SAME vzít v úvahu)
         satky = [kmeny(bez_obce(f)) for f in p.get("f", []) if isinstance(f, str) and f.startswith("×")]
@@ -397,7 +417,7 @@ def main():
                     + (" …" if len(bez_carky) > 5 else ""))
     if mimo_mista:
         warn.append(f"{len(mimo_mista)} sňatků s místem, které není v mista.json – web ho nedá na mapu a export GEDCOM "
-                    "vezme text před čárkou jako místo, jak je. Je-li to obec, přidej ji "
+                    "ho nepozná (bez čárky místo vynechá, s čárkou vezme text, jak je). Je-li to obec, přidej ji "
                     "(mista.py pridej); je-li v místě jméno nebo jiný text, přepiš fakt na „× datum obec, partner“ "
                     "(nejasné se zeptej uživatele): " + "; ".join(mimo_mista[:8]) + (" …" if len(mimo_mista) > 8 else ""))
     doplnky = []   # „† 1944 Holice tuberkulóza“ → „† 1944 Holice, tuberkulóza“ (doplněk za místem vždy za čárkou)
@@ -427,8 +447,8 @@ def main():
             if zbytek and not all(w.isdigit() for w in zbytek):
                 doplnky.append(f"{k}: „{f}“ → „… {misto}, {' '.join(zbytek)}“")
     if doplnky:
-        warn.append(f"{len(doplnky)} faktů (*, †) s doplňkem za místem bez čárky (v exportu GEDCOM by "
-                    "skončil v místě) – oprav v data/osoby.py na „* datum místo, doplněk“: " + "; ".join(doplnky[:5])
+        warn.append(f"{len(doplnky)} faktů (*, †) s doplňkem za místem bez čárky (v exportu GEDCOM by u obce mimo "
+                    "mista.json skončil v místě) – oprav v data/osoby.py na „* datum místo, doplněk“: " + "; ".join(doplnky[:5])
                     + (" …" if len(doplnky) > 5 else ""))
 
     # Číslo domu v zápisu: za „čp.“, „č.“, „čís.“, „No“, „N.“, „N°“, „Nro“, „Nr.“, „Haus“, „domu“, v poli „[Dům] …“
@@ -562,6 +582,8 @@ def main():
         print("CHYBA:", e)
     for w in warn:
         print("upozornění:", w)
+    for i in info:
+        print("informace:", i)
     if not err and not warn:
         print("Vše v pořádku.")
     sys.exit(1 if err else 0)

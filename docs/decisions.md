@@ -480,3 +480,27 @@ Větev `feat/upstream-archivy`, hned po skupině 1. Uživatel zvolil skupinu 2 p
 - **Node ≥ 22.12** (Astro 7, které už máme): kontrola v `web/scripts/data.mjs`, `engines` v `package.json`, `instalace.md`, `SKILL.md`.
 
 **Nepřevzato v této skupině:** vazba osob na původní strom (`ged`, `uid`, `zapis.py ged`, kontrola `ged` v `kontrola.py`, odstavec v `data.md`) – patří k upstreamovému `ged_import.py`/`ged_export.py --rozdil` (skupina 4); upstreamová kapitola Export do GEDCOM v `data.md` (náš export je jiný); `pripravit-apache` v `package.json` (skupina 4); `astro preview --ignore-lock` (neověřeno, skupina 3); v `SKILL.md` odstavec „Záporný výsledek pomocníka jen s dokladem“ (upstream 0.10.2) – nebyl v zadání skupiny, navržen uživateli zvlášť.
+
+## Přebírání `sarsonj/rodokmen-skill` 0.10.0 → 0.12.1: export GEDCOM a MyHeritage (část skupiny 4)
+
+**Rozhodnuto 2026-12-06** (uživatel): úpravy pro MyHeritage se převezmou přednostně, před zbytkem skupiny 3 a 4, a **základem exportu je upstreamový `ged_export.py`**, do kterého se doplní to, co měl jen náš export pro MacFamilyTree. Větev `feat/upstream-archivy`.
+
+**Varianty.** (a) Upstreamový export jako základ + naše funkce pro MacFamilyTree – zvoleno: upstream je odzkoušený importem do Family Tree Builderu a MyHeritage (zkoušky T12/T15 v upstreamu), žijící ve výchozím stavu skrývá a další přebírání nebude ruční. (b) Doplnit funkce do našeho exportu (437 řádků) – zavrženo: přenášelo by se po kouscích asi 900 řádků a každé další přebírání by bylo ruční. Riziko (a): výstup po změně není ověřený v MacFamilyTree 11.
+
+**Převzato:**
+- `shared/tools/ged_export.py` celý z upstreamu (57b6964): ZIP s `media/`, `--slozka` pro Family Tree Builder (absolutní cesty, BOM, CRLF, osobní fotky), `--cp-v-miste`, `--koren`, `--rozdil` a `--se-zmenenymi` (sloučení se stromem na MyHeritage), ochrana žijících a zemřelých do 30 let (`--zijici` jen na výslovné přání), pravidla 0.12.1 (místo sňatku podle `mista.json` bez hádání, příčina úmrtí jen z „příčina:“, data s „(?)“ a měsíci slovy).
+- `ged_import.py` sloučený `git merge-file` bez konfliktu: `--osoby` píše `ged`/`uid`, `--ged-id [--zapsat]`, do faktů jen obec.
+- `zapis.py ged` (funkce `nastav()` doslova z upstreamu), kontrola vazby `ged` v `kontrola.py`; `kontrola.py` k tomu dostal třetí druh výstupu `informace:` (upstream ho má, u nás chyběl – bez něj kontrola padala na `NameError`).
+- Hlášky `kontrola.py` o tvaru faktů vrácené na upstreamové znění (export teď místo hledá v `mista.json`), s naším doplňkem o mapě webu.
+- Návody: kapitola Export do GEDCOM a Sloučení se stromem na MyHeritage v `data.md`, pole `ged`/`uid`, vazba na strom v importu; v `SKILL.md` nabídka exportu (MyHeritage, Ancestry, Geni, test DNA) a otázka na žijící před exportem; odkaz v `soukromi.md`; README.
+- Testy `tests/gedcom/test_ged_export.py` (166) a `test_ged_vazba.py` (33) s cestou `shared/tools`. Ukázka: osoba 64 má „příčina: cholera“ (jako upstream; test to čeká).
+
+**Doplněno pro MacFamilyTree:** `--verze 7` (GEDCOM 7.0) jako převod hotového 5.5.1 funkcí `to_v7()`: hlavička (VERS 7.0, bez CHAR a GEDC.FORM, LANG cs), CONC spojené, FORM jako MIME, vložené `OBJE` na samostatné záznamy (stejný obrázek jednou), fráze data jako `PHRASE`, `RESN` velkými písmeny, úvodní „@“ zdvojené, tagy `_…` vynechané. Převod místo úprav uvnitř exportu, aby upstreamový kód zůstal beze změn a další přebírání šlo mechanicky. `--verze 7` nejde se `--slozka` a `--rozdil` (FTB a MyHeritage berou 5.5.1). Test `tests/gedcom/test_ged_v7.py` (21). Návod k MacFamilyTree v `data.md` u exportu.
+
+**Odstraněno z našeho exportu (2026-11-22) a čím se to nahrazuje:**
+- `--bez-zivych` (žijící se vyvážely ve výchozím stavu) → upstream žijící a zemřelé do 30 let ve výchozím stavu skryje, údaje jen s `--zijici`.
+- Výstup do složky `pracovni/gedcom/` → `pracovni/rodokmen.zip` (nebo `--slozka`, `--bez-obrazku`).
+- Citace zápisu jen u osoby (rozhodnutí 2026-11-22, „Zdroje u osoby, ne u události“) → upstream cituje u události, když sedí druh i rok zápisu, jinak u osoby; zdrojem je svazek (se `--slozka` zápis). Upstream tím řeší i důvod našeho rozhodnutí (křest syna v `r` otce není otcovo narození).
+- `tests/ged_export/` → `tests/gedcom/`.
+
+**Neověřeno:** import do Family Tree Builderu, na web MyHeritage a do MacFamilyTree 11 (soubory ověřené jen zpětným načtením `ged_import.read()` a testy); GEDCOM 7.0 žádným validátorem.

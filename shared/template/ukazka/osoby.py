@@ -64,7 +64,7 @@ P = {
  61: {'n': 'Karolína Kubátová', 'y': '1852–1946', 'st': 'doc', 'f': ['* 17. 8. 1852 Luže čp. 12', '× 11. 8. 1873 Luže, Tomáš Vondráček', '† 18. 7. 1946 Luže'], 'r': ['luze_snatek_tomas_vondracek_karolina_kubatova_1873']},
  62: {'n': 'Josef Beneš', 'y': '1840–1888', 'st': 'doc', 'f': ['* 14. 2. 1840 Skuteč čp. 104', 'chalupník', '× 11. 6. 1873 Skuteč, Kateřina Šťastná', '† 11. 4. 1888 Skuteč'], 'r': ['skutec_snatek_josef_benes_katerina_stastna_1873']},
  63: {'n': 'Kateřina Šťastná', 'y': '1845–1918', 'st': 'doc', 'f': ['* 13. 11. 1845 Skuteč čp. 130', '× 11. 6. 1873 Skuteč, Josef Beneš', '† 27. 2. 1918 Skuteč'], 'r': ['skutec_snatek_josef_benes_katerina_stastna_1873']},
- 64: {'n': 'Josef Novák', 'y': '1791–1855', 'st': 'doc', 'f': ['* 1791 Holice čp. 112', 'kovář', '× 8. 7. 1823 Ostřetín, Anna Junková', '† 1855 Holice, na choleru'], 'r': ['ostretin_snatek_josef_novak_anna_junkova_1823']},
+ 64: {'n': 'Josef Novák', 'y': '1791–1855', 'st': 'doc', 'f': ['* 1791 Holice čp. 112', 'kovář', '× 8. 7. 1823 Ostřetín, Anna Junková', '† 1855 Holice, příčina: cholera'], 'r': ['ostretin_snatek_josef_novak_anna_junkova_1823']},
  65: {'n': 'Anna Junková', 'y': '1803–1870', 'st': 'doc', 'f': ['* 23. 7. 1803 Ostřetín čp. 53', '× 8. 7. 1823 Ostřetín, Josef Novák', '† 18. 6. 1870 Holice'], 'r': ['ostretin_snatek_josef_novak_anna_junkova_1823']},
  66: {'n': 'Jan Urban', 'y': '1807–1869', 'st': 'doc', 'f': ['* 7. 7. 1807 Holice čp. 134', 'domkář', '† 23. 5. 1869 Holice'], 'r': ['holice_umrti_jan_urban_1869']},
  68: {'n': 'Karel Malý', 'y': '1800–1873', 'st': 'prob', 'f': ['* 20. 8. 1800 Ostřetín čp. 23', 'tesař', '× 17. 9. 1824 Býšť, Anna Sedláčková', '† 19. 1. 1873 Ostřetín'], 'note': 'Jen ze zápisu sňatku dítěte; vlastní křest zatím nenalezen.'},
