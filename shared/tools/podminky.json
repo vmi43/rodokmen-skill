@@ -61,16 +61,16 @@
       "dotazy": false,
       "obrazky": false,
       "vyrez": "souhlas",
-      "proc": "ochrana proti robotům a CAPTCHA; zveřejnit jen se souhlasem",
-      "jinak": "Knihu najde uživatel v prohlížeči (CAPTCHU řeší on), snímky pak stáhne soal_zoomify.py."
+      "proc": "ochrana proti robotům a CAPTCHA, robots.txt „Disallow: /“, úvodní stránka: aplikace není určena k automatizovanému prohlížení; zveřejnit jen se souhlasem",
+      "jinak": "Čti v Claude in Chrome: snímek obrazovky přiblíženého zápisu, celý snímek z mezipaměti prohlížeče (cache.py z-chromu) – reference/portaly.md, ZA Opava. Neobcházej to."
     },
     "images.archives.cz": {
       "nazev": "ZA Opava (obrázkový server)",
-      "dotazy": true,
-      "obrazky": true,
+      "dotazy": false,
+      "obrazky": false,
       "vyrez": "souhlas",
-      "proc": "zveřejnit jen se souhlasem a s citací",
-      "jinak": ""
+      "proc": "od listopadu 2026 vrací skriptům 403/404 (slusne.py, ZAKAZ); zveřejnit jen se souhlasem a s citací",
+      "jinak": "Čti v Claude in Chrome: snímek obrazovky přiblíženého zápisu, celý snímek z mezipaměti prohlížeče (cache.py z-chromu) – reference/portaly.md, ZA Opava. Neobcházej to."
     },
     "www.mza.cz": {
       "nazev": "MZA Brno (Acta publica)",
@@ -97,12 +97,28 @@
       "jinak": ""
     },
     "katalog.ahmp.cz": {
-      "nazev": "Archiv hl. m. Prahy",
+      "nazev": "Archiv hl. m. Prahy (starý katalog, ukončen 30. 11. 2026)",
       "dotazy": true,
       "obrazky": true,
       "vyrez": "souhlas",
-      "proc": "obrázky jen na objednávku s účelem, na web nejvýš 500 px s vodoznakem",
+      "proc": "obrázky jen na objednávku s účelem, na web nejvýš 500 px s vodoznakem; od 30. 11. 2026 přesměruje na digi.ahmp.cz",
       "jinak": ""
+    },
+    "digi.ahmp.cz": {
+      "nazev": "Archiv hl. m. Prahy (Archivní katalog)",
+      "dotazy": false,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "robots.txt „Disallow: /“, ochrana proti robotům, úvodní stránka zakazuje automatizaci (slusne.py, ZAKAZ); obrázky jen na objednávku s účelem, na web nejvýš 500 px s vodoznakem",
+      "jinak": "Čti v Claude in Chrome: snímek obrazovky přiblíženého zápisu, celý snímek z mezipaměti prohlížeče (cache.py z-chromu) – reference/portaly.md, AHMP. Neobcházej to."
+    },
+    "digi-images.ahmp.cz": {
+      "nazev": "Archiv hl. m. Prahy (obrázkový server)",
+      "dotazy": false,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "jako digi.ahmp.cz",
+      "jinak": "Čti v Claude in Chrome: snímek obrazovky přiblíženého zápisu, celý snímek z mezipaměti prohlížeče (cache.py z-chromu) – reference/portaly.md, AHMP. Neobcházej to."
     },
     "data.matricula-online.eu": {
       "nazev": "Matricula",

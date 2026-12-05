@@ -10,6 +10,7 @@ Z kořene repozitáře, přes obal (testy samy obsahují příkazy s curl):
     python3 -I shared/tools/slusne.py tests/brzda/test_hlidac.py shared
     python3 -I shared/tools/slusne.py tests/brzda/test_mezipamet.py shared/tools   # mezipaměť: jen celé obrázky
     python3 -I tests/brzda/test_prohlizec.py shared/tools   # cache.py uloz/najdi: snímky z prohlížeče (eBadatelna, FamilySearch)
+    python3 -I tests/brzda/test_z_chromu.py shared/tools   # cache.py z-chromu: snímek ZA Opava / AHMP z mezipaměti Chromu (bez sítě)
 
 Na Windows `python -I -X utf8` a obojí pustit z Git Bashe i z PowerShellu. `ROZSIRENI=0` spustí u brzdy jen základní testy
 (bez heredocu, prodlužování stopky, podprocesů a opakovaného souběhu vláken).

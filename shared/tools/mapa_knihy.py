@@ -4,7 +4,7 @@ Knihy řazené po vsích).
 
 Použití (z kořene projektu):
   mapa_knihy.py <archiv> <kniha> <od> <do> [krok] [volby]
-    archiv  = aron (kniha = apu_id), pf (Porta fontium, kniha jako u portafontium.py), ahmp (kniha = XID)
+    archiv  = aron (kniha = apu_id), pf (Porta fontium, kniha jako u portafontium.py), ahmp (kniha = XID; jen starý katalog, skončil 30. 11. 2026)
     od, do  = rozsah snímků, krok = každý kolikátý snímek (výchozí 10)
   mapa_knihy.py soubory <obrázek> [<obrázek> …] [volby]   -> totéž ze snímků, které už máš (i snímky obrazovky)
 
