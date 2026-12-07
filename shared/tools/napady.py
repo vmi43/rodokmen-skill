@@ -59,12 +59,15 @@ def napady_domy(ideas, P):
                 ideas["Předek žil v domě"].append(f"{dum}: {x.get('n')} je předek č. {x['os']} ({P[x['os']].get('n')}) – dům patří do rodinného příběhu")
 
 
+NEPRESNE = re.compile(r"^\S\s*(?:\S+\s+)?(?:před|po|mezi|asi|kolem|okolo|cca|nejpozději|nejdříve)\b", re.I)
+
+
 def event(p, sym):
-    """Všechna data události (* × †) z faktů osoby."""
+    """Všechna data události (* × †) z faktů osoby; „† před 6/1919“, „asi 1850“ apod. nejsou přesné datum."""
     out = []
     for f in p.get("f", []):
-        if f.strip().startswith(sym):
-            m = re.search(DATE, f)
+        if f.strip().startswith(sym) and not NEPRESNE.match(f.strip()):
+            m = re.search(DATE, re.sub(r"\([^)]*\)", "", f))   # ne datum zdroje v závorce („(zdroj, 17. 11. 2026)“)
             if m:
                 try:
                     out.append((datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1))), f))
@@ -75,7 +78,7 @@ def event(p, sym):
 
 def year_of(p, sym):
     for f in p.get("f", []):
-        if f.strip().startswith(sym):
+        if f.strip().startswith(sym) and not NEPRESNE.match(f.strip()):
             m = re.search(r"\d{4}", f)
             if m:
                 return int(m.group())

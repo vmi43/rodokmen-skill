@@ -138,6 +138,32 @@ try:
     os.makedirs(cfg, exist_ok=True)
     out = z_projektu()
     check("kopie v projektu, skill nenalezen: nehlásí AKTUALNI", "AKTUALNI" not in out and "SKILL_NEZJISTEN" in out, out)
+
+    # 10b) Claude desktop: plugin mimo registr Claude Code (macOS …/Claude/local-agent-mode-sessions/…/rpm/plugin_…,
+    # Windows %LOCALAPPDATA%\Claude-Data\claude_…\rpm\…\plugin_…), cizí plugin bez skills/rodokmen se nepočítá
+    def desktop_plugin(zaklad, rel, verze, nas=True):
+        d = os.path.join(zaklad, *rel.split("/"))
+        os.makedirs(os.path.join(d, "shared"), exist_ok=True)
+        open(os.path.join(d, "shared", "VERZE"), "w").write(verze + "\n")
+        if nas:
+            os.makedirs(os.path.join(d, "skills", "rodokmen"), exist_ok=True)
+            open(os.path.join(d, "skills", "rodokmen", "SKILL.md"), "w").write("---\nname: rodokmen\n---\n")
+    home = os.path.join(tmp, "home")
+    mac = os.path.join(home, "Library", "Application Support", "Claude")
+    desktop_plugin(mac, "local-agent-mode-sessions/ucet/sezeni/rpm/plugin_01abc", "0.8.2")
+    desktop_plugin(mac, "local-agent-mode-sessions/ucet/sezeni/rpm/plugin_01cizi", "9.9.9", nas=False)
+    env_d = {k: v for k, v in env.items() if k not in ("LOCALAPPDATA", "APPDATA")}
+    env_d.update(HOME=home, USERPROFILE=home)
+    r = subprocess.run([sys.executable, "-I", kopie, pr], capture_output=True, text=True, env=env_d, timeout=60)
+    out = r.stdout + r.stderr
+    check("Claude desktop (macOS): najde plugin mimo registr, cizí plugin ignoruje",
+          "Skill (nainstalovaný): 0.8.2" in out and "9.9.9" not in out, out)
+    lad = os.path.join(tmp, "localappdata")
+    desktop_plugin(os.path.join(lad, "Claude-Data"), "claude_ucet/rpm/sezeni/plugin_02def", "0.9.0")
+    r = subprocess.run([sys.executable, "-I", kopie, pr], capture_output=True, text=True,
+                       env=dict(env_d, LOCALAPPDATA=lad), timeout=60)
+    out = r.stdout + r.stderr
+    check("Claude desktop (Windows): nejvyšší z nalezených verzí", "Skill (nainstalovaný): 0.9.0" in out, out)
     def plugin(verze, scope, projekt_path=None):
         ip = os.path.join(cfg, "plugins", "cache", "rodokmen", "rodokmen", verze)
         os.makedirs(os.path.join(ip, "shared"), exist_ok=True)

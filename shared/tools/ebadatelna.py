@@ -298,6 +298,10 @@ def odkaz(druh, xid, n):
 def snimek(druh, xid, n, out, volby):
     if not str(n).isdigit() or int(n) < 1:
         raise Chyba(f"číslo snímku musí být celé číslo od 1 (zadáno „{n}“).")
+    # „snimek 123 5 nahled“ bez výstupu: jinak vznikne soubor „nahled“ bez přípony (sarsonj/rodokmen-skill PR #89, efdb929)
+    if os.path.splitext(out)[1].lower() not in (".jpg", ".jpeg", ".png"):
+        raise Chyba(f"výstup „{out}“ má být obrázek s příponou .jpg nebo .png, např. "
+                    f"pracovni/ebad_{xid}_{n}.jpg – volby nahled a x0,y0,x1,y1 patří až za něj.")
     nahled = "nahled" in volby
     vyrez = next((v for v in volby if v != "nahled"), None)
     if vyrez:
@@ -347,14 +351,8 @@ def snimek(druh, xid, n, out, volby):
 # ---------- svazky.json ----------
 
 def zapis_svazek(klic, zaznam):
-    path = os.path.join(ROOT, "data", "svazky.json")
-    d = {}
-    if os.path.exists(path):
-        with open(path, encoding="utf-8") as f:
-            d = json.load(f)
-    d[klic] = zaznam
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(d, f, ensure_ascii=False, indent=1)
+    import zapis   # jen ta jedna položka, zbytek souboru i ručně přidaná pole zůstanou (tools/zapis.py)
+    zapis.zapis("svazky", klic, zaznam, sloucit=True)
     print(f"{klic} -> {zaznam['svazek']}")
 
 

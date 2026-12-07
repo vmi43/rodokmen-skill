@@ -6,6 +6,9 @@ Použití (z kořene projektu: python3 -I tools/slusne.py tools/mista.py …):
       přidá obec; výraz se hledá v údajích osob (výchozí = prvních 5 písmen názvu, aby sedělo i skloňování),
       dotaz pro Mapy.com (výchozí = „Název“, když nic nenajde, zkusí i mimo Česko);
       u víceznačných názvů (Podolí, Dub) přidej sousední obec: "Podolí, Odlochovice" – a ve výpisu vždy zkontroluj okres
+  mista.py pridej "Název" --souradnice 49.6512,15.2031
+      malá osada, kterou Mapy.com nenajde (nebo geokodér zrovna neodpovídá): souřadnice zadáš sám (zjistíš je na
+      mapy.com nebo openstreetmap.org); uloží se jako ruční ("rucne": true), `znovu` je nepřepíše
   mista.py ruian "Horní Lhota 12"
       dům podle RÚIAN (ČÚZK, bez klíče; najde i malé osady): adresa s dnešní obcí, lat/lon, parcela pod domem a katastrální
       území. Dotaz = "Osada čp", "Ulice čp", "Ulice čp/čo" nebo ve městě i "Ulice čo"; obec za čárkou zúží výběr
@@ -38,7 +41,7 @@ API klíč Mapy.com (zdarma, základní tarif 250 000 kreditů měsíčně, jedn
 na https://developer.mapy.com/portal-muj-ucet/ a vytvoř klíč. Dej ho do proměnné prostředí MAPY_API_KEY nebo do souboru
 pracovni/.mapy_klic (složka pracovni/ je v .gitignore). Klíč nikdy nepiš do chatu, kódu ani commitu.
 """
-import http.client, json, math, os, re, statistics, sys, time, urllib.parse, urllib.request
+import http.client, json, math, os, re, statistics, sys, time, urllib.error, urllib.parse, urllib.request
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import slusne  # noqa: E402 – brzda proti zablokování archivem (tools/slusne.py)
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
     if hasattr(_s, "reconfigure"):
@@ -62,15 +65,31 @@ def klic():
     return k
 
 
+class Nedostupny(Exception):
+    """Geokodér nejde použít (chyba serveru, síť, příliš mnoho dotazů) ani po druhém pokusu."""
+
+
 def mapy(query, **par):
-    """Položky odpovědi geokódování Mapy.com (seznam slovníků; prázdný, když nic nenašlo)."""
+    """Položky odpovědi geokódování Mapy.com (seznam slovníků; prázdný, když nic nenašlo).
+    Dočasná chyba serveru nebo sítě: jednou počkat a zkusit znovu, pak Nedostupny (podle upstreamu 0.10.1, tam Nominatim)."""
     par = {"query": query, "lang": "cs", "limit": 5} | par
     req = urllib.request.Request(API + "?" + urllib.parse.urlencode(par),
                                  headers={"X-Mapy-Api-Key": klic(), "User-Agent": "rodokmen-skill/1.1 (family genealogy map)"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        d = json.load(r)
-    time.sleep(0.3)
-    return d.get("items", [])
+    for pokus in (1, 2):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                d = json.load(r)
+            time.sleep(0.3)
+            return d.get("items", [])
+        except urllib.error.HTTPError as e:
+            if e.code == 429 or (e.code >= 500 and pokus == 2):   # 429 = příliš mnoho dotazů – znovu nezkoušet
+                raise Nedostupny(f"HTTP {e.code}") from None
+            if e.code < 500:   # 401/403 = špatný klíč apod.: chyba, kterou opakování nespraví
+                raise
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            if pokus == 2:
+                raise Nedostupny(type(e).__name__) from None
+        time.sleep(10)
 
 
 def bod(it):
@@ -394,6 +413,16 @@ def main():
     if len(sys.argv) > 2 and sys.argv[1] == "ruian":
         ruian(sys.argv[2])
         return
+    souradnice = None
+    if "--souradnice" in sys.argv:
+        i = sys.argv.index("--souradnice")
+        m = re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*", sys.argv[i + 1] if i + 1 < len(sys.argv) else "")
+        if not m or not (-90 <= float(m.group(1)) <= 90 and -180 <= float(m.group(2)) <= 180):
+            sys.exit("--souradnice potřebuje zeměpisnou šířku a délku v desetinných stupních, např. --souradnice 49.6512,15.2031")
+        souradnice = (round(float(m.group(1)), 6), round(float(m.group(2)), 6))
+        sys.argv = sys.argv[:i] + sys.argv[i + 2:]
+        if sys.argv[1:2] != ["pridej"] or len(sys.argv) < 3:
+            sys.exit('--souradnice jen s „pridej“: mista.py pridej "Název" --souradnice 49.6512,15.2031')
     cache = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {}
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "pridej" and len(sys.argv) > 2:
@@ -401,6 +430,9 @@ def main():
         stem = re.escape(name.split()[0][:5]) if len(name.split()) == 1 else re.escape(name)
         cache[name] = dict(cache.get(name, {}), re=sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] else stem,
                            dotaz=sys.argv[4] if len(sys.argv) > 4 else name)
+        if souradnice:
+            cache[name].update(lat=souradnice[0], lon=souradnice[1], mapy="souřadnice zadané ručně", rucne=True)
+            cache[name].pop("osm", None)
     ns = {}
     exec(open(os.path.join(ROOT, "data", "osoby.py"), encoding="utf-8").read(), ns)
     P = dict(ns["P"])
@@ -414,6 +446,22 @@ def main():
             print(f"NOVÉ MÍSTO: {name} (osoby {ks})")
         if not nova:
             print("Na mapě nic nechybí.")
+    try:
+        _dohledej(cache, arg, P)
+    except (Nedostupny, slusne.Zastaveno) as chyba:   # hotová místa neztratit, jedna srozumitelná věta
+        uloz(cache)
+        duvod = f" ({chyba})" if isinstance(chyba, Nedostupny) else ""
+        sys.exit(f"Geokodér Mapy.com teď neodpovídá{duvod} – místa dohledaná do teď jsem uložil, zbytek zkus za chvíli "
+                 f"znovu. Malou osadu přidáš i bez něj: mista.py pridej \"Název\" --souradnice <šířka>,<délka>")
+    uloz(cache)
+    for n, e in cache.items():
+        print(f"{n:28} {e.get('lat', '?'):>9} {e.get('lon', '?'):>9}  hledá „{e.get('re')}“  {e.get('mapy', '')[:60]}")
+        for cp, a in e.get("adresy", {}).items():
+            print(f"{'':4}čp. {cp:6} {a.get('lat', '?'):>10} {a.get('lon', '?'):>10}  {a.get('mapy', 'ručně' if a.get('rucne') else '')[:60]}")
+
+
+def _dohledej(cache, arg, P):
+    """Souřadnice obcí a adres, které je ještě nemají; po každém místě uloží."""
     for name, e in list(cache.items()):
         if arg == "znovu" and not e.get("rucne"):
             for k in ("lat", "lon", "osm", "mapy"):
@@ -454,11 +502,6 @@ def main():
         if not ad:
             e.pop("adresy")
         uloz(cache)   # po každém místě, ať se při přerušení nic neztratí
-    uloz(cache)
-    for n, e in cache.items():
-        print(f"{n:28} {e.get('lat', '?'):>9} {e.get('lon', '?'):>9}  hledá „{e.get('re')}“  {e.get('mapy', '')[:60]}")
-        for cp, a in e.get("adresy", {}).items():
-            print(f"{'':4}čp. {cp:6} {a.get('lat', '?'):>10} {a.get('lon', '?'):>10}  {a.get('mapy', 'ručně' if a.get('rucne') else '')[:60]}")
 
 
 if __name__ == "__main__":

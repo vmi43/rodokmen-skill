@@ -6,9 +6,10 @@
 | **N** | narození (křty), *Liber natorum / baptisatorum*, *Geburtsbuch* | datum narození a křtu, dům (čp.), dítě, rodiče (od ~1784 i jejich rodiče a bydliště), kmotři, porodní bába | pohlaví, legitimita, rodiče matky → další generace |
 | **O** | oddaní (sňatky), *Liber copulatorum*, *Trauungsbuch* | datum, dům, ženich a nevěsta (věk, stav, náboženství), jejich rodiče, svědci | **nejlepší první cíl** – otevírá dvě rodiny naráz |
 | **Z** | zemřelí, *Liber defunctorum*, *Sterbebuch* | datum úmrtí a pohřbu, dům, jméno, věk, příčina | věk → odhad roku narození, stav (vdova po…) |
-| **I** | index (rejstřík) k N/O/Z | jméno → datum / strana | rychlé hledání; **index bývá neúplný**, negativní výsledek v indexu nic nedokazuje |
+| **I** | index (rejstřík) k N/O/Z | jméno → datum / strana | rychlé hledání; **index bývá neúplný**, negativní výsledek v indexu nic nedokazuje – a „v rejstříku není“ ověř čtením po sloupcích (Čtení písma) |
 
-Další prameny: sčítání lidu (1857–1921; domácnosti s daty narození), soupis poddaných 1651 (celé rodiny s věkem),
+Další prameny: sčítání lidu (1857–1921; celé domácnosti po domech, 1857 s rokem, od 1869 s datem a místem narození;
+operáty 1930 jsou jen v Národním archivu a online nejsou – `scitani.md`), soupis poddaných 1651 (celé rodiny s věkem),
 berní rula 1654 (jen hospodáři), gruntovní/pozemkové knihy (kdo vlastnil který dům – propojí generace přes dům),
 vojenské záznamy, domovské listy, parte. Viz `portaly.md` a `metodika.md` (Prameny mimo ČR).
 
@@ -33,10 +34,17 @@ zhruba po roce 1910 často online nebudou (kniha pokračuje za rok 1926, lhůta 
    Hledej obec v popisu svazku (`aron_search.py "Obec"`), ne jen v názvu – a hledej i podle obce, ne jen podle fary
    z pozdějšího zápisu: obec mohla mít vlastní matriku (filiální kostel, lokálie), i když list vydala mateřská fara.
    Obec rozdělená mezi dvě fary má dvě řady knih, každou jen pro „svá“ čísla domů.
+   Pozor i na opak: **kniha (hlavně zemřelých) mateřské fary nemusí zapisovat filiální vsi**, které měly vlastní
+   hřbitov nebo vlastní knihu (příklad: fara Bělá pod Bezdězem, Z 1666–1728 – vsi jen 1666–67, dál jen město
+   a předměstí). **Než knihu zemřelých procházíš celou, ověř na 3–4 vzorcích z různých desetiletí, jestli v ní
+   hledaná ves vůbec je** – ušetří to desítky snímků. Když není, zjisti z popisu svazků, jestli má ves vlastní řadu
+   knih, a zapiš do deníku, které vsi kniha pokrývá.
 2. **Svazek podle roku a druhu.** Pozor na překryvy: jedna kniha pro více obcí, zvláštní knihy pro jednotlivé obce.
    **Druhopisy** (duplikáty pro děkanát nebo úřad, např. „T“ svazky v ZA Opava) mívají N, O a Z jednoho roku u sebe –
    hodí se, když originál chybí, je nečitelný nebo velký.
 3. **Index, pak rejstřík, pak kniha.** Nejdřív `python3 -I tools/indexy.py hledej <kmen jména>` (viz *Index knihy* níž) a do odpovědi napiš, co index pokrývá. Není-li písmeno příjmení přepsané, najdi rejstřík (*Kde rejstřík hledat*) a přepiš to písmeno. Rejstřík řazený po písmenech a letech dá stránku/folio; snímek odhadni (snímek ≈ folio × 1 až 2) a dolaď.
+   Když posun mezi foliem a snímkem v knize kolísá (knihy po vsích, vlepené listy), zapiš si ze 2–3 otevřených snímků
+   dvojice snímek=folio a `python3 -I tools/folio.py 14=5r 31=13v 52=24r 20r` dopočítá snímek (`--pagina` pro strany).
    Starší rejstříky (18. stol.) občas ukazují o 1–4 strany vedle – když zápis na udané straně není, listuj kolem.
    Ani snímek spočítaný ze strany nemusí sedět: když na něm zápis není, otevři i sousední snímky (±1), než ho zamítneš.
    Posun „snímek – strana“ se v knize mění (vložené listy, chybějící strany) – přečti číslo strany na náhledu a dopočítej.
@@ -107,14 +115,24 @@ vsi a sňatek byl v oddílu městyse; ves měla oddíl až na snímcích 380–4
    pokrývá** (skutečná chyba: sňatek „nenalezen“ ve dvou farách, přitom byl ve vesnické knize správné fary).
 
 ## Čtení písma
-- Kurentový rejstřík: stáhni plné rozlišení a rozřež stránku na čtvrtiny (sloupec jmen + data),
-  `magick f.jpg -crop 1250x1650+X+Y +repage ctvrt.jpg`. **Dopisované řádky** se snadno přečtou špatně (Franziska × Heinrich,
-  strana 131 × 151) – údaj z rejstříku vždy ověř v matrice.
+- **Rejstřík čti po sloupcích, ne celou dvoustranu naráz.** Při rychlém čtení sloupce příjmení se jméno snadno přehlédne
+  (skutečná chyba: „v rejstříku oddaných 1686–1739 není“, a bylo tam třikrát – rod se pak dohledal o tři generace dál).
+  Snímek v plném rozlišení rozřež na svislé pruhy a každý přečti zvlášť, řádek po řádku:
+  `python3 -I tools/mapa_knihy.py aron <apu> <snímek> <snímek> --sloupce 4` (nebo `soubory <obrázek>`; hranice podle
+  sloupců rejstříku, např. rodič – jméno – rok – folio: `--sloupce 0.3,0.55,0.8`; jednu stranu dvoustrany vybere
+  `--vyrez 0,0,0.5,1`). **Negativní výsledek z rejstříku zapiš až po takovém čtení.**
+- Ozdobná velká písmena v rejstřících 17. a 18. století řadí jména jinam, než čekáš: **Š psané jako „St“ / „Sſt“**
+  (Sſtiepanek = Štěpánek), W místo V a O (Wawra, Wotawa), C/K a G/K zaměněné. Než napíšeš „pod písmenem není“, projdi
+  i písmena, pod která mohl písař jméno zařadit.
+- Kurentový rejstřík: totéž, plné rozlišení a pruhy (`--sloupce`). **Dopisované řádky** se snadno přečtou špatně
+  (Franziska × Heinrich, strana 131 × 151) – údaj z rejstříku vždy ověř v matrice.
 - **Vybledlé písmo** (mikrofilm, propiska nebo tužka 1945–1949, celé knihy hlavně v eBadatelně): je-li písmo zápisu
   světlé nebo stránka vypadá skoro prázdná, čti z výřezu s `--kontrast` (`vyrez.py … --kontrast`,
   `overit.py … --kontrast`; jinak `magick x.jpg -colorspace Gray -contrast-stretch 2%x35% x_k.jpg`). Stránku
   **neprohlašuj za prázdnou a zápis za nenalezený**, dokud ji nezkusíš s kontrastem. Do webu pak dej kontrastní výřez
-  a poznamenej to v přepisu. Zelený tón snímku: `magick x.jpg -channel G -separate -normalize x_k.jpg`.
+  a poznamenej to v přepisu. Tmavý nebo nerovnoměrně osvětlený snímek (skvrny, stín u hřbetu), na kterém
+  `--kontrast` nepomůže: `--vylepsit` (místní vyrovnání kontrastu CLAHE, posun úrovní, doostření; oba přepínače spolu
+  nejdou). Nevíš-li, který pomůže, pusť `overit.py` s každým zvlášť a porovnej. Zelený tón snímku: `magick x.jpg -channel G -separate -normalize x_k.jpg`.
 - Do ~1780 latina nebo čeština, pak hodně němčina (kurent), od ~1860 často čeština, ve 20. století čeština.
 - Česká jména v němčině/latině: Johann/Joannes = Jan, Wenzel/Wenceslaus = Václav, Joseph = Josef, Franz/Franciscus = František,
   Maria = Marie, Anna, Katharina = Kateřina, Barbara = Barbora, Magdalena = Majdalena/Magdaléna, Theresia = Terezie,
@@ -269,11 +287,12 @@ pod klíčem toho svazku; sloupec `kniha` říká, kam odkazuje.
   `-annotate` potřebuje písmo: `-font /System/Library/Fonts/Supplemental/Arial.ttf` (bez něj spadne na „unable to read
   font“; totéž `montage -label`, s týmž `-font` projde – ověřeno ImageMagick 7.1.2) – pořadí výřezů raději vypiš zvlášť.
 - Ověření čtení: `python3 -I tools/overit.py <snímek> x0,y0,x1,y1 pracovni/over [v]` (zlomky 0–1, ne pixely) – zápis rozdělený na dvě poloviny
-  zmenšené na 1900 px (dvoustrana je jinak nečitelná).
+  vměstnané do 1900 × 1900 px a překryté o 8 % oblasti (dvoustrana je jinak nečitelná).
 - Výřez pro web (`vyrez.py`) dělej jen na **čtený zápis** (případně s hlavičkou sloupců), ne na celou dvoustranu –
   na webu by byl nečitelně malý. Celá stránka je v `zdroje/` a na portálu přes odkaz.
 
-- Souřadnice: `vyrez.py` a `overit.py` berou zlomky **celé stránky**, `ramecek.py` zlomky **výřezu** (ne celé stránky); při
+- Souřadnice: `vyrez.py` a `overit.py` berou zlomky **celé stránky**, `ramecek.py` zlomky **výřezu** – máš-li místo na celé
+  stránce, dej `ramecek.py <klíč> --stranka …` (oblast výřezu si zapamatoval `vyrez.py`, u staršího výřezu `--vyrez`); při
   ověřování z výřezu proto `zvyrazneni.json` (zlomky výřezu) nepřenášej 1:1 do `overit.py`: projdi zmenšený celý snímek
   (`magick … -resize 1800x`) a zlomky odečti z něj. `vyrez.py … x` na zkoušku vytvoří `x.jpg`, ručně ho smaž. Při ořezu
   zápisu zkontroluj, že výřez zahrnuje i okrajovou poznámku pod posledním řádkem.

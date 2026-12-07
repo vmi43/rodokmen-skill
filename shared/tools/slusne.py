@@ -26,8 +26,9 @@ Pravidla (pro každý web zvlášť, společně pro všechny procesy i projekty 
     Doména actapublica.eu MZA nepatří – skripty na ni taky ne.
   - SOA Třeboň (digi.ceskearchivy.cz) nástroj od 2. 11. 2026 odmítá: skripty nic, jen prohlížeč.
   - SOA Praha (soapraha.cz, eBadatelna) nástroj od 2. 11. 2026 zakazuje (robots.txt): skripty nic, jen prohlížeč.
+  - ZA Opava (archives.cz) od 11/2026 skripty nepouští (robots.txt, obrázky 403/404): skripty nic, jen prohlížeč.
 localhost, vlastní web (Netlify, Cloudflare), GitHub a npm se nebrzdí. V prohlížeči (Playwright, Claude in Chrome) brzda neplatí –
-tam aspoň 5–10 s mezi stránkami, žádné souběžné dotazy ani smyčky přes celé svazky (SKILL.md, Šetrně k archivům).
+tam aspoň 10 s mezi stránkami, žádné souběžné dotazy ani smyčky přes celé svazky (SKILL.md, Šetrně k archivům).
 Stav je v ~/.cache/rodokmen_slusne/ (Windows %LOCALAPPDATA%\\rodokmen_slusne), jen malé soubory JSON.
 """
 import http.client, io, json, os, re, shutil, socket, subprocess, sys, tempfile, threading, time
@@ -41,6 +42,8 @@ LIMITY = {                           # konec názvu webu: (dotaz, obrázek)
     "digi.nacr.cz": (4.0, 4.0),      # Národní archiv (policejní přihlášky) – po pár rychlých kartách přiškrcuje podle IP
     "aron.vychodoceskearchivy.cz": (2.0, 2.0),   # ARON: celý sken (2–4 MB) jedním požadavkem; dlaždice imgx.… dál 0,1 s
     "portafontium.eu": (10.0, 10.0), # SOA Plzeň – robots.txt „Crawl-delay: 10“ (snímek IIIF je jeden požadavek)
+    "kramerius.cbvk.cz": (10.0, 10.0),   # krajské Krameriusy (JVK, SVK Plzeň): po ~15 dotazech za 20 min 403 na hodinu
+    "kramerius.svkpk.cz": (10.0, 10.0),
 }
 ZAKAZ = {                            # konec názvu webu: (cesty povolené skriptům, hláška pro ostatní)
     suffix: (re.compile(r"/actapublica/matrika/hledani"),
@@ -64,6 +67,19 @@ ZAKAZ["soapraha.cz"] = (            # SOA Praha (eBadatelna): od 2. 11. 2026 rob
     "SOA Praha (eBadatelna) od 2. 11. 2026 nástroj rodokmen zakazuje (robots.txt, HTTP 403) – ebadatelna.py ani vlastní "
     "skripty nepoužívej. Matriky čti v prohlížeči eBadatelny: výřez zápisu ze snímku, který prohlížeč načetl, a snímek "
     "obrazovky (reference/portaly.md, SOA Praha). Neobcházej to (jiný User-Agent, nástroj, hlavičky).")
+ZAKAZ["archives.cz"] = (            # ZA Opava: robots.txt „Disallow: /“, od 11/2026 obrázky skriptům 403/404, jen prohlížeč
+    re.compile(r"(?!)"),             # skriptům nic
+    "ZA Opava (digi.archives.cz, images.archives.cz) od listopadu 2026 nástroje nepouští (robots.txt, obrázky "
+    "HTTP 403/404) – soal_zoomify.py ani vlastní skripty nepoužívej. Čti v Claude in Chrome: snímek obrazovky "
+    "přiblíženého zápisu, celý snímek z mezipaměti prohlížeče (cache.py z-chromu) – reference/portaly.md, ZA Opava. "
+    "Neobcházej to (jiný User-Agent, nástroj, hlavičky).")
+for _h in ("digi.ahmp.cz", "digi-images.ahmp.cz"):   # AHMP – nový Archivní katalog: robots.txt „Disallow: /“, ochrana proti robotům
+    ZAKAZ[_h] = (
+        re.compile(r"(?!)"),
+        "Nový Archivní katalog AHMP (digi.ahmp.cz) nástroje nepouští (robots.txt, ochrana proti robotům, zákaz "
+        "automatizace na úvodní stránce). Čti v Claude in Chrome: snímek obrazovky přiblíženého zápisu, celý snímek "
+        "z mezipaměti prohlížeče (cache.py z-chromu) – reference/portaly.md, AHMP. Neobcházej to (jiný User-Agent, "
+        "nástroj, hlavičky).")
 VOLNE = ("localhost", "127.0.0.1", "::1", "0.0.0.0", "netlify.app", "netlify.com", "workers.dev", "cloudflare.com", "github.com",
          "githubusercontent.com", "npmjs.org", "pypi.org", "pythonhosted.org")
 UA = "Mozilla/5.0 (rodokmen)"           # jak se představuje slusne.py curl (stejně jako nástroje)
@@ -302,11 +318,21 @@ def _spojeni_selhalo(host, e):
         zastav(host, f"3 nepovedená spojení za sebou ({type(e).__name__}) – archiv neodpovídá nebo nás zablokoval")
 
 
-def kontroluj_odpoved(host, status, obrazek, telo=None):
+# Kramerius: 403 u stránek, OCR a obrázků neveřejného díla (autorský zákon, licence) není blokace – dílo jen není
+# volně dostupné; zastavit kvůli němu celý web na hodiny by zastavilo i veřejná díla.
+KRAMERIUS = re.compile(r"kramerius|(^|\.)(ndk|digitalniknihovna|ceskadigitalniknihovna)\.cz$", re.I)   # CDK: api.ceskadigitalniknihovna.cz
+KRAMERIUS_DILO = re.compile(r"/(item|uuid)[/:].*/(ocr|streams|full|image|thumb|preview|foxml)|/iiif/|/ocr\b|/img\b", re.I)
+
+
+def kontroluj_odpoved(host, status, obrazek, telo=None, cesta=None):
     skupina, _ = _skupina(host)
     if not skupina:
         return
     _selhani.pop(skupina, None)
+    if status == 403 and cesta and KRAMERIUS.search(host or "") and KRAMERIUS_DILO.search(cesta):
+        print(f"slusne: HTTP 403 u {host} – dílo není veřejně dostupné (licence), nejde o blokaci; web nezastavuji. "
+              "Neveřejná díla jdou číst jen v badatelně knihovny.", file=sys.stderr)
+        return
     if status in (429, 503) or (status == 403 and not obrazek):
         zastav(host, f"HTTP {status}")
     vzor = BAN_TEXT.get(skupina)
@@ -388,6 +414,7 @@ def _zapni():
 
     def putrequest(self, method, url, *a, **k):
         self._slusne_obr = je_obrazek(url)
+        self._slusne_cesta = url
         self._slusne_disk = self._slusne_ulozit = None
         zakaz(_host(self), url)
         if _mezipamet and method == "GET" and self._slusne_obr and _skupina(_host(self))[0]:
@@ -436,7 +463,7 @@ def _zapni():
         if skupina in BAN_TEXT and r.status == 200 and "html" in (r.getheader("Content-Type") or ""):
             telo = r.read()             # přečíst a vrátit zpět, aby volající dostal celé tělo
             r.fp, r.length, r.chunked, r.will_close = io.BytesIO(telo), len(telo), False, True
-        kontroluj_odpoved(host, r.status, obr, telo)
+        kontroluj_odpoved(host, r.status, obr, telo, getattr(self, "_slusne_cesta", None))
         plna = getattr(self, "_slusne_ulozit", None)
         if plna and r.status == 200 and not r.getheader("Content-Encoding"):
             delka = r.getheader("Content-Length")
@@ -586,12 +613,102 @@ def _curl_adresy(args):
     return out
 
 
+_CURL_DATA = {"--data", "--data-raw", "--data-binary", "--data-urlencode", "--data-ascii", "--json", "--form",
+              "--form-string"}
+_MAX_PRESMEROVANI = 20
+
+
+def _bez_location(args):
+    """-L / --location vyjme z příkazu: přesměrování sleduje brzda sama, aby i cíl prošel zákazem a čekáním.
+    Vrátí (args bez -L, sledovat, nejvýš přesměrování)."""
+    out, sledovat, maxr, i = [], False, _MAX_PRESMEROVANI, 0
+    while i < len(args):
+        a = args[i]
+        if a in ("--location", "--location-trusted"):
+            sledovat = True
+        elif a.startswith("--max-redirs"):
+            h = a.partition("=")[2] if "=" in a else (args[i + 1] if i + 1 < len(args) else "")
+            try:
+                maxr = int(h)
+            except ValueError:
+                pass
+            if maxr < 0 or maxr > _MAX_PRESMEROVANI:   # -1 = curl bez omezení
+                maxr = _MAX_PRESMEROVANI
+            out.append(a)
+            if "=" not in a and i + 1 < len(args):
+                out.append(args[i + 1])
+                i += 1
+        elif a.startswith("--"):
+            out.append(a)
+            if a in _CURL_HODNOTA and i + 1 < len(args):
+                out.append(args[i + 1])
+                i += 1
+        elif a.startswith("-") and len(a) > 1:
+            k, nove, hodnota_dalsi = a[1:], "", False
+            for j, c in enumerate(k):
+                if c in _CURL_KRATKE:   # od volby s hodnotou dál je zbytek hodnota („-Lo L.jpg“ i „-oL“)
+                    nove += k[j:]
+                    hodnota_dalsi = j == len(k) - 1
+                    break
+                if c == "L":
+                    sledovat = True
+                else:
+                    nove += c
+            if nove:
+                out.append("-" + nove)
+            if hodnota_dalsi and i + 1 < len(args):
+                out.append(args[i + 1])
+                i += 1
+        else:
+            out.append(a)
+        i += 1
+    return out, sledovat, maxr
+
+
+def _bez_dat(args):
+    """Příkaz bez dat formuláře (-d, --data…, -F…): po 301/302/303 posílá curl -L další dotaz jako GET bez dat."""
+    out, i = [], 0
+    while i < len(args):
+        a = args[i]
+        if a in _CURL_DATA:
+            i += 2
+            continue
+        if a.split("=", 1)[0] in _CURL_DATA:
+            i += 1
+            continue
+        if a.startswith("--"):
+            out.append(a)
+            if a in _CURL_HODNOTA and i + 1 < len(args):
+                out.append(args[i + 1])
+                i += 1
+        elif a.startswith("-") and len(a) > 1:
+            k = a[1:]
+            j = next((j for j, c in enumerate(k) if c in _CURL_KRATKE), None)
+            if j is not None and k[j] in "dF":   # -d hodnota, -dhodnota, -sd hodnota
+                if k[:j]:
+                    out.append("-" + k[:j])
+                if j == len(k) - 1:
+                    i += 1
+            else:
+                out.append(a)
+                if j is not None and j == len(k) - 1 and i + 1 < len(args):
+                    out.append(args[i + 1])
+                    i += 1
+        else:
+            out.append(a)
+        i += 1
+    return out
+
+
 def _curl(args):
     real, umi_stderr = _najdi_curl()
     if not any(a in ("-A", "--user-agent") or a.startswith("--user-agent=") or re.match(r"(?i)\s*user-agent\s*:", a)
                for a in args):
         args = ["-A", UA, *args]   # představit se jako nástroje; výchozí „curl/…“ některé archivy odmítají (403)
-    urls = [u for _, u in _curl_adresy(args)]
+    # -L by curl sledoval přesměrování sám a cíl (třeba zakázaný web) by brzdou neprošel – sledujeme ho tady
+    args, sledovat, max_presmerovani = _bez_location(args)
+    adresy = _curl_adresy(args)
+    urls = [u for _, u in adresy]
     if len(urls) > 1:   # curl by je poslal hned za sebou, brzda by nestihla čekat ani zastavit
         print("slusne: jeden curl = jedna adresa. Víc snímků stahuj postupně (každý zvlášť přes brzdu).", file=sys.stderr)
         return 2
@@ -603,7 +720,9 @@ def _curl(args):
     for u in urls:
         pockej(u)
     # vlastní -w: brzda ho spojí se svou značkou (curl použije jen poslední -w); -w @soubor a starý curl beze značky
-    znacka = "%{stderr}\n@@slusne %{http_code} %{url_effective}\n"
+    # \n jako zpětné lomítko + n: curl ho v -w sám převede na nový řádek a argument nemá skutečný konec řádku –
+    # ten by se přes curl.cmd/.bat (i podvržený curl v testu na Windows) nepředal a značka by se usekla
+    znacka = r"%{stderr}\n@@slusne %{http_code} %{url_effective} %{redirect_url}\n"
     w_poz = [i for i, a in enumerate(args) if a in ("-w", "--write-out") or a.startswith("--write-out=")]
     vlastni = None
     if w_poz:
@@ -611,18 +730,48 @@ def _curl(args):
         vlastni = args[i][len("--write-out="):] if args[i].startswith("--write-out=") else (args[i + 1] if i + 1 < len(args) else "")
         if not vlastni.startswith("@"):
             args = [a for j, a in enumerate(args) if j not in w_poz and not (j - 1 in w_poz and not args[j - 1].startswith("--write-out="))]
-    if not umi_stderr or (vlastni or "").startswith("@"):
+    bez_znacky = not umi_stderr or (vlastni or "").startswith("@")
+    if sledovat and urls and bez_znacky:
+        print("slusne: -L (sledovat přesměrování) jde přes brzdu jen s curl 7.63 a novějším a bez -w @soubor – brzda "
+              "musí vidět cíl každého přesměrování. Aktualizuj curl, nebo stahuj bez -L.", file=sys.stderr)
+        return 2
+    if bez_znacky:
         extra = []
+    elif sledovat and vlastni:
+        # vlastní -w by se vypsal po každém skoku; brzda ho zachytí a vypíše jen po posledním (jako curl -L)
+        extra = ["-w", "%{stderr}@@slusne_w<" + vlastni + "%{stderr}>@@slusne_w" + znacka]
     else:
         extra = ["-w", (vlastni or "") + znacka]
-    p = _bez_prepisu(subprocess.run, [real, *args, *extra], stderr=subprocess.PIPE)
-    err = p.stderr.decode("utf-8", "replace").replace("\r\n", "\n")   # curl na Windows píše do stderr \r\n
-    kody = re.findall(r"^@@slusne (\d+) (\S*)$", err, re.M)
-    sys.stderr.write(re.sub(r"\n?@@slusne \d+ \S*\n", "", err))
-    for kod, url in kody:
-        kontroluj_odpoved(urlsplit(url).hostname, int(kod), je_obrazek(url))
-    if p.returncode in (7, 28, 35, 56) and urls:   # nepřipojil se / timeout / spojení přerušeno
-        _spojeni_selhalo(urlsplit(urls[0]).hostname, ConnectionError(f"curl kód {p.returncode}"))
+    adresy = _curl_adresy(args)   # po vyjmutí vlastního -w se indexy posunuly
+    skoku = 0
+    while True:
+        p = _bez_prepisu(subprocess.run, [real, *args, *extra], stderr=subprocess.PIPE)
+        err = p.stderr.decode("utf-8", "replace").replace("\r\n", "\n")   # curl na Windows píše do stderr \r\n
+        w_vystup = re.findall(r"@@slusne_w<(.*?)>@@slusne_w", err, re.S)
+        err = re.sub(r"@@slusne_w<.*?>@@slusne_w", "", err, flags=re.S)
+        kody = re.findall(r"^@@slusne (\d+) (\S*) ?(\S*)$", err, re.M)
+        sys.stderr.write(re.sub(r"\n?@@slusne \d+ \S* ?\S*\n", "", err))
+        for kod, url, _ in kody:
+            kontroluj_odpoved(urlsplit(url).hostname, int(kod), je_obrazek(url), cesta=urlsplit(url).path)
+        if p.returncode in (7, 28, 35, 56) and urls:   # nepřipojil se / timeout / spojení přerušeno
+            _spojeni_selhalo(urlsplit(urls[0]).hostname, ConnectionError(f"curl kód {p.returncode}"))
+        kod, _, dalsi = kody[-1] if kody else ("0", "", "")
+        if not (sledovat and urls and p.returncode == 0 and 300 <= int(kod) < 400 and dalsi):
+            break
+        skoku += 1
+        if skoku > max_presmerovani:
+            print(f"slusne: víc než {max_presmerovani} přesměrování, stahování zastaveno.", file=sys.stderr)
+            return 47   # jako curl: Too many redirects
+        pockej(dalsi)   # zakázaný cíl přesměrování -> Zastaveno dřív, než se stáhne
+        i = adresy[0][0]
+        args = args[:i] + [("--url=" + dalsi) if args[i].startswith("--url=") else dalsi] + args[i + 1:]
+        if kod in ("301", "302", "303"):
+            args = _bez_dat(args)
+        adresy = _curl_adresy(args)
+        urls = [u for _, u in adresy]
+    if w_vystup:
+        sys.stdout.write(w_vystup[-1])
+        sys.stdout.flush()
     return p.returncode
 
 

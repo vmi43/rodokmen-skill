@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Rámeček zvýraznění – které místo výřezu čteme (data/zvyrazneni.json).
 
-Původ: volba --vyrez převzata z vzoha/dejiny-domu-skill (skills/dejiny-domu/tools/ramecek.py), commit bda6028.
+Původ: volba --vyrez převzata z vzoha/dejiny-domu-skill (skills/dejiny-domu/tools/ramecek.py), commit bda6028;
+volba --stranka (oblast zapamatovaná vyrez.py) z sarsonj/rodokmen-skill PR #89 (upstream #37), commit efdb929.
 
 Použití:
-  ramecek.py <klic> x0,y0,x1,y1 [x0,y0,x1,y1 ...] [--pozn "poznámka"] [--vyrez a0,b0,a1,b1]
+  ramecek.py <klic> x0,y0,x1,y1 [x0,y0,x1,y1 ...] [--pozn "poznámka"]
       souřadnice jsou zlomky šířky a výšky obrázku VÝŘEZU vyrezy/<klic>.jpg (0..1) – ne celé stránky!
-      --vyrez a0,b0,a1,b1 = oblast, kterou jsi předal vyrez.py; pak zadávej rámeček v souřadnicích CELÉ STRÁNKY
-      (jako u vyrez.py) a nástroj je přepočte na výřez. Nejčastější chyba je zadat stránkové souřadnice bez --vyrez.
+      0,0,1,1 = celý výřez; 0,0.5,1,1 = jeho dolní polovina.
+  ramecek.py <klic> --stranka x0,y0,x1,y1 [...] [--vyrez a0,b0,a1,b1] [--pozn "poznámka"]
+      souřadnice jsou zlomky CELÉ STRÁNKY (jako u vyrez.py a overit.py); nástroj je přepočte na výřez podle oblasti,
+      kterou si zapamatoval vyrez.py (pracovni/vyrezy_oblasti.json). Chybí-li tam (výřez ze starší verze), zadej ji:
+      --vyrez a0,b0,a1,b1 se stejnými čísly, jaká dostal vyrez.py (--vyrez samo --stranka zahrnuje).
       Zapíše rámeček a vytvoří kontrolní obrázek pracovni/ramecek_<klic>.jpg – VŽDY si ho prohlédněte,
       jestli rámeček opravdu obepíná celý čtený zápis (jméno, data, rodiče, poznámky na okraji).
   ramecek.py <klic> --nahled      jen znovu vytvoří kontrolní obrázek
@@ -50,6 +54,8 @@ def main():
         sys.exit(__doc__)
     key = sys.argv[1]
     magick()   # bez ImageMagicku skončit dřív, než se rámeček zapíše
+    if not os.path.exists(os.path.join(ROOT, "vyrezy", key + ".jpg")):   # rámeček se kreslí do výřezu – nejdřív výřez
+        sys.exit(f"Chybí výřez vyrezy/{key}.jpg – nejdřív ho udělej (tools/vyrez.py), pak rámeček. Nic jsem nezapsal.")
     data = json.load(open(PATH, encoding="utf-8-sig")) if os.path.exists(PATH) else {}
     if sys.argv[2] == "--nahled":
         print(preview(key, data.get(key, {}).get("boxes", [])))
@@ -57,16 +63,27 @@ def main():
     args, note = sys.argv[2:], ""
     if "--pozn" in args:
         i = args.index("--pozn")
+        if i + 1 >= len(args):
+            sys.exit('--pozn potřebuje text, např. --pozn "okraj vpravo nečitelný"')
         note = args[i + 1]
         args = args[:i] + args[i + 2:]
+    stranka = "--stranka" in args
+    args = [a for a in args if a != "--stranka"]
     crop = None
-    if "--vyrez" in args:
-        i = args.index("--vyrez")
-        crop = [float(v) for v in args[i + 1].split(",")]
-        args = args[:i] + args[i + 2:]
-        if len(crop) != 4 or not (0 <= crop[0] < crop[2] <= 1 and 0 <= crop[1] < crop[3] <= 1):
-            sys.exit(f"Špatná oblast výřezu {crop}: musí být a0,b0,a1,b1 v rozsahu 0..1")
-    boxes = [[float(v) for v in a.split(",")] for a in args]
+    try:
+        if "--vyrez" in args:
+            i = args.index("--vyrez")
+            crop = [float(v) for v in args[i + 1].split(",")]
+            args = args[:i] + args[i + 2:]
+            if len(crop) != 4 or not (0 <= crop[0] < crop[2] <= 1 and 0 <= crop[1] < crop[3] <= 1):
+                sys.exit(f"Špatná oblast výřezu {crop}: musí být a0,b0,a1,b1 v rozsahu 0..1")
+        boxes = [[float(v) for v in a.split(",")] for a in args]
+    except (ValueError, IndexError):
+        sys.exit(f"Rámečky musí být čísla x0,y0,x1,y1 (zlomky 0..1, desetinná tečka), ne {' '.join(args)}")
+    if not boxes:
+        sys.exit(__doc__)
+    if stranka and not crop:
+        crop = zapamatovana_oblast(key)
     if crop:   # souřadnice stránky → souřadnice výřezu
         a0, b0, a1, b1 = crop
         conv = lambda v, lo, hi: min(1.0, max(0.0, (v - lo) / (hi - lo)))
@@ -79,6 +96,22 @@ def main():
     data[key] = dict(boxes=boxes, status="ok", note=note)
     json.dump(data, open(PATH, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
     print("zapsáno; zkontrolujte:", preview(key, boxes))
+    if not crop:
+        print(f"(souřadnice byly brány jako zlomky výřezu vyrezy/{key}.jpg; měl-li jsi je na celé stránce, "
+              "zopakuj příkaz s --stranka)")
+
+
+def zapamatovana_oblast(key):
+    """Oblast výřezu na stránce, kterou zapsal vyrez.py; když chybí, skončí s radou (--vyrez)."""
+    path = os.path.join(ROOT, "pracovni", "vyrezy_oblasti.json")
+    try:
+        b = json.load(open(path, encoding="utf-8"))[key]
+        if len(b) == 4 and 0 <= b[0] < b[2] <= 1 and 0 <= b[1] < b[3] <= 1:
+            return [float(v) for v in b]
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    sys.exit(f"Nevím, z které části stránky je výřez {key} (vyrez.py ho dělal před verzí, která si to pamatuje). "
+             "Zadej ji: --vyrez a0,b0,a1,b1 se stejnými čísly, jaká dostal vyrez.py – nebo výřez udělej znovu. Nic jsem nezapsal.")
 
 
 if __name__ == "__main__":

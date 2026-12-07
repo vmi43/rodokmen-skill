@@ -17,7 +17,7 @@ Kde něco nevíš jistě (adresa portálu, co je digitalizované), ověř to. Co
 | 1945–1952 | konfiskace a příděly (**hlavně pohraničí, majetek Němců, Maďarů a „zrádců“**) | komu dům vzali a komu ho přidělili, odhad, popis domu a živnosti, žádosti novoosídlenců | fondy Osidlovacího úřadu a Fondu národní obnovy (dům, živnost) a Národního pozemkového fondu (statek, půda) v SOA a SOkA, níže „Konfiskace a příděly 1945–1952“ |
 | 1951–1992 | smlouvy, dědictví, evidence nemovitostí (od 1964) | vlastníci, ale **1951–1964 bez úplné evidence** (níže „Vlastníci po roce 1950“) | majitelé domu, katastrální pracoviště, SOkA |
 | 1870–1950 | pozemkové knihy (vložky) a sbírka listin | vlastníci, kupní a svatební smlouvy, dluhy, výměnky | katastrální pracoviště (do 1950 často SOA / SOkA) – `archivni_dotazy.md` |
-| 1857–1921 | sčítání lidu (1857, 1869, 1880, 1890, 1900, 1910, 1921) | **celá domácnost po číslech domů**: jména, roky a místa narození, vztahy, řemesla, dobytek | SOkA. Jižní Čechy jsou na digi.ceskearchivy.cz (stejný portál jako matriky; snímky jen prohlížet, `podminky.md`) |
+| 1857–1921 | sčítání lidu (1857, 1869, 1880, 1890, 1900, 1910, 1921) | **celá domácnost po číslech domů**: jména, roky a místa narození, vztahy, řemesla, dobytek | SOkA. Jižní Čechy jsou na digi.ceskearchivy.cz (stejný portál jako matriky; snímky jen prohlížet, `podminky.md`); po archivech `scitani.md` |
 | 1784–1900 | matriky (od 1784 se v nich uvádí číslo domu) | kdo v domě bydlel při křtu, sňatku a úmrtí. **Čti podle čísla domu, ne podle jména.** Číslo je bydliště, ne vždy místo události (svatba v kostele, smrt v nemocnici, ženich z jiného domu) | `matriky.md`, `portaly.md` |
 | 1824–1843 | stabilní katastr: císařské otisky, indikační skici, písemný operát | půdorys domu a dvora, číslo domu, parcely. **Indikační skica má u parcel i držitele** – jméno, nebo jen „N° X“ = čp. jeho domu (níže) | `cuzk_archiv.py` (Archiv ČÚZK: originální mapy s reambulací, otisky, skici), písemný operát (parcelní protokoly): Čechy Národní archiv, Morava MZA, Slezsko ZA Opava |
 | 1785–1789 | josefský katastr | držitel, výměra pozemků, číslo domu | Čechy Národní archiv (fond Josefský katastr), Morava MZA, Slezsko ZA Opava (fond Josefský katastr: jen písemný operát, parcelní protokol a kniha pozemnostních archů po berních obcích, mezery hlavně Těšínsko; protokoly bývají v Digitální badatelně ZAO se snímky). Jinde často jen badatelna |
@@ -307,24 +307,11 @@ zopakují sami; výřez, který server odmítne pro velikost (u skici šířka 3
   vždy uveď zdroj. Na neveřejném webu to stačí.
 
 ## Sčítání lidu
+- Kde sčítání najít (po archivech, i Brno a Ostrava), jak ho číst a zapsat a jeho pasti (vlastník domu až 1910
+  a 1921, údaje o domě a obyvatelé na různých snímcích): `scitani.md`. Tady jen to, co se týká domu.
 - Archy jsou **po domech**: hlavička s číslem domu, pak všichni obyvatelé (i výměnkáři, čeledíni, podruzi).
-- Na digi.ceskearchivy.cz má každá obec a rok svazek. Číslo snímku domu najdeš listováním (archy jdou podle čp.).
-  Portál snímky jen ukazuje, kopírovat je podmínky nedovolují: čte uživatel, ty radíš (`podminky.md`). Na ostatních
-  portálech stahuj nástrojem nebo snímek uloží uživatel podle `portaly.md`.
-- Sčítání 1857–1880 nemusí být pro každý soudní okres online, 1890–1921 obvykle ano.
-- **Brno** (město, předměstí, připojené obce) má vlastní sčítání v Archivu města Brna s rejstříkem jmen po domech:
-  `brno_scitani.py dum "Ulice" <číslo>`, `osoby …` (`portaly.md` → Archiv města Brna). 1910 jen v badatelně.
-- **Ostrava:** sčítání je podle tehdejšího politického okresu, ne podle dnešního města. Archiv města Ostravy má jen
-  1900, 1910 a 1921 obcí okresu Moravská Ostrava (Moravská Ostrava, Přívoz, Vítkovice, Mariánské Hory, Zábřeh,
-  Hrabová…); před 1900 SOkA Frýdek-Místek, Slezská Ostrava 1921 SOkA Frýdek-Místek, Svinov SOkA Nový Jičín. Digitalizované
-  operáty jsou v Digitální badatelně ZA Opava (`portaly.md`), 1930 a mladší Národní archiv.
-- **Údaje o domě a obyvatelé bývají na různých snímcích.** 1910: titulní list s vlastníkem domu, na dalším snímku
-  osoby; 1921: sběrný arch domovní → prázdný list → sčítací arch. **Vždy stáhni i 1–3 následující snímky.**
-  1857: cizí (čeleď, učni, tovaryši z jiných obcí) bývají jen v souhrnné tabulce cizích (Fremden-Tabelle) za souhrny
-  obce, ne na archu domu.
-  Vlastníka domu uvádí až 1910 a 1921; v 1890/1900 je „majitel bytu“ = hlava domácnosti, ne vlastník domu.
 - Ze sčítání vznikne: událost domu („1890: v domě 9 osob, hospodář Jan Novák, rolník…“), obyvatelé s `r` a podklad
-  pro hledání v matrikách (roky narození).
+  pro hledání v matrikách (roky narození). Tentýž dům v jiných letech u Porta fontium ukáže `portafontium.py domy`.
 
 ## Matriky podle čísla domu
 - Farnost obce před 1918, když ji archivní portál neukáže: mapa farních hranic Čech, Moravy a Slezska od F. Gundackera

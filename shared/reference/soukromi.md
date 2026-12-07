@@ -24,6 +24,8 @@ Teprve pak `npm run nasadit`.
   k zablokování účtu „kvůli možnému zneužití“ – uprostřed placené zkušební doby. Čti jen jednotlivé záznamy,
   které jsou potřeba, tempem člověka; raději požádej uživatele o export (GEDCOM) nebo o konkrétní stránky.
 - Údaje odtud jsou stav `mh` a vždy se ověřují v matrikách.
+- **Export rodokmenu do cizí služby** (GEDCOM do MyHeritage, Ancestry…): žijící a nedávno zemřelí jen na výslovné
+  přání uživatele – data pak dostane i ta služba. Postup a otázka před exportem: `data.md` → Export do GEDCOM.
 
 ## Archivní portály
 Jsou zdarma a veřejné, ale servery mají omezené síly: stahuj jen snímky, které opravdu čteš, žádné celé svazky naráz,

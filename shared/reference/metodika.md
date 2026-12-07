@@ -82,8 +82,8 @@ z nich brát snímky: `portaly.md`, formát dat: `data.md`.
   → 2. gruntovní knihy panství → 3. sirotčí knihy, svatební smlouvy → 4. tereziánský katastr (1713–57) → 5. soupis
   poddaných 1651, berní rula 1654 (Morava: lánové rejstříky 1669–79). Spojuje **grunt/dům a posloupnost držitelů**.
   U sedláků se zachovanými gruntovními knihami je reálné dno **kolem roku 1650**.
-- **Kniha se nedochovala:** druhopisy a samostatné rejstříky, gruntovní knihy, soupisy (konskripce), u mužů
-  vojenské odvodní listiny (Musterlisten). Spojuje číslo domu.
+- **Kniha se nedochovala:** druhopisy a samostatné rejstříky, gruntovní knihy, soupisy (konskripce), po 1857
+  sčítání lidu (`scitani.md`), u mužů vojenské odvodní listiny (Musterlisten). Spojuje číslo domu.
 - **Nemanželské dítě:** legitimace na okraji → pozdější sňatek matky → kmotři → soudní spis o otcovství →
   gruntovní kniha. Spojuje matka a dům dítěte.
 - **Odešel do Vídně:** vídeňská farnost → policejní přihlášky: pro narozené před 1897 sbírka „Austria, Vienna,
@@ -112,7 +112,8 @@ Ostatní archivy jsou většinou jen na písemnou žádost – zapiš do `archiv
 
 **Slovensko**
 - **Církevní matriky** (řkt., evangelické, reformované, židovské) od 1592, dnes ve státních archivech
-  (Zbierka cirkevných matrík). Snímky a neúplný index (hlavně křty) na FamilySearch, zpravidla do ~1895.
+  (Zbierka cirkevných matrík). Snímky a neúplný index (hlavně křty) na FamilySearch, zpravidla do ~1895. Zápisy
+  po roce 1895 v církevních knihách (některé sahají do 1935) jsou v archivu přístupné po 90 letech.
 - **Civilní (štátne) matriky** od 1. 10. 1895 (uherský zákon), na matričním úřadě; do archivu až po 100 letech.
 - **Sčítání 1869** na FamilySearch („Slovakia, Census, 1869“): celé domácnosti s roky a místy narození, náboženstvím
   a povoláním; jen snímky bez jmenného rejstříku a jen z archivů Bytča, Banská Bystrica a Nitra. Dobrá náhrada za
@@ -160,7 +161,7 @@ Ostatní archivy jsou většinou jen na písemnou žádost – zapiš do `archiv
 (ČR viz `matriky.md`.) Počty let narození / sňatky / úmrtí:
 | země | lhůta | počítá se od | poznámka |
 |---|---|---|---|
-| **Slovensko** | 100 / 100 / 100 | posledního zápisu | pak přechází do státního archivu; i úmrtí po ~1926 jsou na matričním úřadě |
+| **Slovensko** | státní matriky (od 1895): 100 / 100 / 100 | posledního zápisu | do té doby na matričním úřadě, jen pro rodinu; **církevní knihy ve státním archivu** jsou archiválie – osobní údaje přístupné 90 let od zápisu, dřív se souhlasem nebo pro historický výzkum s čestným prohlášením (zákon 395/2002 Z. z., § 13) |
 | **Rakousko** | 100 / 75 / 30 | zápisu (zákon) – diecézní archiv Vídeň počítá od uzavření knihy | 100 a 75 let jen pokud zápis netýká žijící osoby; po 1938 Standesamt |
 | **Německo** | 110 / 80 / 30 | roku registru | úmrtí Sonderstandesamt Bad Arolsen 80 let; dřív jen přímí příbuzní nebo právní zájem |
 | **Polsko** | 100 / 80 / 80 | uzavření knihy | do státního archivu do 2 let po lhůtě – online dostupnost se zpožďuje |
@@ -182,9 +183,13 @@ nemanželský původ, příčina smrti) u nedávno zemřelých nezveřejňuj –
 | 1785–89 | josefský katastr | majitelé pozemků po obcích (ne po domech) – Národní archiv (Čechy), MZA (Morava), jen badatelna |
 | 1820 | kmenové listy vojáků (Grundbuchblätter) | osobní list s civilním povoláním, sňatkem a dětmi |
 | 1850 | konec panství, vznik okresních hejtmanství a soudních okresů | pozemkové a sirotčí záznamy přecházejí z fondů velkostatků do soudních fondů |
+| 1857 | první moderní sčítání lidu (31. 10.) | domácnosti po domech, jen rok narození – `scitani.md` |
+| 1869–1910 | sčítání lidu vždy k 31. 12. (1869, 1880, 1890, 1900, 1910) | datum a místo narození, domovská obec; hledá se podle soudního okresu |
 | 1871 | nové pozemkové knihy u soudů | do 1950/64 u katastrálních úřadů, jen badatelna |
 | 1895 | civilní matriky v Uhrách (i Slovensko) | souběžná státní řada, církevní knihy pokračují |
 | 1914–18 | seznamy ztrát, kartotéky ztrát | hlavní náhrada za ztracené kmenové listy |
 | 1919 | kmenové listy ročníků 1865–1900 s domovem v nástupnických státech zůstaly tam | listy Čechů ve VHA Praha, mladší ročníky z velké části zničené |
+| 1921 | sčítání lidu (15. 2.) | celé domácnosti s daty narození – náhrada za knihy narozených, které ještě nejsou v archivu |
+| 1930 | sčítání lidu | jen Národní archiv, online ne |
 | 1939 | Rakousko: civilní matriky | církevní knihy po 1938 bez práva nahlížet |
 | 1950 | Československo: státní matriky | farní knihy přestávají být úředními záznamy |

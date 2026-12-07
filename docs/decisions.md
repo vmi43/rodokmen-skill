@@ -445,3 +445,206 @@ Větev `claude/nove-podnety-zlepseni-bba235`, vydáno v 0.9.7 (do té doby CHANG
 - **Jiné tvary počátečního písmene** (V/W, Č/C/Cz/Tsch, Š/Ž/Sch, I/J/Y …) `hledej` jen připomene, jsou-li zmapované; výčet je vodítko, ne úplný.
 - **Známé omezení:** `mapa` drží jeden rozsah snímků na písmeno. Roční rejstříky (písmeno roztroušené po knize) se řeší deníkem a označením písmene až po projití všech ročníků. Víc rozsahů na písmeno, až to bude potřeba.
 - **Limity:** výchozí stropy týden do ~98 %, pětihodinové okno neplánovat přes ~90 %, nedá-li uživatel jiné (stropy uživatel používá ve svém projektu). Claude stav limitů nevidí (`/usage` ukazuje čísla uživateli), proto se ptá před kolem a po první dávce, nemá-li nástroj. **Zavržené:** pevný strop na kolo bez ptaní (neví, kolik už je vyčerpáno).
+
+## Přebírání `sarsonj/rodokmen-skill` 0.10.0 → 0.12.1, skupina 1: pravidla archivů (2026-12-05)
+
+Větev `feat/upstream-archivy` (z `main`). Upstream `0fb0c03` → `57b6964`, 19 commitů, 51 souborů. Rozbor po commitech roztřídil změny do pěti skupin; uživatel zvolil začít skupinou 1 (pravidla archivů), protože jde o podmínky archivů a u AHMP o nefunkční nástroje. Ostatní skupiny čekají v `docs/todo.md`.
+
+**Převzato** (`git merge-file`, základ `0fb0c03`; konflikty řešené ručně):
+- **ZA Opava jen v Claude in Chrome.** `slusne.py` má `ZAKAZ["archives.cz"]` (robots.txt „Disallow: /“, obrázky skriptům 403/404, úvodní stránka zakazuje automatizované prohlížení); `soal_zoomify.py` Opavu odmítne s návodem. `podminky.json`: `digi.archives.cz` i `images.archives.cz` bez skriptů. Playwright tam od 11/2026 neprojde (Radware), vestavěný prohlížeč aplikace Claude už dřív ne.
+- **AHMP: starý katalog skončil 30. 11. 2026.** 5. 12. 2026 ověřeno jedním dotazem přes brzdu: `katalog.ahmp.cz/pragapublica/` přesměruje na ověření nového katalogu `digi.ahmp.cz`. `ahmp_search.sh` a `ahmp_scan.py` končí hláškou (zůstávají pro případ obnovení), `ZAKAZ` pro `digi.ahmp.cz` a `digi-images.ahmp.cz`, nové položky v `podminky.json`. Návod (`portaly.md`, `SKILL.md`) je přepsaný do minulého času, upstream ho má ještě jako „do 30. 11.“.
+- **`cache.py z-chromu`:** složí snímek ZA Opava nebo AHMP z dlaždic, které si prohlížeč snímků uložil do mezipaměti Chromu (Edge, Brave), bez dotazu na archiv; formáty „simple“ (macOS, Linux) i „blockfile“ (Windows). Upstream k tomu test nemá, přidán `tests/brzda/test_z_chromu.py` (falešná mezipaměť, bez sítě; ověří i ohlášení chybějící dlaždice).
+- **Výklad podmínek archivu** (ZA Opava, AHMP, SOA Třeboň) z upstreamu: správce skillu je vykládá jako zákaz hromadného a automatického stahování, ne čtení jednotlivých snímků tempem člověka. Návod říká, že je to výklad, ne svolení archivu – Claude ho řekne uživateli a rozhodnutí nechá jemu, s jinou cestou (FamilySearch, čte uživatel sám).
+- **Tempo v prohlížeči aspoň 10 s**, výslovným krokem čekání (`browser_batch` → `computer` `wait`, Playwright `browser_wait_for`); náhledy celé knihy jen výjimečně. Nahrazuje naše „5 s při cíleném hledání, 10 s při listování“.
+- **MZA:** počítat jen s 10–15 snímky denně (limit na IP), tempo 15 s, po blokaci pauza aspoň den. **Po blokaci nikdy jiná síť, VPN ani mobilní data** – i obecně v `SKILL.md` (Šetrně k archivům).
+- **SOA Praha:** omezení automatizovaného provozu i v prohlížeči (oznámení na úvodní stránce, 11/2026).
+- **Hlídač sítě i pro WebFetch:** `hlidac_site.py` zamítne WebFetch na weby archivů (seznam + weby z `slusne.LIMITY` a `ZAKAZ`), jiné weby pustí; `novy_projekt.py` dává hook i na `WebFetch`. Projekty s hlídačem dostanou nový matcher až aktualizací projektu.
+- **Slovensko:** církevní knihy ve státním archivu jsou přístupné po 90 letech od zápisu (zákon 395/2002 Z. z., § 13), 100 let platí pro státní matriky (`metodika.md`, `portaly.md`). **Neověřeno** proti znění zákona, převzato z upstreamu.
+- Cestou ve stejných souborech: brzda nebere 403 u neveřejného díla Krameria jako blokaci; značka `-w` v `slusne.py curl` bez skutečného konce řádku (Windows); `soal_zoomify.py` u 404 nekouší znovu; úklid dočasných složek AHMP (#220); hlídač pozná i `python3.11`. Testy `test_brzda.py` a `test_curl.py` převzaty v upstreamové podobě (Opava je zakázaná, `test_curl` zkouší 429 na `digi.nacr.cz`).
+
+- **Navíc u nás (upstream `zdravi.py` nemá):** `zdravi.py` už nekontroluje AHMP (`ahmp_search.sh`, `ahmp_scan.py`) ani obrázkový server ZA Opava – oba stojí podle `slusne.py`, kontrola by jen hlásila chybu; `mapa_knihy.py ahmp` v nápovědě říká, že jde jen o starý katalog.
+
+**Nepřevzato v této skupině:** `novy_projekt.py` z upstreamu (vlastní ochranu proti symlinkům máme, převzat jen matcher hooku); odkazy na `mapa_knihy.py --sloupce`, `folio.py` a Node ≥ 22.12, které merge zatáhl do `matriky.md`, `instalace.md` a `SKILL.md` – patří do skupiny 2 a bez ní by návod odkazoval na neexistující přepínač; zbytek změn `SKILL.md` (GEDCOM a MyHeritage, Cloudflare jako výchozí, zkrácená tabulka nástrojů a pomocníci) – náš text je jiný a pozdější.
+
+## Přebírání `sarsonj/rodokmen-skill` 0.10.0 → 0.12.1, skupina 2: nové funkce (2026-12-05)
+
+Větev `feat/upstream-archivy`, hned po skupině 1. Uživatel zvolil skupinu 2 před opravou brzdy (`curl -L`) a ověřením skupiny 1, ty zůstávají v `docs/todo.md`. Postup stejný: `git merge-file` se základem `0fb0c03`, konflikty ručně, části patřící do jiných skupin vyřazené.
+
+**Převzato:**
+- **`mapa_knihy.py --sloupce`** (rejstřík po svislých pruzích v plném rozlišení, dlouhé pruhy na díly s překryvem, nejvýš 4 snímky) a pravidla v `matriky.md`: „v rejstříku není“ až po čtení po sloupcích, ozdobné Š („St“/„Sſt“), W/V/O, C/K/G. Totéž do zadání pomocníkům v `SKILL.md`. Test `tests/mapa/test_sloupce.py`.
+- **`folio.py`** (folio/strana → snímek z několika dvojic) a věta v `matriky.md` u kroku „Index, pak rejstřík, pak kniha“ (náš krok s `indexy.py` zůstal). Test `tests/folio/test_folio.py`.
+- **`kontrola.py`:** tvar faktů s čárkou (sňatek bez čárky mezi místem a partnerem, místo sňatku mimo `mista.json`, doplněk u `*`/`†` bez čárky), „příčina:“ mezi citlivými údaji, tvar `ISSUES` a `HYPOTEZY`, klíče v `prepisy.json`, chybějící výřez dokumentu. K tomu odolnost `export_web.py` proti špatnému tvaru `ISSUES`/`HYPOTEZY` (jinak by export spadl). Testy v `tests/kontrola/test_cisla.py`.
+- **Tvar faktů v návodu** (`data.md`, hlavička `template/data/osoby.py`): `značka datum místo [čp. N], doplněk`, příčina úmrtí jako `příčina: …`. Hlášky a text upravené na náš `ged_export.py`: ten bere jako místo text před první čárkou, nic nehádá podle `mista.json` (to dělá až upstreamový export, skupina 4). Náš `parse_event` nově zahodí předponu „příčina:“, aby nešla do `CAUS` doslova.
+- **Ukázkový projekt** (`template/ukazka/osoby.py`): 176 sňatků dostalo čárku před partnerem, jinak by kontrola v ukázce hlásila upozornění. Upstreamový soubor jsme nepřevzali (viz todo), oprava je mechanická, jen čárky.
+- **`zapis.py` bez tichého přepsání:** náhrada položky, které chybí dosavadní pole, se odmítne beze změny souboru; `--prepsat` nahradí celou, s `--sloucit` nejde dohromady. Zapracováno do naší funkce `zapis()` (zámek, mazání vstupu z `pracovni/_vstupy/` – odmítnutý vstup se nemaže), ne převzetím upstreamového `main`. Testy v `tests/podminky/test_zapis.py` (dřívější test „bez --sloucit nahradí celou položku“ nahrazen odmítnutím a testem `--prepsat`).
+- **Node ≥ 22.12** (Astro 7, které už máme): kontrola v `web/scripts/data.mjs`, `engines` v `package.json`, `instalace.md`, `SKILL.md`.
+
+**Nepřevzato v této skupině:** vazba osob na původní strom (`ged`, `uid`, `zapis.py ged`, kontrola `ged` v `kontrola.py`, odstavec v `data.md`) – patří k upstreamovému `ged_import.py`/`ged_export.py --rozdil` (skupina 4); upstreamová kapitola Export do GEDCOM v `data.md` (náš export je jiný); `pripravit-apache` v `package.json` (skupina 4); `astro preview --ignore-lock` (neověřeno, skupina 3); v `SKILL.md` odstavec „Záporný výsledek pomocníka jen s dokladem“ (upstream 0.10.2) – nebyl v zadání skupiny, navržen uživateli zvlášť.
+
+## Přebírání `sarsonj/rodokmen-skill` 0.10.0 → 0.12.1: export GEDCOM a MyHeritage (část skupiny 4)
+
+**Rozhodnuto 2026-12-06** (uživatel): úpravy pro MyHeritage se převezmou přednostně, před zbytkem skupiny 3 a 4, a **základem exportu je upstreamový `ged_export.py`**, do kterého se doplní to, co měl jen náš export pro MacFamilyTree. Větev `feat/upstream-archivy`.
+
+**Varianty.** (a) Upstreamový export jako základ + naše funkce pro MacFamilyTree – zvoleno: upstream je odzkoušený importem do Family Tree Builderu a MyHeritage (zkoušky T12/T15 v upstreamu), žijící ve výchozím stavu skrývá a další přebírání nebude ruční. (b) Doplnit funkce do našeho exportu (437 řádků) – zavrženo: přenášelo by se po kouscích asi 900 řádků a každé další přebírání by bylo ruční. Riziko (a): výstup po změně není ověřený v MacFamilyTree 11.
+
+**Převzato:**
+- `shared/tools/ged_export.py` celý z upstreamu (57b6964): ZIP s `media/`, `--slozka` pro Family Tree Builder (absolutní cesty, BOM, CRLF, osobní fotky), `--cp-v-miste`, `--koren`, `--rozdil` a `--se-zmenenymi` (sloučení se stromem na MyHeritage), ochrana žijících a zemřelých do 30 let (`--zijici` jen na výslovné přání), pravidla 0.12.1 (místo sňatku podle `mista.json` bez hádání, příčina úmrtí jen z „příčina:“, data s „(?)“ a měsíci slovy).
+- `ged_import.py` sloučený `git merge-file` bez konfliktu: `--osoby` píše `ged`/`uid`, `--ged-id [--zapsat]`, do faktů jen obec.
+- `zapis.py ged` (funkce `nastav()` doslova z upstreamu), kontrola vazby `ged` v `kontrola.py`; `kontrola.py` k tomu dostal třetí druh výstupu `informace:` (upstream ho má, u nás chyběl – bez něj kontrola padala na `NameError`).
+- Hlášky `kontrola.py` o tvaru faktů vrácené na upstreamové znění (export teď místo hledá v `mista.json`), s naším doplňkem o mapě webu.
+- Návody: kapitola Export do GEDCOM a Sloučení se stromem na MyHeritage v `data.md`, pole `ged`/`uid`, vazba na strom v importu; v `SKILL.md` nabídka exportu (MyHeritage, Ancestry, Geni, test DNA) a otázka na žijící před exportem; odkaz v `soukromi.md`; README.
+- Testy `tests/gedcom/test_ged_export.py` (166) a `test_ged_vazba.py` (33) s cestou `shared/tools`. Ukázka: osoba 64 má „příčina: cholera“ (jako upstream; test to čeká).
+
+**Doplněno pro MacFamilyTree:** `--verze 7` (GEDCOM 7.0) jako převod hotového 5.5.1 funkcí `to_v7()`: hlavička (VERS 7.0, bez CHAR a GEDC.FORM, LANG cs), CONC spojené, FORM jako MIME, vložené `OBJE` na samostatné záznamy (stejný obrázek jednou), fráze data jako `PHRASE`, `RESN` velkými písmeny, úvodní „@“ zdvojené, tagy `_…` vynechané. Převod místo úprav uvnitř exportu, aby upstreamový kód zůstal beze změn a další přebírání šlo mechanicky. `--verze 7` nejde se `--slozka` a `--rozdil` (FTB a MyHeritage berou 5.5.1). Test `tests/gedcom/test_ged_v7.py` (21). Návod k MacFamilyTree v `data.md` u exportu.
+
+**Odstraněno z našeho exportu (2026-11-22) a čím se to nahrazuje:**
+- `--bez-zivych` (žijící se vyvážely ve výchozím stavu) → upstream žijící a zemřelé do 30 let ve výchozím stavu skryje, údaje jen s `--zijici`.
+- Výstup do složky `pracovni/gedcom/` → `pracovni/rodokmen.zip` (nebo `--slozka`, `--bez-obrazku`).
+- Citace zápisu jen u osoby (rozhodnutí 2026-11-22, „Zdroje u osoby, ne u události“) → upstream cituje u události, když sedí druh i rok zápisu, jinak u osoby; zdrojem je svazek (se `--slozka` zápis). Upstream tím řeší i důvod našeho rozhodnutí (křest syna v `r` otce není otcovo narození).
+- `tests/ged_export/` → `tests/gedcom/`.
+
+**Neověřeno:** import do Family Tree Builderu, na web MyHeritage a do MacFamilyTree 11 (soubory ověřené jen zpětným načtením `ged_import.read()` a testy); GEDCOM 7.0 žádným validátorem.
+
+## Přebírání `sarsonj/rodokmen-skill` 0.10.0 → 0.12.1: pravidlo o záporném výsledku, brzda u `curl -L`, skupina 3
+
+**Rozhodnuto 2026-12-06** (uživatel: „udělej 1, 2, 3“). Větev `feat/upstream-archivy`.
+
+**Záporný výsledek pomocníka jen s dokladem** (upstream 0.10.2, `SKILL.md`). Převzato do odstavce o pomocnících, ale jen to, co u nás chybělo: navazující úseky se překrývají o snímek, do zadání struktura pramene, v deníku úsek „s dokladem“ a „orientačně“ („znovu nehledat“ jen pro první), hledání naslepo silnějšímu modelu. Řádek do `postup.md` u každého snímku a čtení ze zvětšení už v odstavci „Jak zadání psát“ byly – nové pravidlo na ně odkazuje, nekopíruje je. Důvod převzetí: stejná třída chyby jako „v rejstříku není“ ze skupiny 2, chybné „není“ schová předka natrvalo.
+
+**Brzda u `slusne.py curl -L`** (mezera zjištěná 2026-12-05, týká se i upstreamu). `-L`, `--location` a `--location-trusted` brzda z příkazu vyjme (i ze sloučených voleb jako `-sSLo`) a přesměrování sleduje sama: z `-w` čte `%{redirect_url}`, cíl pustí přes `pockej()` (tím přes `zakaz()` a čekání) a teprve pak pošle další dotaz. Zakázaný cíl (`digi.ahmp.cz` z `katalog.ahmp.cz`) se tak zastaví dřív, než se stáhne. Chování jako u curl -L: po 301/302/303 další dotaz bez dat formuláře (GET), po 307/308 s daty; `--max-redirs` platí, nejvýš 20; vlastní `-w` se vypíše jen po posledním skoku. Starý curl bez `%{stderr}` (< 7.63) a `-w @soubor` s `-L` brzda odmítne, protože by cíl neviděla. Zavržené varianty: ověřit cíl dotazem předem (dvojí dotaz na archiv, u POST nemožné) a nechat `-L` curlu s kontrolou až po stažení (zakázaný web by se už stáhl). Známé rozdíly proti curl -L: cookies jen z `-b` řetězce (bez souboru) mezi skoky nepřežijí, u `-O` vznikne soubor i z těla přesměrování. `ahmp_search.sh` používá `-b`/`-c` se souborem, tam to nevadí. Test `tests/brzda/test_curl.py` (20, z toho 10 nových).
+
+**Skupina 3, drobné opravy** (`git merge-file` se základem `0fb0c03`):
+- Převzato beze změny: `vyrez.py` (nepřepíše vlastní vstup), `napady.py` (nepřesná data „před/asi…“ a datum zdroje v závorce nejsou datum události), `policie_prihlasky.py` (`.JPG`), `anno_snap.py` (srozumitelná hláška místo `KeyError`), `web/scripts/overit.mjs` (Windows: konec bez `process.exit()`), `npm run nahled` s `astro preview --ignore-lock` (ověřeno v `dist/cli/preview` nainstalovaného Astra 7).
+- `ramecek.py`: upstreamové kontroly (chybějící výřez, `--pozn` bez textu, rámečky jako čísla, prázdný vstup) spojené s naším `--vyrez`.
+- `mista.py`: upstream řeší Nominatim, my geokódujeme přes Mapy.com, proto převzata myšlenka, ne kód: `mapy()` při 5xx nebo chybě sítě jednou počká a zkusí znovu, 429 nezkouší, 401/403 (špatný klíč) projde beze změny; nedostupný geokodér nebo zastavení brzdou skončí jednou větou a uloží hotová místa. `pridej "Název" --souradnice šířka,délka` zapíše ruční bod (`"rucne": true`, `znovu` ho nepřepíše). Nový test `tests/mista/test_mista.py` (11).
+- `verze.py`: upstream hledá skill v Claude desktop jako `…/rpm/plugin_*/skills/rodokmen/VERZE`; náš plugin má `shared/VERZE` a na macOSu leží v `~/Library/Application Support/Claude/local-agent-mode-sessions/<účet>/<session>/rpm/plugin_*` (ověřeno na tomto počítači; upstream uvádí `Claude-Data`). `desktop()` proto hledá v `Claude-Data` i `Claude`, přidán vzor `*/*/*/rpm/plugin_*` a náš plugin pozná podle `skills/rodokmen/SKILL.md`; vrací cestu ke `shared/`. Test v `tests/verze/test_verze.py` (10b), běží jen mimo sandbox.
+- Nepřevzato: `pripravit-apache` v `package.json` (patří k bráně `.htaccess`, ta je jen na přání).
+
+## Sčítání lidu: upstreamové PR #255, část #189 a soupis 1651 z #89 (2026-12-07)
+
+Uživatel 2026-12-07 zadal pokračovat v přebírání a k sčítání se podívat i na `sarsonj/rodokmen-skill#189` a `#89`. Všechny tři PR jsou v upstreamu otevřené a nesloučené (hlavy `7fb2049`, `9a08bec`, `efdb929`; upstream `main` stál dál na `57b6964`). Lokálně jsou jako `refs/remotes/upstream-pr/<číslo>` (`git fetch upstream 'refs/pull/<n>/head:refs/remotes/upstream-pr/<n>'`, `allowed_domains` `github.com`).
+
+- **#255 převzat z hlavy PR** (doporučení z 2026-12-06, varianta (a)): nový `shared/reference/scitani.md`, `portafontium.py scitani`/`domy` (náš soubor byl shodný se základem PR, sloučení bez konfliktu), řádek nápovědy `soal_zoomify.py`, odkazy v `data.md`, `matriky.md`, `metodika.md` (milníky 1857–1930), `portaly.md` (odstavec MZA o operátech přesunut do `scitani.md`), `SKILL.md`, test `tests/portafontium/test_scitani.py` s uloženými stránkami (29/29). Sloučeno `git merge-file` se základem `9dce315` (0.11.1).
+  - V `SKILL.md` zůstala naše lhůta úmrtí 75 let v archivu (PR má 30, to je lhůta matričního úřadu; `matriky.md` → Lhůty).
+  - **Nepřevzata ukázka** (zápis sčítání 1921 se zástupným obrázkem v `template/ukazka/`): počká na sloučení v upstreamu, aby se ukázka nepřebírala dvakrát. Platí i dřívější „nepřebírat `template/ukazka/osoby.py` z upstreamu“.
+  - Riziko: když správce PR sloučí změněný, `scitani.md` a `portafontium.py` se budou přebírat znovu proti tomuto stavu (hlavička „Původ“ v `scitani.md` nese hlavu PR).
+- **Z #189 jen poznatky o sčítání**, přepsané do `scitani.md` (*Jak arch vytěžit*: celá domácnost, další domy stejného příjmení, pak křty, protože vztah ze sčítání rodiče nejmenuje; indexy MyHeritage jen jako ukazatel, místo zúží uživatel ručně) a jednou větou do odrážky o sčítání v `SKILL.md`. Jeho samostatná sekce „Sčítání lidu“ v `portaly.md` se nepřebírala – byla by druhým místem vedle `scitani.md`.
+- **Z #89 jen soupis poddaných 1651** v `portaly.md` (*Starší prameny*: PDF edic NA zdarma ke stažení uživatelem, nejdřív seznam zachovaných panství v úvodu, rozbitá diakritika z `pdftotext`, stránka jako obrázek, zápis s ztotožněním obvykle `prob`).
+- **Brno a Ostrava** se ze sekce *Sčítání lidu* v `prameny.md` (dějiny domu) přesunuly do `scitani.md`, stejně jako pasti (údaje o domě na různých snímcích, Fremden-Tabelle 1857, vlastník domu až 1910 a 1921). V `prameny.md` zůstal odkaz a jen to, co patří k domu. Věta „kopírovat podmínky nedovolují: čte uživatel“ u digi.ceskearchivy.cz z `prameny.md` vypadla s přesunem; `scitani.md` odkazuje na postup z `portaly.md` (SOA Třeboň).
+  - Zavrženo: věta „Sčítání 1857–1880 nemusí být pro každý soudní okres online, 1890–1921 obvykle ano“ – `scitani.md` ji z ověření na portálech nahrazuje přesnějším „u obce bývá jen některý rok“.
+  - `brno_scitani.py` tu dál není; `scitani.md` to říká a radí hledat ručně.
+- **Rozpor (předchozí, ne z tohoto kroku; vyřešen 2026-12-07, viz „SOA Třeboň: podmínky sjednocené“):** `podminky.md` a `podminky.json` u `digi.ceskearchivy.cz` píšou „kopírovat se nesmí, snímky čte uživatel“, kdežto `portaly.md` (skupina 1) dovoluje podle výkladu správce skillu snímek obrazovky přiblíženého zápisu tempem člověka, s rozhodnutím uživatele. Čeká na rozhodnutí uživatele (`docs/todo.md`).
+- **Ověřeno:** `test_scitani` 29/29, `test_obec` 13/13, `test_aktualizace` 23/23, `test_curl` 20/20, `test_cisla` 88/88, `test_export_domy` 13/13, `test_novy_projekt_dum` 12/12, `tests/podminky/*` rc=0. **Neověřeno:** `portafontium.py scitani`/`domy` naživo (autor PR ověřil 26. 11. 2026), ostatní portály ze `scitani.md` (autor ověřil 12. 11. 2026).
+
+## Odkaz do ARONu přes soubor TILE a `aron_img.py opravit-odkazy` (z PR #89, 2026-12-07)
+
+Uživatel 2026-12-07 schválil převzetí (varianta „převzít i s opravou starých odkazů“; zavržené: jen oprava nových odkazů – staré by zůstaly chybné; nepřebírat). Chyba: `aron_img.py <apu> link <n>` skládal odkaz z id souboru typu PUBLISHED v prvním digitálním objektu svazku; prohlížeč ARONu snímek najde jen podle souboru TILE se stejným `order` a s PUBLISHED otevře knihu na prvním snímku. Chyba je tichá – odkaz funguje, jen vede jinam. Autor PR a jirihajek ji ověřili naživo (svazek 3c5b5b19: starý odkaz snímek 1/203, nový 49/203; 48 odkazů na dvou projektech).
+
+- **Převzato ručně z hlavy PR `efdb929`** (náš `aron_img.py` se od základu 0.7.0 hodně změnil): `link` hledá TILE ve všech digitálních objektech svazku (nová funkce `odkaz_tile`), nový podpříkaz `opravit-odkazy [--zapsat]` – bez `--zapsat` jen náhled, nejasné případy (soubor ve svazku není, svazek nejde načíst, snímek bez dlaždic) vypíše jako „nevím“ a nemění.
+- **Odchylka od PR:** zápis přes `zapis.zapis("zaznamy", klíč, {"odkaz": …}, sloucit=True)` v témže procesu místo spouštění `zapis.py` přes `subprocess`, ve shodě s doporučením převzít z #189 zápis přes `zapis.zapis()`. `import zapis` až při zápisu, protože zapis.py při importu ověřuje složku projektu (`data/STAV.md`).
+- Návod: `portaly.md` (ARON, odkaz na snímek) a řádek nástroje v `SKILL.md`. **Do CHANGELOG při vydání:** oprava odkazů a výzva po aktualizaci spustit `python3 -I tools/aron_img.py opravit-odkazy` (náhled), pak `--zapsat`.
+- **Ověřeno:** nový `tests/aron/test_odkazy.py` 11/11 offline (popis svazku v mezipaměti dočasného projektu; proti původnímu kódu 9 z 11 selže), `test_aktualizace` 23/23, `tests/podminky/*` rc=0, `test_hlidac` 94/94. **Neověřeno:** `opravit-odkazy` proti živému ARONu a na skutečném projektu uživatele.
+
+## SOA Třeboň: podmínky sjednocené podle výkladu v `portaly.md` (2026-12-07)
+
+Rozpor: `podminky.md` (řádek SOA Třeboň, „Jen číst – kopírovat se nesmí“) a `podminky.json` (`digi.ceskearchivy.cz`, `proc`, `jinak`: „snímky čte uživatel“) proti `portaly.md` (SOA Třeboň, „Podmínky archivu“), který podle výkladu správce skillu dovoluje čtení v prohlížeči a snímek obrazovky přiblíženého zápisu tempem člověka a rozhodnutí nechává uživateli. Uživatel 2026-12-07 rozhodl sjednotit podle `portaly.md` – je to novější rozhodnutí (skupina 1, „Výklad podmínek archivu“) a `podminky.*` ho jen nedohnaly. Zavrženo: sjednotit podle `podminky.*` (z `portaly.md` a `scitani.md` vypustit snímek obrazovky, čte jen uživatel).
+
+- `podminky.md`: nová hodnota sloupce Čtení **V prohlížeči** (v legendě: nástroj archiv odmítá, AI čte tempem člověka, je to výklad správce skillu, rozhoduje uživatel); řádek SOA Třeboň ji používá a poznámka odkazuje na `portaly.md`. Sloupce Obrázky („souhlas“) a Za peníze („jen prohlížet“) beze změny.
+- `podminky.json`: `dotazy` a `obrazky` dál `false` (nástroj archiv blokuje, brzda platí); přepsané `proc` a `jinak` – nejdřív výklad uživateli, při souhlasu čtení v prohlížeči, jinak čte či pošle uživatel nebo FamilySearch.
+- **Ověřeno:** `tests/podminky/*` rc=0, `test_aktualizace` 23/23, `test_hlidac` 94/94.
+
+## Z PR #89: kontroly v `kontrola.py` a filiální vsi v `matriky.md` (2026-12-07)
+
+Uživatel 2026-12-07 schválil začít zbytek `sarsonj/rodokmen-skill#89` (hlava `efdb929`, základ 0.7.0) malými kusy: `kontrola.py` a `matriky.md`. Převzato ručně, náš `kontrola.py` je proti 0.7.0 hodně změněný.
+
+- **Dítě předka zapsané jako jeho sourozenec** (upstream #68): funkce `dite_predka` a `tvary_jmena`; boční příbuzný s `k` = předek a textem „Syn/Dcera/Dítě <křestní jméno toho předka>“ dostane upozornění, že patří ke `k // 2`. Hrubé porovnání 1. a 2. pádu – jen upozornění, ne chyba.
+- **Přepis** (upstream #74): naše kontrola už hlásila neznámé klíče a chybějící `cs`; nově i chybějící `orig`, a neznámý klíč už nezakryje hlášku o chybějícím `cs` (dřív `elif`).
+- **Svazek bez `portal`** (upstream #37; doklad od rodiny nebo z badatelny) nehlásí u zápisu chybějící odkaz na snímek.
+- **`matriky.md`:** kniha (hlavně zemřelých) mateřské fary nemusí zapisovat filiální vsi – před procházením celé knihy ověřit na 3–4 vzorcích. Příklad Bělá pod Bezdězem je z PR (neověřeno námi).
+- **Ověřeno:** nový `tests/kontrola/test_pr89.py` 7/7 (proti původní `kontrola.py` 2/7), `test_cisla` 88/88, `test_domy` 12/12, `test_knihy` 3/3.
+
+## Z PR #89: `zapis.py --smazat` (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít z `sarsonj/rodokmen-skill#89` (upstream #54, hlava `efdb929`) příkaz `zapis.py --smazat <klíč>` pro zápis, který se ukázal jako omyl (cizí rodina). Dřív šel odstranit jen ruční úpravou JSON, kterou skill zakazuje.
+
+- **Co dělá:** odebere položku ze `zaznamy`, `prepisy` a `zvyrazneni` (zbytek souborů doslova, pojistka porovná výsledek s očekávaným), `vyrezy/<klíč>.jpg` a `zdroje/<klíč>.jpg` přesune do `pracovni/smazano_<datum>/` (jdou vrátit). Citace v `osoby.py`, `pribeh.md`, `zajimavosti.md` nebo `web.json` mazání zastaví; zmínky v deníku a dalších `.md` jen ohlásí.
+- **Úpravy proti upstreamu:** náš `zapis.py` se od 0.7.0 rozešel (zámky, `zapis_atomicky`), proto port ručně: mazání pod zámky všech tří souborů naráz a atomický zápis; když tentýž klíč smaže den podruhé, starší výřez se nepřepíše (přípona s časem); rozhraní `--smazat` ponecháno jako v upstreamu (ne podpříkaz bez pomlček jako `odkaz`, `ged`), ať se dál dobře slučuje.
+- **Nepřevzato z téhož diffu:** kontrola přepisu (jen `orig` a `cs`) – tu už `main()` má.
+- **Ověřeno:** nový `tests/zapis/test_smazat.py` 11/11 (upstream test nemá).
+
+## Z PR #89: „Další děti“ na stránce předka a pravidlo pro `SIDE` (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít z `sarsonj/rodokmen-skill#89` (upstream #69, hlava `efdb929`) celou úpravu: stránka předka ukazovala jen dítě v linii, jeho sourozenci (v `SIDE` u dítěte) na ní chyběli a rodič vypadal jako s jedním dítětem.
+
+- **Web** (`shared/template/web/src/pages/osoba/[slug].astro`, upstreamový patch sedl beze změny): pod dítětem v linii řádek „Další děti“ = boční příbuzní dítěte, jejichž `t` začíná „Bratr“/„Sestra“. Nevlastní sourozence vynechává (nevíme, po kterém rodiči jsou). Nadpis „Příbuzní mimo přímou linii“ → „Sourozenci a další příbuzní“.
+- **`data.md`:** pravidlo `k` = předek, jehož je příbuzný sourozencem, a `t` začínat vztahem. Bez něj by řádek fungoval jen náhodou; doplňuje kontrolu „Syn/Dcera <jméno předka>“ převzatou dřív („Z PR #89: kontroly“).
+- **Vědomé omezení:** závislost na prvním slově `t`; sourozenec popsaný jinak se v řádku neukáže a `kontrola.py` na chybějící „Bratr/Sestra“ neupozorní. Ukázka (`template/ukazka/osoby.py`) konvenci už dodržuje.
+- **Ověřeno:** `export_web.py` nad ukázkou a stejný filtr v Pythonu – rodiče předků 8 a 26 dostanou sourozence (Marie, Václav; Antonín). Sestavení webu Astrem neověřeno (závislosti webu tu nejsou nainstalované).
+
+## Z PR #89: `overit.py` do čtverce 1900 × 1900 s překryvem 8 % oblasti (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít z `sarsonj/rodokmen-skill#89` (upstream #37, hlava `efdb929`) změnu výstupu `overit.py`: polovina se zmenšovala/zvětšovala na šířku 1900 px bez ohledu na výšku (úzký pruh → 1900 × 7600, drahé na kontext) a poloviny se překrývaly o pevná 2 % stránky (u malého výřezu skoro celý výřez, u velkého málo).
+
+- **Převzato:** `-resize 1900x1900` a překryv `PREKRYV = 0.08` podílu oblasti; struktura `main()` s kontrolou argumentů až po odebrání přepínače – tím mizí vědomě přijatý pád `overit.py <snímek> <výřez> --kontrast` bez prefixu (viz výš „`overit.py`: naše druhá nápověda smazána“), teď vypíše nápovědu.
+- **Ponecháno naše:** `--kontrast` (stejný recept jako `vyrez.py`); upstreamový `--vylepsit` se posuzuje zvlášť.
+- **Ověřeno:** nový `tests/vyrez/test_overit_rozmery.py` 5/5 (proti původní `overit.py` 3/5), `tests/vyrez/test_kontrast.py` 8/8.
+
+## Z PR #89: `--vylepsit` vedle `--kontrast` (2026-12-07)
+
+Upstream (`sarsonj/rodokmen-skill#89`, upstream #37, `efdb929`) přidal do `overit.py` a `vyrez.py` přepínač `--vylepsit` pro vybledlé a tmavé snímky: šedá, `-clahe 25x25%+128+4` (jen ImageMagick 7.0.8-24+, jinak vynechá), `-contrast-stretch 1%x50%`, `-level 5%,70%`, `-unsharp`. My máme na vybledlé písmo `--kontrast` (`-contrast-stretch 2%x35%`).
+
+- **Rozhodnutí uživatele 2026-12-07: oba přepínače vedle sebe.** Doporučoval jsem nepřebírat (dva přepínače na tutéž věc, upstreamový recept na skutečném snímku nevyzkoušený, v `matriky.md` zkušenost, že pevné `-level` slabý inkoust spíš smazalo); uživatel zvolil přidat jako druhou možnost. Rozlišení v návodu (`matriky.md`, Vybledlé písmo): `--kontrast` vybledlé písmo, `--vylepsit` tmavý nebo nerovnoměrně osvětlený snímek; nevíš-li, `overit.py` s každým zvlášť.
+- **Spolu nejdou** – obě úpravy naráz nedávají smysl, nástroj odmítne a nic neuloží.
+- **Jediné místo receptů:** `KONTRAST` a `vylepseni()` jsou ve `vyrez.py`, `overit.py` je importuje přes `uprava_z_argumentu()` (dřív měl `overit.py` kopii receptu `--kontrast`).
+- **Ověřeno:** `tests/vyrez/test_kontrast.py` 13/13 (5 nových případů), na syntetickém bledém snímku a ImageMagicku 7.1.2 (větev bez CLAHE neověřena). Který recept je lepší na skutečné matrice, neověřeno.
+
+## Z PR #89: `vyrez.py` si pamatuje oblast, `ramecek.py --stranka` (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít z `sarsonj/rodokmen-skill#89` (upstream #37, `efdb929`) pamatování oblasti výřezu. Dřív se rámeček v souřadnicích stránky dal zadat jen s `--vyrez` (převzato z `dejiny-domu-skill`), kde pomocník musel znovu opsat čtyři čísla oblasti; nejčastější chyba byla souřadnice stránky bez `--vyrez`.
+
+- **`vyrez.py`** po uložení zapíše oblast do `pracovni/vyrezy_oblasti.json` (na web nejde; celá stránka = `[0, 0, 1, 1]`). Zápis přes dočasný soubor, bez zámku: dva výřezy v téže chvíli si záznam přepsat mohou, pak `ramecek.py --stranka` oblast nenajde a požádá o `--vyrez` – vědomě přijato, zámek z `zapis.py` by vyžadoval projekt s `data/STAV.md` i v testech nástroje.
+- **`ramecek.py --stranka`** bere oblast odtud; náš `--vyrez` zůstává (u výřezů ze starší verze) a sám znamená souřadnice stránky. Bez obou po zápisu připomene, že souřadnice bral jako výřez.
+- **Rozdíl proti upstreamu:** jejich `--vyrez` jde jen s `--stranka`; u nás `--vyrez` funguje i samo (zpětná kompatibilita s dosavadními návody a projekty).
+- **Ověřeno:** `tests/vyrez/test_ramecek.py` 8/8 (5 nových případů).
+
+## Z PR #89: přípona výstupu v `ebadatelna.py snimek` (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít z `sarsonj/rodokmen-skill#89` (`efdb929`) kontrolu ve `snimek()`: výstup musí mít příponu `.jpg`, `.jpeg` nebo `.png`. Dřív `snimek 123 5 nahled` (bez výstupu) uložilo snímek do souboru „nahled“ bez přípony a náhled se neudělal. Kontrola běží před stažením i před mezipamětí.
+
+- **Ověřeno ručně** v dočasném projektu: `snimek 123 5 nahled` a `a-snimek 77 2 0.1,0.1,0.5,0.5` skončí kódem 1 s hláškou a příkladem, bez sítě, nic nevznikne. Druhý směr (platná přípona projde dál) bez sítě a bez snímku v mezipaměti otestovat nejde; nástroj je navíc pro eBadatelnu vypnutý (robots.txt od 2. 11. 2026).
+- **Tím je PR #89 vyřízený celý** (kromě soupisu 1651 a kontrol převzatých dřív): odkazy do ARONu, kontroly, `zapis.py --smazat`, „Další děti“, obrazové úpravy, tato kontrola.
+
+## Z PR #189: zápis svazku přes `zapis.zapis()` (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít ze `sarsonj/rodokmen-skill#189` zápis svazku. Příkaz `svazek` v `portafontium.py`, `aron_img.py` a `ebadatelna.py` (i `a-svazek`) dřív načetl celý `data/svazky.json` a uložil ho zpět vlastním `json.dump`: přeformátoval celý soubor (jiné odsazení, v historii změněný celý soubor) a bez zámku mohl přepsat souběžný zápis. Teď jde přes `zapis.zapis("svazky", …)`, který pod zámkem změní jen tu jednu položku a zbytek souboru nechá doslova. Jiné nástroje `svazky.json` celý nepřepisují (ověřeno grepem; `zarad.py` už šel přes `zapis.py`).
+
+- **Rozdíl proti upstreamu: `sloucit=True`.** Naše `zapis.zapis()` odmítne nahradit položku, které by ubyla pole (u svazku např. ručně doplněný seznam obcí). Opakované `svazek` by bez sloučení skončilo chybou, s `prepsat=True` by ruční pole smazalo; sloučení obnoví pole od nástroje a ruční nechá. Upstreamový zápis položku nahrazuje celou.
+- **`portafontium.py svazek <kniha> vypis`** převzato: jen vypíše položku, nic nezapíše. Větev pro dům ze sčítání (#255) zachována, zápis má společnou funkci `zapis_svazek()`.
+- **`import zapis` až uvnitř funkce:** `zapis.py` při importu ověří, že běží v projektu (`data/STAV.md`); ostatní příkazy nástrojů tak fungují i mimo projekt. Proto `tests/portafontium/test_scitani.py` nově kopíruje nástroje do dočasného projektu se `STAV.md` (dřív nastavoval jen `pf.ROOT`).
+- **Ověřeno:** `tests/zapis/test_svazek.py` 8/8 (upstreamový test přepsaný na dočasný projekt, navíc ručně doplněné pole a eBadatelna; na nástrojích před změnou spadne), `tests/portafontium/test_scitani.py` 29/29, `tests/zapis/test_smazat.py` 11/11, `tests/aron/test_odkazy.py` 11/11. `aron_img.py svazek` jen přeložen (`py_compile`), bez sítě nespuštěn.
+
+## Z PR #189: rady k portálům a limity krajských Krameriů (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít ze `sarsonj/rodokmen-skill#189` všechny rady do `portaly.md` (oddíl o sčítání lidu už je ve `scitani.md`, viz „Sčítání lidu: upstreamové PR #255, část #189 a soupis 1651 z #89“):
+
+- **SOA Třeboň:** ověření člověka ALTCHA (od 10. 11. 2026) řeší jen uživatel; adresa `…/<x>/<y>/100/0` otevře snímek ve 100 %; na stránce místa jsou i pozemkové knihy a kroniky (sčítání tam už zmíněné bylo).
+- **Porta fontium:** stránky nestahovat přes `slusne.py curl` (403 → brzda zastaví portál na 30 minut); knihy bez popisu nejdřív přes `nahled`; kroniky jen v prohlížeči. **Úprava proti upstreamu:** upstream píše, že `portafontium.py` umí jen matriky (i sčítání v prohlížeči); u nás umí od převzetí #255 i sčítání.
+- **ZA Opava:** snímek o 1–2 vedle (ověřit číslo vpravo nahoře před `odkaz`); indexy MyHeritage jako rozcestník s odkazem na `soukromi.md`, Placené a cizí služby (oddíl ověřen, existuje).
+- **Krajské Krameriusy** (JVK, SVK Plzeň, MZK) přes API v7 a `slusne.py curl`; v `slusne.py` limit 10 s pro `kramerius.cbvk.cz` a `kramerius.svkpk.cz` (MZK zůstává na výchozích 2 s – upstream ji nebrzdí). Navíc věta, že obrázek do výstupu jde až po kontrole licence (`podminky.md`), jako u `kramerius.py`.
+- **Ověřeno:** `_skupina()` vrací pro oba servery 10 s; `tests/brzda/test_curl.py` 20/20, `test_hook_windows.py` 3/3, `test_hlidac.py` 94/94, `test_prohlizec.py` 11/11, `test_z_chromu.py` 6/6. `test_brzda.py` a `test_mezipamet.py` v sandboxu padají na bind portu (známé, sekce přebírání v `todo.md`). Rady samy na portálech neověřeny – převzaté ze zkušenosti autora PR.
+
+## Z PR #189: rady pro pomocníky v `SKILL.md` a výřez v `anno_snap.py` (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít poslední body ze `sarsonj/rodokmen-skill#189`. Tím je PR #189 vyřízený celý (sčítání dřív, zápis svazku a rady k portálům týž den); jeho změna `zapis.py` (funkce `zapis()`) u nás už byla.
+
+- **`SKILL.md`, pomocníci:** přehled nových výřezů přes `magick montage` před zápisem; dočasné odkazy `nova1`, `nova2` na nové osoby místo odhadnutých čísel; proč jen jeden pomocník v prohlížeči (Claude in Chrome má jednu skupinu karet) a čtení přiblížené na 100 %. Sepsáno stručněji než upstream; věta o sčítání v pravidlech kvality u nás už byla. `SKILL.md` 43,3 → 43,9 KB.
+- **`anno_snap.py`:** stránka bez výřezu (`snippets` prázdné, typicky abecední rejstříky seznamů ztrát) nebo s nečekanou adresou obrázku se přeskočí; když výřez nemá žádná stránka, skončí hláškou s radou místo pádu. Navíc oprava naší hlášky: „ne na stránce None“ už nevznikne, hláška o jiné stránce jen při zadané stránce, která mezi shodami není.
+- **Ověřeno:** `anno_snap.py` offline s podvrženými odpověďmi API (dobrá stránka, bez výřezu, jiná stránka, žádná shoda – 4 případy podle očekávání, pomocný skript ve scratchpadu, do testů nepřidán); `tests/anno/test_ztraty.py` 8/8. Rady v `SKILL.md` na živém projektu neověřeny.
+
+## Číslo vydání po přebírání upstreamu 0.10.0 → 0.12.1: 0.10.3 (2026-12-07)
+
+Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná práce na `feat/upstream-archivy` přináší nové funkce (sčítání lidu, export GEDCOM, `zapis.py --smazat`, převzaté PR #89 a #189). Upstream (`sarsonj`) má tagy `v0.10.0`–`v0.10.2`, `v0.11.0`, `v0.11.1`, `v0.12.0`, `v0.12.1` (ověřeno `git ls-remote --tags upstream` 2026-12-07); `v0.10.3` není u upstreamu, u nás ani lokálně.
+
+- **Zvoleno 0.10.3:** zvedá prostřední číslo (nové funkce) a nekoliduje s žádným upstreamovým tagem (pravidlo v `docs/vydani.md`).
+- **Zavržené:** 0.13.0 (doporučoval Claude – první volné číslo nad upstreamem; uživatel zvolil číslo bližší naší řadě), 1.0.0 (signál stability, který nikdo nechtěl dávat), 0.9.10 (nové funkce by zvedly jen `Z`, plete se s 0.9.1), 0.10.0 (střet tagu).
+- **Vědomý důsledek:** číslo neodpovídá upstreamu – 0.10.3 obsahuje víc než upstreamové 0.12.1 v převzatých částech; CHANGELOG to řekne. Upstream by teoreticky mohl `v0.10.3` vydat později (jeho řada je na 0.12) – před vydáním znovu ověřit `git ls-remote --tags upstream`. Kontrola verzí (`verze.py`) porovnává s posledním vydáním `vmi43/rodokmen-skill`, 0.10.3 > 0.9.9 nabídne aktualizaci správně.

@@ -87,6 +87,24 @@ try:
     r2 = spust(tmp, "tools/overit.py", snimek, "0,0,1,1", pre_k + "v", "v", "--kontrast")
     ma("overit.py --kontrast spolu s dělením vodorovně (v)",
        r2.returncode == 0 and os.path.exists(pre_k + "v_1.jpg"), r2.stderr)
+    # --vylepsit (sarsonj/rodokmen-skill PR #89): také zvýší kontrast; s --kontrast naráz odmítne
+    pre_v = os.path.join(tmp, "pracovni", "overeni", "v")
+    r3 = spust(tmp, "tools/overit.py", snimek, "0,0,1,1", pre_v, "--vylepsit")
+    ok = r3.returncode == 0 and all(os.path.exists(f"{pre_v}_{i}.jpg") for i in (0, 1))
+    ma("overit.py --vylepsit uloží obě poloviny", ok, r3.stderr)
+    if ok:
+        ma("overit.py --vylepsit zvýší kontrast", all(rozptyl(f"{pre_v}_{i}.jpg") > 2 * rozptyl(f"{pre_z}_{i}.jpg") for i in (0, 1)),
+           [rozptyl(f"{pre_v}_{i}.jpg") for i in (0, 1)])
+    r4 = spust(tmp, "tools/overit.py", snimek, "0,0,1,1", pre_v + "x", "--kontrast", "--vylepsit")
+    ma("overit.py --kontrast --vylepsit naráz: odmítne", r4.returncode != 0 and "nejdou spolu" in r4.stderr
+       and not os.path.exists(pre_v + "x_0.jpg"), r4.stderr)
+    r5 = spust(tmp, "tools/vyrez.py", snimek, "vylepseny", "0,0,1,1", "--vylepsit")
+    zdroj = os.path.join(tmp, "zdroje", "vylepseny.jpg")
+    ma("vyrez.py --vylepsit zvýší kontrast ve zdroje/",
+       r5.returncode == 0 and os.path.exists(zdroj) and rozptyl(zdroj) > 2 * rozptyl(snimek), r5.stderr)
+    r6 = spust(tmp, "tools/vyrez.py", snimek, "oba", "--kontrast", "--vylepsit")
+    ma("vyrez.py --kontrast --vylepsit naráz: odmítne, nic neuloží",
+       r6.returncode != 0 and not os.path.exists(os.path.join(tmp, "zdroje", "oba.jpg")), r6.stderr)
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 

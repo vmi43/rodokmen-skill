@@ -10,7 +10,7 @@ Použití (z kořene projektu i ze složky skillu):
   zdravi.py --jen aron,cuzk
                             jen vybrané portály (názvy viz výpis)
 Původ: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/tools/zdravi.py), commit bda6028; úprava: jen kontroly
-nástrojů, které tu jsou (ostatní přibudou s nástroji). SOA Třeboň, SOA Praha a MZA stojí podle slusne.py, proto tu nejsou. Z 5c1715b: kontroly brno_encyklopedie a heimatbuch.
+nástrojů, které tu jsou (ostatní přibudou s nástroji). SOA Třeboň, SOA Praha, MZA, ZA Opava a AHMP (starý katalog skončil 30. 11. 2026) stojí podle slusne.py, proto tu nejsou. Z 5c1715b: kontroly brno_encyklopedie a heimatbuch.
 Portály, které nástrojům stahování nedovolují (tools/podminky.json), se vypíšou jako „vynecháno“.
 Návratový kód 1 = aspoň jedna kontrola selhala. Selže-li portál, zkus to za chvíli znovu (výpadky bývají krátké);
 trvá-li chyba, změnilo se API – oprav nástroj a zapiš to do poznamky_pro_skill.md.
@@ -33,8 +33,6 @@ KONTROLY = [
     ("aron", "snímek", ["aron_img.py", "0dfa5da8-0b8f-49f4-bc13-c2ea70fd100c", "3", "2", "{out}"], r"full size", "ar.jpg"),
     ("portafontium", "knihy fary", ["portafontium.py", "fara", "dolni-bela"], r"^dolni-bela-17 \|", None),
     ("portafontium", "snímek", ["portafontium.py", "snimek", "dolni-bela-17", "5", "{out}", "nahled"], r"odkaz:", "pf.jpg"),
-    ("ahmp", "hledání svazků", ["bash", "ahmp_search.sh", "Smíchov"], r"9A79C81088C94C9DBEA2FC6758FD08E7", None),
-    ("ahmp", "snímek", ["ahmp_scan.py", "9A79C81088C94C9DBEA2FC6758FD08E7", "5", "{out}", "1"], r"permalink", "ah.jpg"),
     ("policie", "hledání přihlášek", ["policie_prihlasky.py", "Kolar", "Josef"], r"záznamů", None),
     ("cuzk", "listy stabilního katastru", ["cuzk_archiv.py", "listy", "49.5234,14.4301"], r"TAB082018300", None),
     ("cuzk", "mladší řady a III. vojenské mapování", ["cuzk_archiv.py", "rady", "48.8300,14.6200"], r"1673 D1_21__4453-6", None),
@@ -48,7 +46,6 @@ KONTROLY = [
 # Portály bez pevného svazku (cestu k obrázku dává jen prohlížeč): jen „server odpovídá“
 DOSTUPNOST = [
     ("soal", "obrázkový server SOA Litoměřice", "https://images.soalitomerice.cz/ximage/matriky/zoomify/"),
-    ("opava", "obrázkový server ZA Opava", "https://images.archives.cz/ximage/matriky/zoomify/"),
     ("matricula", "Matricula", "https://data.matricula-online.eu/"),
 ]
 

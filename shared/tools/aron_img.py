@@ -15,8 +15,16 @@ Použití:
                                         hotové přeskočí, soubor vzniká jako .part a přejmenuje se až po stažení, řádek
                                         OK/SELHALO u každého snímku, po 3 selháních za sebou skončí a vypíše, co chybí
   aron_img.py <apu_id> svazek        -> zapíše svazek do data/svazky.json (klíč = prvních 8 znaků apu_id)
+  aron_img.py opravit-odkazy [--zapsat]
+                                     -> odkazy v data/zaznamy.json z verzí do 0.9.9 vedly na první snímek knihy
+                                        (soubor PUBLISHED místo TILE); vypíše, které opraví, s --zapsat je opraví
+                                        (přes zapis.py, formát souboru zůstane). Popis svazku bere z mezipaměti,
+                                        chybějící stáhne – jeden dotaz na svazek, přes brzdu.
 
 Popis svazků se ukládá do pracovni/.cache_aron/<apu_id>.json (ve složce projektu).
+
+Odkaz přes soubor TILE a podpříkaz opravit-odkazy: podle sarsonj/rodokmen-skill, PR #89 (commit efdb929, upstream #18);
+oprava se zapisuje funkcí zapis.zapis() místo volání zapis.py.
 """
 import glob, http.client, json, math, os, re, shutil, ssl, subprocess, sys, tempfile, time, urllib.error, urllib.request
 import concurrent.futures as cf
@@ -191,7 +199,60 @@ def chyba_archivu(e):
     sys.exit(f"ARON neodpovídá ({duvod}) – zkus to později.")
 
 
+ODKAZ = re.compile(r"https://aron\.vychodoceskearchivy\.cz/apu/([^/\s]+)/dao/([^/\s]+)/file/([^/?#\s]+)")
+
+
+def odkaz_tile(vol, n):
+    """(dao, soubor TILE) snímku n, nebo None. Prohlížeč ARONu najde snímek jen podle souboru typu TILE (dlaždice);
+    s id varianty PUBLISHED otevře knihu vždy na prvním snímku."""
+    return next(((dao, f) for dao in vol.get("digitalObjects") or [] for f in dao.get("files", [])
+                 if f.get("type") == "TILE" and f.get("order") == n), None)
+
+
+def opravit_odkazy(zapsat):
+    """Odkazy v data/zaznamy.json na soubor PUBLISHED → TILE téhož snímku."""
+    path = os.path.join(ROOT, "data", "zaznamy.json")
+    zaz = json.load(open(path, encoding="utf-8-sig")) if os.path.exists(path) else []
+    podle_apu = {}
+    for z in zaz:
+        m = ODKAZ.fullmatch((z.get("odkaz") or "").strip()) if isinstance(z, dict) else None
+        if m:
+            podle_apu.setdefault(m.group(1), []).append((z["klic"], m.group(3)))
+    oprava, dobre, nevim = [], 0, []
+    for apu, zaznamy in podle_apu.items():
+        try:
+            vol = volume(apu)
+        except SIT + (ValueError,) as e:
+            nevim += [f"{k} (svazek {apu} se nepodařilo načíst: {e})" for k, _ in zaznamy]
+            continue
+        soubory = {f.get("id"): f for dao in vol.get("digitalObjects") or [] for f in dao.get("files", [])}
+        for klic, fid in zaznamy:
+            f = soubory.get(fid)
+            if not f:
+                nevim.append(f"{klic} (soubor {fid} ve svazku není)")
+            elif f.get("type") == "TILE":
+                dobre += 1
+            elif (t := odkaz_tile(vol, f.get("order"))):
+                oprava.append((klic, f["order"], f"https://aron.vychodoceskearchivy.cz/apu/{apu}/dao/{t[0]['id']}/file/{t[1]['id']}"))
+            else:
+                nevim.append(f"{klic} (snímek {f.get('order')} nemá dlaždice)")
+    if zapsat and oprava:
+        import zapis   # až tady: při importu ověří, že běží v projektu (data/STAV.md)
+    for klic, n, url in oprava:
+        print(f"{'opravuji' if zapsat else 'opravit'}: {klic} (snímek {n}) → {url}")
+        if zapsat:
+            zapis.zapis("zaznamy", klic, {"odkaz": url}, sloucit=True)
+    for x in nevim:
+        print("nevím:", x)
+    print(f"odkazů na ARON: {dobre + len(oprava) + len(nevim)}, v pořádku {dobre}, "
+          f"{'opraveno' if zapsat else 'k opravě'} {len(oprava)}, nejasné {len(nevim)}"
+          + ("" if zapsat or not oprava else " – opravíš je: aron_img.py opravit-odkazy --zapsat"))
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["opravit-odkazy"]:
+        opravit_odkazy("--zapsat" in sys.argv)
+        sys.exit(0)
     if len(sys.argv) < 3 or sys.argv[1] in ("-h", "--help"):
         sys.exit(__doc__)
     apu = sys.argv[1]
@@ -220,16 +281,13 @@ if __name__ == "__main__":
         print("scans:", len(tiles))
         sys.exit(0)
     if sys.argv[2] == "svazek":
-        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        path = os.path.join(root, "data", "svazky.json")
-        sv = json.load(open(path, encoding="utf-8-sig")) if os.path.exists(path) else {}
+        import zapis   # jen ta jedna položka, zbytek souboru i ručně přidaná pole zůstanou (tools/zapis.py)
         fond, _, rest = vol["name"].partition(": ")
-        sv[apu[:8]] = dict(archiv=fond if rest else "", portal="ARON", svazek=rest or vol["name"],
-                           popis=(vol.get("description") or "")[:300], snimku=len(tiles),
-                           url=f"https://aron.vychodoceskearchivy.cz/apu/{vol['id']}")
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(sv, f, ensure_ascii=False, indent=1)
-        print(apu[:8], "->", sv[apu[:8]]["svazek"])
+        polozka = dict(archiv=fond if rest else "", portal="ARON", svazek=rest or vol["name"],
+                       popis=(vol.get("description") or "")[:300], snimku=len(tiles),
+                       url=f"https://aron.vychodoceskearchivy.cz/apu/{vol['id']}")
+        zapis.zapis("svazky", apu[:8], polozka, sloucit=True)
+        print(apu[:8], "->", polozka["svazek"])
         sys.exit(0)
     if sys.argv[2] == "rozsah":
         if len(sys.argv) < 4 or not re.fullmatch(r"\d+-\d+", sys.argv[3]):
@@ -276,11 +334,10 @@ if __name__ == "__main__":
         sys.exit(1 if chybi else 0)
     if sys.argv[2] == "link":
         n = int(sys.argv[3])
-        dao = (vol.get("digitalObjects") or [{}])[0]
-        pub = [f for f in dao.get("files", []) if f["type"] == "PUBLISHED" and f["order"] == n]
-        if not pub:
+        t = odkaz_tile(vol, n)
+        if not t:
             bez_snimku(vol, tiles, n)
-        print(f"https://aron.vychodoceskearchivy.cz/apu/{apu}/dao/{dao['id']}/file/{pub[0]['id']}")
+        print(f"https://aron.vychodoceskearchivy.cz/apu/{apu}/dao/{t[0]['id']}/file/{t[1]['id']}")
         sys.exit(0)
     n = int(sys.argv[2])
     lo = int(sys.argv[3]) if len(sys.argv) > 3 else 1
