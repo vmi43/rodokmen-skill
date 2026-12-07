@@ -87,9 +87,9 @@ Rešerše: stažen a přečten celý upstream `dejiny-domu-skill` (0.5.0, větev
 
 ### Přebírání `sarsonj/rodokmen-skill` 0.10.0 → 0.12.1: sčítání převzato, zbytek PR #189 a #89 k rozhodnutí (2026-12-07)
 
-Rozdělaná práce na větvi `feat/upstream-archivy` ve worktree `.claude/worktrees/rodokmen-4932e3` (poslední commit `9b9e2f4`, nepushnuto). Plán zbytku přebírání je v sekci „Přebírání `sarsonj/rodokmen-skill` 0.10.0 → 0.12.1“ níž; tento blok drží jen otevřené PR.
+Rozdělaná práce na větvi `feat/upstream-archivy` ve worktree `.claude/worktrees/rodokmen-4932e3` (poslední commit `9073a6f`, nepushnuto). Plán zbytku přebírání je v sekci „Přebírání `sarsonj/rodokmen-skill` 0.10.0 → 0.12.1“ níž; tento blok drží jen otevřené PR.
 
-**Co se udělalo 2026-12-07 (necommitnuté, commit jen na pokyn uživatele):** sčítání lidu z PR #255 (celé kromě ukázky), poznatky o sčítání z #189 a soupis 1651 z #89 – soubory `shared/reference/{scitani,data,matriky,metodika,portaly,prameny}.md`, `shared/tools/{portafontium,soal_zoomify}.py`, `skills/rodokmen/SKILL.md`, nové `tests/portafontium/{test_scitani.py,scitani_*.html}`, zápis v `docs/decisions.md` („Sčítání lidu: upstreamové PR #255…“). Testy viz tam. PR jsou lokálně jako `refs/remotes/upstream-pr/{255,189,89}`.
+**Co se udělalo 2026-12-07 (commit `9073a6f`):** sčítání lidu z PR #255 (celé kromě ukázky), poznatky o sčítání z #189 a soupis 1651 z #89 – soubory `shared/reference/{scitani,data,matriky,metodika,portaly,prameny}.md`, `shared/tools/{portafontium,soal_zoomify}.py`, `skills/rodokmen/SKILL.md`, nové `tests/portafontium/{test_scitani.py,scitani_*.html}`, zápis v `docs/decisions.md` („Sčítání lidu: upstreamové PR #255…“). Testy viz tam. PR jsou lokálně jako `refs/remotes/upstream-pr/{255,189,89}`.
 
 **Zbývá rozhodnout (s uživatelem, po jednom):**
 - **Rozpor u SOA Třeboň:** `podminky.md`/`podminky.json` („kopírovat se nesmí, čte uživatel“) × `portaly.md` (snímek obrazovky podle výkladu správce, rozhoduje uživatel). Sjednotit jedním směrem.
@@ -105,7 +105,7 @@ Rozdělaná práce na větvi `feat/upstream-archivy` ve worktree `.claude/worktr
   - Návrhy k diskusi z popisu PR (data v2 v JSON, průzkumník rodokmenu, ochrana vlastních úprav při aktualizaci) nejsou kód – jen zvážit, nic nepřebírat.
 - Ukázku sčítání 1921 (`template/ukazka/`) převzít, až správce #255 sloučí.
 
-**Jak pokračovat:** zeptej se uživatele na commit práce z 2026-12-07, pak postupně na body výš – doporučený první je odkaz do ARONu (#89). Blok smaž, až jsou body vyřízené nebo vědomě odložené.
+**Jak pokračovat:** zeptej se uživatele postupně na body výš – doporučený první je odkaz do ARONu (#89). Blok smaž, až jsou body vyřízené nebo vědomě odložené.
 
 ## Po vydání 0.9.5 (2026-11-24): co zbývá (rozhodnuto, viz `docs/decisions.md`, „Vydání 0.9.5: zkouška indexu…“)
 
