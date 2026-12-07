@@ -222,7 +222,12 @@ rejstříku (hledání naslepo) dej silnějšímu modelu.
 **Jejich čtení vždy ověř sám na snímku** (`python3 -I tools/overit.py <snímek> x0,y0,x1,y1 pracovni/over`, souřadnice jako zlomky 0–1 šířky a výšky, ne pixely, rozdělí zápis
 na dvě čitelné poloviny), než ho zapíšeš jako `doc`. Uživateli to vysvětli správně: pomocníci nečtou hůř, je to stejný
 model. Jde o princip čtyř očí a pomocník nemá kontext (dvě rodiny stejného jména ve vsi, dva Janové na statku).
-Prohlížeč může mít najednou jen jeden pomocník, proto dávej přednost nástrojům bez prohlížeče.
+Po větším kole si před zápisem prohlédni nové výřezy pohromadě (`magick montage vyrezy/<klíč>.jpg … -geometry +6+6
+pracovni/montaz.jpg`) – špatný výřez nebo zápis jiné osoby je vidět hned. Nové osoby ať pomocník označí dočasně
+(`nova1`, `nova2` i s otcem, matkou, manželem), ne odhadnutými čísly; čísla a `P`/`SIDE` určíš ty při zápisu.
+Prohlížeč může mít najednou jen jeden pomocník (Claude in Chrome má pro všechny jednu skupinu karet – souběžní si
+zavírají karty), proto dávej přednost nástrojům bez prohlížeče. Z prohlížeče ať čte zápis přiblížený na 100 %
+– z přehledového zmenšení vznikají chybná čtení.
 **Pomocníky spouštěj na levnějším modelu a odstupňuj ho podle úlohy:** výchozí je Sonnet (`model: "sonnet"`: hledání a první
 čtení zvládne a stojí zlomek kreditů); mechanika bez čtení písma (stahování snímků, seznamy svazků, kontrola dat) zvládne
 Haiku; složitější úlohy (rekonstrukce domácností, sporné ztotožnění) patří Opusu, a **čtení ručně psaného kurentu

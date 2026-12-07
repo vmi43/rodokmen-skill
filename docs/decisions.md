@@ -613,3 +613,30 @@ Uživatel 2026-12-07 schválil převzít z `sarsonj/rodokmen-skill#89` (`efdb929
 
 - **Ověřeno ručně** v dočasném projektu: `snimek 123 5 nahled` a `a-snimek 77 2 0.1,0.1,0.5,0.5` skončí kódem 1 s hláškou a příkladem, bez sítě, nic nevznikne. Druhý směr (platná přípona projde dál) bez sítě a bez snímku v mezipaměti otestovat nejde; nástroj je navíc pro eBadatelnu vypnutý (robots.txt od 2. 11. 2026).
 - **Tím je PR #89 vyřízený celý** (kromě soupisu 1651 a kontrol převzatých dřív): odkazy do ARONu, kontroly, `zapis.py --smazat`, „Další děti“, obrazové úpravy, tato kontrola.
+
+## Z PR #189: zápis svazku přes `zapis.zapis()` (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít ze `sarsonj/rodokmen-skill#189` zápis svazku. Příkaz `svazek` v `portafontium.py`, `aron_img.py` a `ebadatelna.py` (i `a-svazek`) dřív načetl celý `data/svazky.json` a uložil ho zpět vlastním `json.dump`: přeformátoval celý soubor (jiné odsazení, v historii změněný celý soubor) a bez zámku mohl přepsat souběžný zápis. Teď jde přes `zapis.zapis("svazky", …)`, který pod zámkem změní jen tu jednu položku a zbytek souboru nechá doslova. Jiné nástroje `svazky.json` celý nepřepisují (ověřeno grepem; `zarad.py` už šel přes `zapis.py`).
+
+- **Rozdíl proti upstreamu: `sloucit=True`.** Naše `zapis.zapis()` odmítne nahradit položku, které by ubyla pole (u svazku např. ručně doplněný seznam obcí). Opakované `svazek` by bez sloučení skončilo chybou, s `prepsat=True` by ruční pole smazalo; sloučení obnoví pole od nástroje a ruční nechá. Upstreamový zápis položku nahrazuje celou.
+- **`portafontium.py svazek <kniha> vypis`** převzato: jen vypíše položku, nic nezapíše. Větev pro dům ze sčítání (#255) zachována, zápis má společnou funkci `zapis_svazek()`.
+- **`import zapis` až uvnitř funkce:** `zapis.py` při importu ověří, že běží v projektu (`data/STAV.md`); ostatní příkazy nástrojů tak fungují i mimo projekt. Proto `tests/portafontium/test_scitani.py` nově kopíruje nástroje do dočasného projektu se `STAV.md` (dřív nastavoval jen `pf.ROOT`).
+- **Ověřeno:** `tests/zapis/test_svazek.py` 8/8 (upstreamový test přepsaný na dočasný projekt, navíc ručně doplněné pole a eBadatelna; na nástrojích před změnou spadne), `tests/portafontium/test_scitani.py` 29/29, `tests/zapis/test_smazat.py` 11/11, `tests/aron/test_odkazy.py` 11/11. `aron_img.py svazek` jen přeložen (`py_compile`), bez sítě nespuštěn.
+
+## Z PR #189: rady k portálům a limity krajských Krameriů (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít ze `sarsonj/rodokmen-skill#189` všechny rady do `portaly.md` (oddíl o sčítání lidu už je ve `scitani.md`, viz „Sčítání lidu: upstreamové PR #255, část #189 a soupis 1651 z #89“):
+
+- **SOA Třeboň:** ověření člověka ALTCHA (od 10. 11. 2026) řeší jen uživatel; adresa `…/<x>/<y>/100/0` otevře snímek ve 100 %; na stránce místa jsou i pozemkové knihy a kroniky (sčítání tam už zmíněné bylo).
+- **Porta fontium:** stránky nestahovat přes `slusne.py curl` (403 → brzda zastaví portál na 30 minut); knihy bez popisu nejdřív přes `nahled`; kroniky jen v prohlížeči. **Úprava proti upstreamu:** upstream píše, že `portafontium.py` umí jen matriky (i sčítání v prohlížeči); u nás umí od převzetí #255 i sčítání.
+- **ZA Opava:** snímek o 1–2 vedle (ověřit číslo vpravo nahoře před `odkaz`); indexy MyHeritage jako rozcestník s odkazem na `soukromi.md`, Placené a cizí služby (oddíl ověřen, existuje).
+- **Krajské Krameriusy** (JVK, SVK Plzeň, MZK) přes API v7 a `slusne.py curl`; v `slusne.py` limit 10 s pro `kramerius.cbvk.cz` a `kramerius.svkpk.cz` (MZK zůstává na výchozích 2 s – upstream ji nebrzdí). Navíc věta, že obrázek do výstupu jde až po kontrole licence (`podminky.md`), jako u `kramerius.py`.
+- **Ověřeno:** `_skupina()` vrací pro oba servery 10 s; `tests/brzda/test_curl.py` 20/20, `test_hook_windows.py` 3/3, `test_hlidac.py` 94/94, `test_prohlizec.py` 11/11, `test_z_chromu.py` 6/6. `test_brzda.py` a `test_mezipamet.py` v sandboxu padají na bind portu (známé, sekce přebírání v `todo.md`). Rady samy na portálech neověřeny – převzaté ze zkušenosti autora PR.
+
+## Z PR #189: rady pro pomocníky v `SKILL.md` a výřez v `anno_snap.py` (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít poslední body ze `sarsonj/rodokmen-skill#189`. Tím je PR #189 vyřízený celý (sčítání dřív, zápis svazku a rady k portálům týž den); jeho změna `zapis.py` (funkce `zapis()`) u nás už byla.
+
+- **`SKILL.md`, pomocníci:** přehled nových výřezů přes `magick montage` před zápisem; dočasné odkazy `nova1`, `nova2` na nové osoby místo odhadnutých čísel; proč jen jeden pomocník v prohlížeči (Claude in Chrome má jednu skupinu karet) a čtení přiblížené na 100 %. Sepsáno stručněji než upstream; věta o sčítání v pravidlech kvality u nás už byla. `SKILL.md` 43,3 → 43,9 KB.
+- **`anno_snap.py`:** stránka bez výřezu (`snippets` prázdné, typicky abecední rejstříky seznamů ztrát) nebo s nečekanou adresou obrázku se přeskočí; když výřez nemá žádná stránka, skončí hláškou s radou místo pádu. Navíc oprava naší hlášky: „ne na stránce None“ už nevznikne, hláška o jiné stránce jen při zadané stránce, která mezi shodami není.
+- **Ověřeno:** `anno_snap.py` offline s podvrženými odpověďmi API (dobrá stránka, bez výřezu, jiná stránka, žádná shoda – 4 případy podle očekávání, pomocný skript ve scratchpadu, do testů nepřidán); `tests/anno/test_ztraty.py` 8/8. Rady v `SKILL.md` na živém projektu neověřeny.

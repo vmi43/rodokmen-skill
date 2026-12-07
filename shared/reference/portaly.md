@@ -77,6 +77,9 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
   obrazovky přiblíženého zápisu tempem člověka. Je to výklad, ne svolení archivu: řekni ho uživateli a nech rozhodnout
   jeho. Okno s podmínkami („Rozumím a přijímám“) odklikne uživatel sám, ne ty. Když nesouhlasí, použij jinou cestu
   (FamilySearch níže, nebo snímky přečte či vestavěným exportem pro registrované pošle uživatel); nikdy neskonči bez ní.
+- **Ověření člověka (ALTCHA):** od 10. 11. 2026 může portál před snímkem ukázat „Ochrana webu aktivována… ověřte, že
+  jste člověk“. Ověření projde jen uživatel sám ve svém prohlížeči – ty ho neřeš ani neobcházej, zastav se a řekni mu to.
+  Okno o skončené relaci stačí potvrdit.
 - **Jiná cesta: FamilySearch.** Katalog má knihy SOA Třeboň po farách („Czech Republic, <okres>, <fara>, church records“,
   autor „State Regional Archive. Třeboň“), snímky po přihlášení. Svazky s posledním zápisem po ~1925 jsou zamčené
   a dobrovolnické rejstříky DigiArchivu tam nejsou.
@@ -85,8 +88,12 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
   „Matriční knihy“ (stránka je v rámci `ram_obsah`) → seznam knih s roky a obcemi; kliknutí otevře knihu v nové záložce.
   **Zkontroluj název a okres**: u stejnojmenných obcí portál vybere jinou (Buk → Bukovka), u měst i okres nebo synagogu.
   Malé osady portál nezná (Malá Chyška) – hledej farní nebo sousední obec a osadu v popisu knih.
+  Na stránce místa jsou vlevo kromě matrik i **pozemkové knihy** a **kroniky** (v anglické verzi LAND REGISTERS,
+  CHRONICLES) a sčítání lidu (níže).
 - Snímek: `https://digi.ceskearchivy.cz/<kniha>/<snímek>` (zároveň trvalý odkaz). Knihy mívají dobrovolnický jmenný
   rejstřík (stránka místa → „Rejstříky“) – obrovská úspora; ne každá kniha ho má.
+  Adresa `…/<kniha>/<snímek>/<x>/<y>/100/0` otevře snímek rovnou ve **100 %** se středem v bodě x, y (pixely plného
+  rozlišení) – na čtení a snímek obrazovky jednoho zápisu často stačí bez přibližování úryvkem níže.
 - **Každé zobrazení snímku stáhne všechny dlaždice znovu** – i šipka zpět na snímek, který byl právě na obrazovce
   (rám se načte znovu s novým tokenem, mezipaměť prohlížeče nepomůže). Na snímku proto vyřiď všechno najednou: přibliž
   a přečti všechny zápisy, které můžeš potřebovat, než přejdeš dál.
@@ -136,7 +143,13 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
 - `link <kniha> <snímek>` → trvalý odkaz, `svazek <kniha>` → `svazky.json` (klíč `pf_<kniha>`).
 - **Tempo:** portál žádá 10 s mezi dotazy (robots.txt „Crawl-delay: 10“) – brzda to drží sama, i u snímků.
 - Bez prohlížečového User-Agentu portál vrací 403 (nástroj ho posílá). Jmenné hledání portál nemá – indexy jsou jen uvnitř knih
-  (`*i`, `ooi`, `+i` v seznamu knih fary).
+  (`*i`, `ooi`, `+i` v seznamu knih fary). Stránky portálu proto nestahuj přes `slusne.py curl` – dostane 403 a brzda
+  zastaví celý portál na 30 minut; používej `portafontium.py`.
+- Knihy bez popisu („Plný popis bude zveřejněn…“, typicky 20. století): `info` neřekne, zda je kniha po obcích, nebo
+  chronologická – stáhni `nahled` prvních dvou a pár dalších snímků. U oddacích knih 20. století náhled stačí na jména
+  snoubenců; plné rozlišení jen u nalezeného zápisu.
+- Portál má i **kroniky** (u části okresů jen ukázka prvních snímků) – ty jen v prohlížeči, `portafontium.py` umí
+  matriky a sčítání.
 - **Sčítání lidu 1857–1921** (SOkA západních Čech): `portafontium.py scitani "<obec>" "<soudní okres>"`, `domy <id>` –
   postup v `scitani.md`.
 
@@ -308,6 +321,10 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   jsou i na FamilySearch (níže „Totéž na FamilySearch“), nebo čte uživatel sám – řekni mu svazek (signaturu)
   a číslo snímku, on snímek otevře, přiblíží zápis a pošle snímek obrazovky; ty z něj čteš a zapisuješ jako jindy
   (`vyrez.py` ze snímku obrazovky).
+- **Indexy MyHeritage jako rozcestník:** MyHeritage má zindexované matriky ZA Opava (narození, sňatky, úmrtí).
+  Detail záznamu ukazuje snímek matriky a z adresy obrázku je vidět signatura svazku a číslo snímku – zápis pak otevři
+  a přečti v badatelně ZA Opava. Jen jednotlivé záznamy tempem člověka (`soukromi.md`, Placené a cizí služby), údaj
+  z indexu je vodítko, ne doklad.
 - Hledej obec a vyfiltruj Matriky (ikona, potom znovu lupa). Hledání vrací i civilní matriky (u obce stovky svazků) –
   filtr „Datum od – do“ (podle začátku svazku, např. 1680–1873) nechá jen církevní. Knihy bývají řazené po obcích
   a na konci mají rejstřík. Vedle farních knih bývají i **druhopisy** („T“ v signatuře, viz `matriky.md`).
@@ -319,6 +336,8 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   (id je konec cesty odkazu ve výsledcích, `vysledekDetail/<id>`) – ten ukáže svazek podle id bez ohledu na poslední
   hledání, ale jen v prohlížeči, který už prošel ověřením. Jinak klikni ve výsledcích (ikona snímků v řádku, nebo
   mozaika výsledků a dvojklik na náhled). **Vždy na stránce ověř signaturu a název knihy**, než z ní cokoli čteš.
+  Číslo snímku zadané do ovladače prohlížeče někdy ukáže snímek o 1–2 vedle – skutečné číslo je vpravo nahoře, ověř ho
+  před čtením i před zápisem do `odkaz`.
 - **Seznam svazků a ID snímků si hned ulož** do `pracovni/<svazek>/` – relace po pár hodinách vyprší a výsledky
   hledání platí jen v ní. Na detailu svazku: entita `document.querySelector('[entityuuid]').getAttribute('entityuuid')`
   (u svazků uložených v jiném archivu nemá tvar UUID – nehledej ji regexem), ID snímků jsou hodnoty
@@ -527,6 +546,14 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
   Jiná knihovna přes Českou digitální knihovnu: přidej `--knihovna vkol|mzk|cuni|vse`. OCR text veřejné stránky:
   `kramerius.py text <pid> 'výraz'`. Než obrázek z Krameria půjde do výstupu: `kramerius.py autori <pid>` (licence
   „public“ neznamená volné dílo, `reference/podminky.md`).
+- **Krajské Krameriusy** mívají víc volně přístupných regionálních titulů (krajské noviny, výroční zprávy škol)
+  a méně blokují než NK ČR – např. JVK České Budějovice (kramerius.cbvk.cz), SVK Plzeň (kramerius.svkpk.cz), MZK Brno.
+  API v7 bez přihlášení (přes `slusne.py curl`): hledání
+  `https://<server>/search/api/client/v7.0/search?q=text_ocr:"…"&fq=model:page`, text stránky
+  `…/api/client/v7.0/items/uuid:<pid>/ocr/text`, obrázek stránky `…/items/uuid:<pid>/image`, odkaz pro lidi
+  `https://<server>/uuid/<uuid>`. Fulltext neskloňuje – hledej i tvary v pádech („v Horní Lhotě“, „z Horní Lhoty“).
+  Tempo nejvýš 1 dotaz za 10 s a asi 10 za hodinu (po ~15 dotazech za 20 minut přišlo 403 na hodinu). 403 u titulu
+  s licencí DNNT není blokace, jen nepřístupný dokument. Obrázek do výstupu jen po kontrole licence (`podminky.md`).
 - Vojenské schematismy: fulltext na archive.org (např. `militrschematis13kriegoog` = 1850).
 - **Vojáci 1. světové války – seznamy ztrát** (ANNO, plný text): `python3 -I tools/anno.py '"Příjmení Jméno"' 1914 1919 3 --snip --ztraty`
   (jen `vll` Verlustliste, `vlv` abecední rejstřík s číslem seznamu, `nvv` Nachrichten über Verwundete; jiné listy

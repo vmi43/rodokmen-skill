@@ -13,7 +13,8 @@ Použití (z kořene projektu `python3 -I tools/portafontium.py …`, na Windows
                                              -> snímek v plném rozlišení (IIIF, jeden požadavek); „nahled“ = 1/4;
                                                 x0,y0,x1,y1 = jen výřez (zlomky 0..1)
   portafontium.py link <kniha> <snímek>      -> trvalý odkaz na snímek (pole „odkaz“ v zaznamy.json)
-  portafontium.py svazek <kniha>             -> zapíše svazek do data/svazky.json (klíč pf_<kniha>)
+  portafontium.py svazek <kniha> [vypis]     -> zapíše svazek do data/svazky.json (klíč pf_<kniha>, přes zapis.py –
+                                                změní jen tu položku); „vypis“ = jen vypíše, nic nezapíše
 Sčítání lidu 1857–1921 (sčítací operáty SOA Plzeň a okresních archivů, reference/scitani.md):
   portafontium.py scitani                    -> přehled: archiv | soudní okres | roky
   portafontium.py scitani <obec> [okres]     -> rok | obec (i osada jiné obce) | domů | id prvního domu | id souhrnu
@@ -372,25 +373,33 @@ def domy(id_):
         print(f"Tentýž dům (čp. {seznam[0][0]}) v jiných letech:", ", ".join(f"{r} -> {i}" for i, r in roky))
 
 
-def svazek(kniha):
+def svazek(kniha, jen_vypsat=False):
     kniha, fields, scans, _ = info(kniha)
-    path = os.path.join(ROOT, "data", "svazky.json")
-    d = json.load(open(path, encoding="utf-8-sig")) if os.path.exists(path) else {}
+    klic = f"pf_{kniha}"
     if kniha.isdigit():   # dům ze sčítání lidu
         kod = scans[0].split("/")[1] if scans and scans[0].count("/") > 1 else ""
-        d[f"pf_{kniha}"] = {"archiv": f"{ARCHIVY_SCITANI.get(kod, 'SOA Plzeň')} – sčítací operáty",
+        polozka = {"archiv": f"{ARCHIVY_SCITANI.get(kod, 'SOA Plzeň')} – sčítací operáty",
                             "portal": "Porta fontium",
                             "svazek": re.sub(r"^Census", "Sčítání lidu", fields.get("Název", kniha)).replace("Nr.", "čp."),
                             "popis": fields.get("Okres", ""), "snimku": len(scans), "url": f"{BASE}/iipimage/{kniha}"}
     else:
         sig = fields.get("Signatura", kniha)
         popis = "; ".join(x for x in (fields.get("Místo", ""), fields.get("Text desky", "")) if x)
-        d[f"pf_{kniha}"] = {"archiv": "SOA Plzeň – Sbírka matrik západních Čech", "portal": "Porta fontium",
-                            "svazek": f"{sig}, {fields.get('Typ', '')}".strip(", "), "popis": popis[:300],
-                            "snimku": len(scans), "url": f"{BASE}/register/{ARCHIV}/{kniha}"}
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(d, f, ensure_ascii=False, indent=1)
-    print(f"pf_{kniha} ->", d[f"pf_{kniha}"]["svazek"])
+        polozka = {"archiv": "SOA Plzeň – Sbírka matrik západních Čech", "portal": "Porta fontium",
+                   "svazek": f"{sig}, {fields.get('Typ', '')}".strip(", "), "popis": popis[:300],
+                   "snimku": len(scans), "url": f"{BASE}/register/{ARCHIV}/{kniha}"}
+    if jen_vypsat:
+        print(klic, json.dumps(polozka, ensure_ascii=False, indent=1))
+        return
+    zapis_svazek(klic, polozka)
+
+
+def zapis_svazek(klic, polozka):
+    """Jen ta jedna položka svazky.json (tools/zapis.py): zbytek souboru zůstane doslova, pole přidaná ručně
+    (např. podrobný seznam obcí) se zachovají."""
+    import zapis   # až tady: při importu ověří, že běží v projektu (data/STAV.md)
+    zapis.zapis("svazky", klic, polozka, sloucit=True)
+    print(klic, "->", polozka["svazek"])
 
 
 if __name__ == "__main__":
@@ -431,7 +440,7 @@ if __name__ == "__main__":
     elif a[0] == "link" and len(a) > 2:
         print(BASE + scan(a[1], a[2])[3])
     elif a[0] == "svazek" and len(a) > 1:
-        svazek(a[1])
+        svazek(a[1], "vypis" in a[2:])
     elif a[0] == "scitani" and len(a) == 1:
         for arch, o, roky in scitani_prehled():
             print(arch, "|", o.replace("okres-", ""), "|", ", ".join(map(str, roky)))

@@ -19,8 +19,10 @@ if not stranky:   # dotaz v tomto čísle nemá shodu – srozumitelně místo K
              '(přesný tvar slova, OCR bývá chybné) nebo číslo novin z výsledků anno.py.')
 for sp in stranky:
     if page and str(sp['page'])!=page and sp['pageLabel']!=page: continue
+    if not sp.get('snippets'): continue   # u části titulů (abecední rejstříky seznamů ztrát) API výřez stránky nevrací
     s=sp['snippets'][0]; url=s['imageURL']
     m=re.search(r'iiif=(/[^/]+/[^/]+)/(\d+),(\d+),(\d+),(\d+)/',url)
+    if not m: continue
     base,x,y,ww,hh=m.group(1),*map(int,m.groups()[1:])
     W,H=s['imageWidth'],s['imageHeight']
     if mode=='full': reg='full'
@@ -31,5 +33,8 @@ for sp in stranky:
     open(out,'wb').write(urllib.request.urlopen(url2,timeout=120).read())
     print('saved',out,'page',sp['page'],sp['openURL']); break
 else:
-    sys.exit(f'Shoda je jen na stránkách {", ".join(str(sp.get("pageLabel") or sp.get("page")) for sp in stranky)}, '
-             f'ne na stránce {page}.')
+    strany=", ".join(str(sp.get("pageLabel") or sp.get("page")) for sp in stranky)
+    if page and not any(str(sp['page'])==page or sp['pageLabel']==page for sp in stranky):
+        sys.exit(f'Shoda je jen na stránkách {strany}, ne na stránce {page}.')
+    sys.exit(f'ANNO u shody (stránky {strany}) nevrátilo výřez stránky – zkus jiný tvar dotazu nebo stránku otevři '
+             'v prohlížeči (anno.onb.ac.at, adresa z anno.py).')

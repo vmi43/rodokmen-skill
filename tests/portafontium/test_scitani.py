@@ -11,7 +11,11 @@ import contextlib, io, json, os, shutil, sys, tempfile
 
 TOOLS = os.path.abspath(sys.argv[1])
 TU = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, TOOLS)
+tmp = tempfile.mkdtemp()   # dočasný projekt: „svazek“ zapisuje přes zapis.py, který běží jen v projektu (data/STAV.md)
+shutil.copytree(TOOLS, os.path.join(tmp, "tools"), ignore=shutil.ignore_patterns("__pycache__"))
+os.makedirs(os.path.join(tmp, "data"))
+open(os.path.join(tmp, "data", "STAV.md"), "w").write("# Stav\n")
+sys.path.insert(0, os.path.join(tmp, "tools"))
 sys.argv = sys.argv[:1] + ["x"]   # portafontium.py bez argumentů vypíše nápovědu a skončí
 import portafontium as pf  # noqa: E402
 
@@ -47,12 +51,10 @@ def vystup(f, *a):
     return out.getvalue()
 
 
-tmp = tempfile.mkdtemp()
 try:
     pf.get = fake_get
     pf.CACHE = os.path.join(tmp, "cache")
     pf.ROOT = tmp
-    os.makedirs(os.path.join(tmp, "data"))
 
     prehled = pf.scitani_prehled()
     okresy = {(a, o): r for a, o, r in prehled}
