@@ -348,7 +348,7 @@ Nedělej to pořád. Postup:
 | Nástroj | Co dělá |
 |---|---|
 | `aron_search.py "Obec" [filtr] [max] [--sken]` | najde svazky matrik na ARON (SOA Zámrsk); `"Obec,Fara"` zúží stejnojmenné obce; `--sken` doplní počet snímků nebo „BEZ SNÍMKŮ“ |
-| `aron_img.py <apu> info / <snímek> 1 pracovni/x.jpg / rozsah <od-do> / link <n> / svazek` | stáhne snímek nebo rozsah po jednom (log OK/SELHALO), dá odkaz, zapíše svazek |
+| `aron_img.py <apu> info / <snímek> 1 pracovni/x.jpg / rozsah <od-do> / link <n> / svazek`, `aron_img.py opravit-odkazy [--zapsat]` | stáhne snímek nebo rozsah po jednom (log OK/SELHALO), dá odkaz, zapíše svazek; opraví staré odkazy na první snímek |
 | `zarad.py [složka] [--proved]` | zařadí ručně stažené knihy (složka s `obsah.txt`): náhled, pak přejmenování, `svazky.json`, `obsah.md` (`portaly.md`) |
 | `indexy.py pridej <klíč svazku> <soubor.json>` / `hledej <příjmení> [--ves V]` / `stav` / `mapa <klíč> N=21-23` / `prepsano <klíč> N` | index knihy v `data/indexy/<klíč>.tsv` (rejstřík přepsaný po písmenech podle potřeby, evidence písmen v `<klíč>.pismena.json`; rychlý průchod knihou, kam se čeká návrat); vodítko, ne `doc`, zásah ověř na snímku (`matriky.md`, „Index knihy“) |
 | `prispevek.py navrh` / `souhlas ano [jméno]` / `odeslat <otisk>` | z `data/indexy/` vybere, co smí do komunitního indexu matrik (jen N, O, Z starší lhůt, s `cetl`), a po výslovném souhlasu uživatele to pošle přes sběrnou schránku Mapy matrik; `navrh` nic neposílá, `odeslat` jen dávku, kterou uživatel viděl (`sdileni.md`, „Odesílání“) |
@@ -367,15 +367,16 @@ Nedělej to pořád. Postup:
 | `ftb_export.py strom.ftb out.ged ["Jméno" rok linie.md [Photos/]]` | záloha z MyHeritage (.ftb) → GEDCOM + přímá linie s původem údajů |
 | `mapa_knihy.py aron/pf/ahmp <kniha> <od> <do> [krok]`, `--vedle --ostre --vyrez …`, `soubory …` | mapa knihy (horní pruhy snímků pod sebou) a montáž sloupce se jmény vedle sebe – orientace v knihách po vsích; `--sloupce N` rozřeže rejstřík na svislé pruhy v plném rozlišení (`matriky.md`) |
 | `folio.py <snímek>=<folio> … <folio>` | folio nebo strana → číslo snímku z několika známých dvojic (`matriky.md`) |
-| `overit.py <snímek> x0,y0,x1,y1 <prefix> [--kontrast]` | zápis na dvě čitelné poloviny – ověření čtení (souřadnice = zlomky 0–1) |
+| `overit.py <snímek> x0,y0,x1,y1 <prefix> [--kontrast \| --vylepsit]` | zápis na dvě čitelné poloviny – ověření čtení (souřadnice = zlomky 0–1) |
 | `napady.py` | náměty na zajímavosti z dat |
-| `vyrez.py <stránka.jpg> <klíč> x0,y0,x1,y1 [--kontrast]` | výřez do `zdroje/` a `vyrezy/` (`--kontrast` u vybledlého písma) |
-| `ramecek.py <klíč> x0,y0,x1,y1 [--vyrez a0,b0,a1,b1]` | rámeček čteného místa + kontrolní obrázek; s `--vyrez` souřadnice celé stránky (jako u `vyrez.py`) |
+| `vyrez.py <stránka.jpg> <klíč> x0,y0,x1,y1 [--kontrast \| --vylepsit]` | výřez do `zdroje/` a `vyrezy/` (`--kontrast` u vybledlého písma, `--vylepsit` u tmavého či skvrnitého snímku) |
+| `ramecek.py <klíč> [--stranka] x0,y0,x1,y1 [--vyrez a0,b0,a1,b1]` | rámeček čteného místa + kontrolní obrázek; s `--stranka` souřadnice celé stránky (jako u `vyrez.py`, oblast výřezu si pamatuje `vyrez.py`; u staršího výřezu ji zadej `--vyrez`) |
 | `mista.py pridej "Obec"` / `nova` / `znovu` / `mista.py` | místa pro mapu; souřadnice obcí **i přesný bod každé adresy s čp.** z Mapy.com (potřebuje API klíč, viz `reference/data.md` → `mista.json`) |
 | `zapis.py <soubor> <klíč> <vstup.json> [--sloucit \| --prepsat]` | přidá / změní položku v `zaznamy`, `svazky`, `prepisy`, `dokumenty`, `mapy`, `web`… beze změny formátu; souběžné zápisy se střídají přes zámek |
 | `zapis.py odkaz <číslo osoby \| část jména z SIDE> <klíč> […]` | přidá klíč zápisu do `r` u osoby v `osoby.py`; zbytek souboru zůstane doslova, klíč musí být v `zaznamy.json` |
 | `zapis.py ged <číslo osoby> <@I…@> [<uid>]` | vazba osoby na původní strom (pole `ged`, `uid`) pro sloučení s MyHeritage |
 | `zapis.py denik "<zdroj>" "<rozsah>" "<hledáno>" "<výsledek>" "<citace>"` | řádek do `data/research_log.md` s automaticky přiděleným číslem |
+| `zapis.py --smazat <klíč>` | smaže chybný zápis (cizí rodina) ze `zaznamy`, `prepisy`, `zvyrazneni`, výřezy přesune do `pracovni/smazano_<datum>/`; citovaný u osoby či v textu webu nesmaže |
 | `slusne.py <skript.py> / curl … / bash x.sh / stav` | brzda proti zablokování archivem – vlastní skripty a curl spouštěj přes ni |
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh |
 | `zdravi.py [--rychle] [--jen aron,cuzk]` | zkontroluje, jestli nástroje ještě fungují proti živým portálům (archivy mění adresy bez ohlášení); pusť ho, když nástroj najednou selhává. Dělá ~25 požadavků, proto ne zbytečně |

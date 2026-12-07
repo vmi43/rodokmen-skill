@@ -169,6 +169,23 @@ def kontrola_knih(svazky):
     return out
 
 
+def tvary_jmena(jmeno):
+    """1. a 2. pád křestního jména (Jan → jan, jana; Anna → anny; Marie → marie) – stačí na hrubé porovnání."""
+    j = jmeno.lower()
+    return {j, j + "a", j[:-1] + "y", j[:-1] + "i", j[:-1] + "e"} if len(j) > 2 else {j}
+
+
+def dite_predka(s, P):
+    """Text bočního příbuzného „Syn Jana…“, kde Jan je předek k: vazba je nejspíš špatně (k = předek, jehož je
+    sourozencem). Vrátí úryvek, nebo None. Převzato z sarsonj/rodokmen-skill, PR #89 (commit efdb929, upstream #68)."""
+    k = s.get("k")
+    jmeno = (P.get(k, {}).get("n") or "").split() if isinstance(P.get(k), dict) else []
+    m = re.search(r"\b(syn|dcera|dítě)\s+(\w+)", str(s.get("t") or ""), re.I)
+    if not jmeno or not m or k == 1:
+        return None
+    return m.group(0) if m.group(2).lower() in tvary_jmena(jmeno[0]) else None
+
+
 def main():
     err, warn, info = [], [], []
     ns = {}
@@ -251,6 +268,12 @@ def main():
                 err.append(f"boční příbuzný '{s.get('n')}' cituje neexistující zápis '{r}'")
         if not (s.get("t") or "").strip():
             warn.append(f"boční příbuzný '{s.get('n')}' nemá text (t) – na webu bude jen jméno")
+        rodic = dite_predka(s, P)
+        if rodic:
+            k = s["k"]
+            warn.append(f"boční příbuzný '{s.get('n')}': text „{rodic}“ zní jako dítě předka {k} ({P[k].get('n')}), ale k "
+                        f"znamená předka, jehož je SOUROZENCEM – na webu by vyšel jako jeho bratr/sestra. Dítě předka {k} "
+                        f"patří ke k={k // 2}" + (" (výchozí osoba)" if k // 2 == 1 else "") + ".")
     for a, c in SAME.items():
         if c not in P:
             err.append(f"SAME: {a} -> {c}, ale osoba {c} neexistuje")
@@ -291,7 +314,9 @@ def main():
         if nezname:
             warn.append(f"prepisy.json „{k}“: neznámý klíč {', '.join(nezname)} – web čte jen „orig“ (přepis) "
                         "a „cs“ (překlad), text se nezobrazí")
-        elif not (t.get("cs") or "").strip():
+        if not str(t.get("orig") or "").strip():
+            warn.append(f"prepisy.json „{k}“: chybí přepis originálu („orig“) – na webu bude prázdný")
+        if not str(t.get("cs") or "").strip():
             warn.append(f"prepisy.json „{k}“: chybí překlad („cs“)")
 
     cited = (cited_domy | {r for p in P.values() for r in p.get("r", [])} | {r for s in SIDE for r in s.get("r", [])}
@@ -305,7 +330,9 @@ def main():
             err.append(f"zápis {k}: svazek '{z['svazek']}' není v data/svazky.json")
         if z.get("ukazka"):   # vymyšlený zápis ukázkové rodiny – nemá snímek ani přepis
             continue
-        if not z.get("odkaz") and not svazky.get(z.get("svazek", ""), {}).get("url"):
+        sv = svazky.get(z.get("svazek", ""))
+        if not z.get("odkaz") and not (sv or {}).get("url") and not (sv and not sv.get("portal")):
+            # svazek bez „portal“ = doklad od rodiny nebo z badatelny, online odkaz nemá
             warn.append(f"zápis {k}: chybí odkaz na snímek (pole 'odkaz')")
         if not os.path.exists(os.path.join(ROOT, "vyrezy", k + ".jpg")):
             warn.append(f"zápis {k}: chybí výřez vyrezy/{k}.jpg")

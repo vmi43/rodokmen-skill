@@ -50,6 +50,8 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
   počtem snímků): jednou se pět hodin stahovala kniha sousední farnosti (578 snímků), přitom vlastní kniha obce měla 102.
   U stejnojmenných obcí hlídej kraj.
 - **Odkaz na snímek** (pole `odkaz` v `zaznamy.json`): `python3 -I tools/aron_img.py <apu_id> link <snímek>`.
+  Odkazy z verzí do 0.9.9 otevíraly první snímek knihy; `aron_img.py opravit-odkazy` vypíše, které opraví, a
+  `--zapsat` je opraví (jen pole `odkaz`, jeden dotaz na ARON za svazek, který není v mezipaměti).
 - **Svazek do dat:** `python3 -I tools/aron_img.py <apu_id> svazek` (klíč = prvních 8 znaků apu_id → pole `svazek` v zápisu).
 - V ARON jsou i další fondy (některé gruntovní knihy, kroniky, sčítací operáty okresních archivů – `scitani.md`) –
   `aron_search.py "Obec" "název fondu"`.

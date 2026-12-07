@@ -533,5 +533,83 @@ Uživatel 2026-12-07 zadal pokračovat v přebírání a k sčítání se podív
 - **Brno a Ostrava** se ze sekce *Sčítání lidu* v `prameny.md` (dějiny domu) přesunuly do `scitani.md`, stejně jako pasti (údaje o domě na různých snímcích, Fremden-Tabelle 1857, vlastník domu až 1910 a 1921). V `prameny.md` zůstal odkaz a jen to, co patří k domu. Věta „kopírovat podmínky nedovolují: čte uživatel“ u digi.ceskearchivy.cz z `prameny.md` vypadla s přesunem; `scitani.md` odkazuje na postup z `portaly.md` (SOA Třeboň).
   - Zavrženo: věta „Sčítání 1857–1880 nemusí být pro každý soudní okres online, 1890–1921 obvykle ano“ – `scitani.md` ji z ověření na portálech nahrazuje přesnějším „u obce bývá jen některý rok“.
   - `brno_scitani.py` tu dál není; `scitani.md` to říká a radí hledat ručně.
-- **Otevřený rozpor (předchozí, ne z tohoto kroku):** `podminky.md` a `podminky.json` u `digi.ceskearchivy.cz` píšou „kopírovat se nesmí, snímky čte uživatel“, kdežto `portaly.md` (skupina 1) dovoluje podle výkladu správce skillu snímek obrazovky přiblíženého zápisu tempem člověka, s rozhodnutím uživatele. Čeká na rozhodnutí uživatele (`docs/todo.md`).
+- **Rozpor (předchozí, ne z tohoto kroku; vyřešen 2026-12-07, viz „SOA Třeboň: podmínky sjednocené“):** `podminky.md` a `podminky.json` u `digi.ceskearchivy.cz` píšou „kopírovat se nesmí, snímky čte uživatel“, kdežto `portaly.md` (skupina 1) dovoluje podle výkladu správce skillu snímek obrazovky přiblíženého zápisu tempem člověka, s rozhodnutím uživatele. Čeká na rozhodnutí uživatele (`docs/todo.md`).
 - **Ověřeno:** `test_scitani` 29/29, `test_obec` 13/13, `test_aktualizace` 23/23, `test_curl` 20/20, `test_cisla` 88/88, `test_export_domy` 13/13, `test_novy_projekt_dum` 12/12, `tests/podminky/*` rc=0. **Neověřeno:** `portafontium.py scitani`/`domy` naživo (autor PR ověřil 26. 11. 2026), ostatní portály ze `scitani.md` (autor ověřil 12. 11. 2026).
+
+## Odkaz do ARONu přes soubor TILE a `aron_img.py opravit-odkazy` (z PR #89, 2026-12-07)
+
+Uživatel 2026-12-07 schválil převzetí (varianta „převzít i s opravou starých odkazů“; zavržené: jen oprava nových odkazů – staré by zůstaly chybné; nepřebírat). Chyba: `aron_img.py <apu> link <n>` skládal odkaz z id souboru typu PUBLISHED v prvním digitálním objektu svazku; prohlížeč ARONu snímek najde jen podle souboru TILE se stejným `order` a s PUBLISHED otevře knihu na prvním snímku. Chyba je tichá – odkaz funguje, jen vede jinam. Autor PR a jirihajek ji ověřili naživo (svazek 3c5b5b19: starý odkaz snímek 1/203, nový 49/203; 48 odkazů na dvou projektech).
+
+- **Převzato ručně z hlavy PR `efdb929`** (náš `aron_img.py` se od základu 0.7.0 hodně změnil): `link` hledá TILE ve všech digitálních objektech svazku (nová funkce `odkaz_tile`), nový podpříkaz `opravit-odkazy [--zapsat]` – bez `--zapsat` jen náhled, nejasné případy (soubor ve svazku není, svazek nejde načíst, snímek bez dlaždic) vypíše jako „nevím“ a nemění.
+- **Odchylka od PR:** zápis přes `zapis.zapis("zaznamy", klíč, {"odkaz": …}, sloucit=True)` v témže procesu místo spouštění `zapis.py` přes `subprocess`, ve shodě s doporučením převzít z #189 zápis přes `zapis.zapis()`. `import zapis` až při zápisu, protože zapis.py při importu ověřuje složku projektu (`data/STAV.md`).
+- Návod: `portaly.md` (ARON, odkaz na snímek) a řádek nástroje v `SKILL.md`. **Do CHANGELOG při vydání:** oprava odkazů a výzva po aktualizaci spustit `python3 -I tools/aron_img.py opravit-odkazy` (náhled), pak `--zapsat`.
+- **Ověřeno:** nový `tests/aron/test_odkazy.py` 11/11 offline (popis svazku v mezipaměti dočasného projektu; proti původnímu kódu 9 z 11 selže), `test_aktualizace` 23/23, `tests/podminky/*` rc=0, `test_hlidac` 94/94. **Neověřeno:** `opravit-odkazy` proti živému ARONu a na skutečném projektu uživatele.
+
+## SOA Třeboň: podmínky sjednocené podle výkladu v `portaly.md` (2026-12-07)
+
+Rozpor: `podminky.md` (řádek SOA Třeboň, „Jen číst – kopírovat se nesmí“) a `podminky.json` (`digi.ceskearchivy.cz`, `proc`, `jinak`: „snímky čte uživatel“) proti `portaly.md` (SOA Třeboň, „Podmínky archivu“), který podle výkladu správce skillu dovoluje čtení v prohlížeči a snímek obrazovky přiblíženého zápisu tempem člověka a rozhodnutí nechává uživateli. Uživatel 2026-12-07 rozhodl sjednotit podle `portaly.md` – je to novější rozhodnutí (skupina 1, „Výklad podmínek archivu“) a `podminky.*` ho jen nedohnaly. Zavrženo: sjednotit podle `podminky.*` (z `portaly.md` a `scitani.md` vypustit snímek obrazovky, čte jen uživatel).
+
+- `podminky.md`: nová hodnota sloupce Čtení **V prohlížeči** (v legendě: nástroj archiv odmítá, AI čte tempem člověka, je to výklad správce skillu, rozhoduje uživatel); řádek SOA Třeboň ji používá a poznámka odkazuje na `portaly.md`. Sloupce Obrázky („souhlas“) a Za peníze („jen prohlížet“) beze změny.
+- `podminky.json`: `dotazy` a `obrazky` dál `false` (nástroj archiv blokuje, brzda platí); přepsané `proc` a `jinak` – nejdřív výklad uživateli, při souhlasu čtení v prohlížeči, jinak čte či pošle uživatel nebo FamilySearch.
+- **Ověřeno:** `tests/podminky/*` rc=0, `test_aktualizace` 23/23, `test_hlidac` 94/94.
+
+## Z PR #89: kontroly v `kontrola.py` a filiální vsi v `matriky.md` (2026-12-07)
+
+Uživatel 2026-12-07 schválil začít zbytek `sarsonj/rodokmen-skill#89` (hlava `efdb929`, základ 0.7.0) malými kusy: `kontrola.py` a `matriky.md`. Převzato ručně, náš `kontrola.py` je proti 0.7.0 hodně změněný.
+
+- **Dítě předka zapsané jako jeho sourozenec** (upstream #68): funkce `dite_predka` a `tvary_jmena`; boční příbuzný s `k` = předek a textem „Syn/Dcera/Dítě <křestní jméno toho předka>“ dostane upozornění, že patří ke `k // 2`. Hrubé porovnání 1. a 2. pádu – jen upozornění, ne chyba.
+- **Přepis** (upstream #74): naše kontrola už hlásila neznámé klíče a chybějící `cs`; nově i chybějící `orig`, a neznámý klíč už nezakryje hlášku o chybějícím `cs` (dřív `elif`).
+- **Svazek bez `portal`** (upstream #37; doklad od rodiny nebo z badatelny) nehlásí u zápisu chybějící odkaz na snímek.
+- **`matriky.md`:** kniha (hlavně zemřelých) mateřské fary nemusí zapisovat filiální vsi – před procházením celé knihy ověřit na 3–4 vzorcích. Příklad Bělá pod Bezdězem je z PR (neověřeno námi).
+- **Ověřeno:** nový `tests/kontrola/test_pr89.py` 7/7 (proti původní `kontrola.py` 2/7), `test_cisla` 88/88, `test_domy` 12/12, `test_knihy` 3/3.
+
+## Z PR #89: `zapis.py --smazat` (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít z `sarsonj/rodokmen-skill#89` (upstream #54, hlava `efdb929`) příkaz `zapis.py --smazat <klíč>` pro zápis, který se ukázal jako omyl (cizí rodina). Dřív šel odstranit jen ruční úpravou JSON, kterou skill zakazuje.
+
+- **Co dělá:** odebere položku ze `zaznamy`, `prepisy` a `zvyrazneni` (zbytek souborů doslova, pojistka porovná výsledek s očekávaným), `vyrezy/<klíč>.jpg` a `zdroje/<klíč>.jpg` přesune do `pracovni/smazano_<datum>/` (jdou vrátit). Citace v `osoby.py`, `pribeh.md`, `zajimavosti.md` nebo `web.json` mazání zastaví; zmínky v deníku a dalších `.md` jen ohlásí.
+- **Úpravy proti upstreamu:** náš `zapis.py` se od 0.7.0 rozešel (zámky, `zapis_atomicky`), proto port ručně: mazání pod zámky všech tří souborů naráz a atomický zápis; když tentýž klíč smaže den podruhé, starší výřez se nepřepíše (přípona s časem); rozhraní `--smazat` ponecháno jako v upstreamu (ne podpříkaz bez pomlček jako `odkaz`, `ged`), ať se dál dobře slučuje.
+- **Nepřevzato z téhož diffu:** kontrola přepisu (jen `orig` a `cs`) – tu už `main()` má.
+- **Ověřeno:** nový `tests/zapis/test_smazat.py` 11/11 (upstream test nemá).
+
+## Z PR #89: „Další děti“ na stránce předka a pravidlo pro `SIDE` (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít z `sarsonj/rodokmen-skill#89` (upstream #69, hlava `efdb929`) celou úpravu: stránka předka ukazovala jen dítě v linii, jeho sourozenci (v `SIDE` u dítěte) na ní chyběli a rodič vypadal jako s jedním dítětem.
+
+- **Web** (`shared/template/web/src/pages/osoba/[slug].astro`, upstreamový patch sedl beze změny): pod dítětem v linii řádek „Další děti“ = boční příbuzní dítěte, jejichž `t` začíná „Bratr“/„Sestra“. Nevlastní sourozence vynechává (nevíme, po kterém rodiči jsou). Nadpis „Příbuzní mimo přímou linii“ → „Sourozenci a další příbuzní“.
+- **`data.md`:** pravidlo `k` = předek, jehož je příbuzný sourozencem, a `t` začínat vztahem. Bez něj by řádek fungoval jen náhodou; doplňuje kontrolu „Syn/Dcera <jméno předka>“ převzatou dřív („Z PR #89: kontroly“).
+- **Vědomé omezení:** závislost na prvním slově `t`; sourozenec popsaný jinak se v řádku neukáže a `kontrola.py` na chybějící „Bratr/Sestra“ neupozorní. Ukázka (`template/ukazka/osoby.py`) konvenci už dodržuje.
+- **Ověřeno:** `export_web.py` nad ukázkou a stejný filtr v Pythonu – rodiče předků 8 a 26 dostanou sourozence (Marie, Václav; Antonín). Sestavení webu Astrem neověřeno (závislosti webu tu nejsou nainstalované).
+
+## Z PR #89: `overit.py` do čtverce 1900 × 1900 s překryvem 8 % oblasti (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít z `sarsonj/rodokmen-skill#89` (upstream #37, hlava `efdb929`) změnu výstupu `overit.py`: polovina se zmenšovala/zvětšovala na šířku 1900 px bez ohledu na výšku (úzký pruh → 1900 × 7600, drahé na kontext) a poloviny se překrývaly o pevná 2 % stránky (u malého výřezu skoro celý výřez, u velkého málo).
+
+- **Převzato:** `-resize 1900x1900` a překryv `PREKRYV = 0.08` podílu oblasti; struktura `main()` s kontrolou argumentů až po odebrání přepínače – tím mizí vědomě přijatý pád `overit.py <snímek> <výřez> --kontrast` bez prefixu (viz výš „`overit.py`: naše druhá nápověda smazána“), teď vypíše nápovědu.
+- **Ponecháno naše:** `--kontrast` (stejný recept jako `vyrez.py`); upstreamový `--vylepsit` se posuzuje zvlášť.
+- **Ověřeno:** nový `tests/vyrez/test_overit_rozmery.py` 5/5 (proti původní `overit.py` 3/5), `tests/vyrez/test_kontrast.py` 8/8.
+
+## Z PR #89: `--vylepsit` vedle `--kontrast` (2026-12-07)
+
+Upstream (`sarsonj/rodokmen-skill#89`, upstream #37, `efdb929`) přidal do `overit.py` a `vyrez.py` přepínač `--vylepsit` pro vybledlé a tmavé snímky: šedá, `-clahe 25x25%+128+4` (jen ImageMagick 7.0.8-24+, jinak vynechá), `-contrast-stretch 1%x50%`, `-level 5%,70%`, `-unsharp`. My máme na vybledlé písmo `--kontrast` (`-contrast-stretch 2%x35%`).
+
+- **Rozhodnutí uživatele 2026-12-07: oba přepínače vedle sebe.** Doporučoval jsem nepřebírat (dva přepínače na tutéž věc, upstreamový recept na skutečném snímku nevyzkoušený, v `matriky.md` zkušenost, že pevné `-level` slabý inkoust spíš smazalo); uživatel zvolil přidat jako druhou možnost. Rozlišení v návodu (`matriky.md`, Vybledlé písmo): `--kontrast` vybledlé písmo, `--vylepsit` tmavý nebo nerovnoměrně osvětlený snímek; nevíš-li, `overit.py` s každým zvlášť.
+- **Spolu nejdou** – obě úpravy naráz nedávají smysl, nástroj odmítne a nic neuloží.
+- **Jediné místo receptů:** `KONTRAST` a `vylepseni()` jsou ve `vyrez.py`, `overit.py` je importuje přes `uprava_z_argumentu()` (dřív měl `overit.py` kopii receptu `--kontrast`).
+- **Ověřeno:** `tests/vyrez/test_kontrast.py` 13/13 (5 nových případů), na syntetickém bledém snímku a ImageMagicku 7.1.2 (větev bez CLAHE neověřena). Který recept je lepší na skutečné matrice, neověřeno.
+
+## Z PR #89: `vyrez.py` si pamatuje oblast, `ramecek.py --stranka` (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít z `sarsonj/rodokmen-skill#89` (upstream #37, `efdb929`) pamatování oblasti výřezu. Dřív se rámeček v souřadnicích stránky dal zadat jen s `--vyrez` (převzato z `dejiny-domu-skill`), kde pomocník musel znovu opsat čtyři čísla oblasti; nejčastější chyba byla souřadnice stránky bez `--vyrez`.
+
+- **`vyrez.py`** po uložení zapíše oblast do `pracovni/vyrezy_oblasti.json` (na web nejde; celá stránka = `[0, 0, 1, 1]`). Zápis přes dočasný soubor, bez zámku: dva výřezy v téže chvíli si záznam přepsat mohou, pak `ramecek.py --stranka` oblast nenajde a požádá o `--vyrez` – vědomě přijato, zámek z `zapis.py` by vyžadoval projekt s `data/STAV.md` i v testech nástroje.
+- **`ramecek.py --stranka`** bere oblast odtud; náš `--vyrez` zůstává (u výřezů ze starší verze) a sám znamená souřadnice stránky. Bez obou po zápisu připomene, že souřadnice bral jako výřez.
+- **Rozdíl proti upstreamu:** jejich `--vyrez` jde jen s `--stranka`; u nás `--vyrez` funguje i samo (zpětná kompatibilita s dosavadními návody a projekty).
+- **Ověřeno:** `tests/vyrez/test_ramecek.py` 8/8 (5 nových případů).
+
+## Z PR #89: přípona výstupu v `ebadatelna.py snimek` (2026-12-07)
+
+Uživatel 2026-12-07 schválil převzít z `sarsonj/rodokmen-skill#89` (`efdb929`) kontrolu ve `snimek()`: výstup musí mít příponu `.jpg`, `.jpeg` nebo `.png`. Dřív `snimek 123 5 nahled` (bez výstupu) uložilo snímek do souboru „nahled“ bez přípony a náhled se neudělal. Kontrola běží před stažením i před mezipamětí.
+
+- **Ověřeno ručně** v dočasném projektu: `snimek 123 5 nahled` a `a-snimek 77 2 0.1,0.1,0.5,0.5` skončí kódem 1 s hláškou a příkladem, bez sítě, nic nevznikne. Druhý směr (platná přípona projde dál) bez sítě a bez snímku v mezipaměti otestovat nejde; nástroj je navíc pro eBadatelnu vypnutý (robots.txt od 2. 11. 2026).
+- **Tím je PR #89 vyřízený celý** (kromě soupisu 1651 a kontrol převzatých dřív): odkazy do ARONu, kontroly, `zapis.py --smazat`, „Další děti“, obrazové úpravy, tato kontrola.

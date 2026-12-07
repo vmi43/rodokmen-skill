@@ -34,6 +34,11 @@ zhruba po roce 1910 často online nebudou (kniha pokračuje za rok 1926, lhůta 
    Hledej obec v popisu svazku (`aron_search.py "Obec"`), ne jen v názvu – a hledej i podle obce, ne jen podle fary
    z pozdějšího zápisu: obec mohla mít vlastní matriku (filiální kostel, lokálie), i když list vydala mateřská fara.
    Obec rozdělená mezi dvě fary má dvě řady knih, každou jen pro „svá“ čísla domů.
+   Pozor i na opak: **kniha (hlavně zemřelých) mateřské fary nemusí zapisovat filiální vsi**, které měly vlastní
+   hřbitov nebo vlastní knihu (příklad: fara Bělá pod Bezdězem, Z 1666–1728 – vsi jen 1666–67, dál jen město
+   a předměstí). **Než knihu zemřelých procházíš celou, ověř na 3–4 vzorcích z různých desetiletí, jestli v ní
+   hledaná ves vůbec je** – ušetří to desítky snímků. Když není, zjisti z popisu svazků, jestli má ves vlastní řadu
+   knih, a zapiš do deníku, které vsi kniha pokrývá.
 2. **Svazek podle roku a druhu.** Pozor na překryvy: jedna kniha pro více obcí, zvláštní knihy pro jednotlivé obce.
    **Druhopisy** (duplikáty pro děkanát nebo úřad, např. „T“ svazky v ZA Opava) mívají N, O a Z jednoho roku u sebe –
    hodí se, když originál chybí, je nečitelný nebo velký.
@@ -125,7 +130,9 @@ vsi a sňatek byl v oddílu městyse; ves měla oddíl až na snímcích 380–4
   světlé nebo stránka vypadá skoro prázdná, čti z výřezu s `--kontrast` (`vyrez.py … --kontrast`,
   `overit.py … --kontrast`; jinak `magick x.jpg -colorspace Gray -contrast-stretch 2%x35% x_k.jpg`). Stránku
   **neprohlašuj za prázdnou a zápis za nenalezený**, dokud ji nezkusíš s kontrastem. Do webu pak dej kontrastní výřez
-  a poznamenej to v přepisu. Zelený tón snímku: `magick x.jpg -channel G -separate -normalize x_k.jpg`.
+  a poznamenej to v přepisu. Tmavý nebo nerovnoměrně osvětlený snímek (skvrny, stín u hřbetu), na kterém
+  `--kontrast` nepomůže: `--vylepsit` (místní vyrovnání kontrastu CLAHE, posun úrovní, doostření; oba přepínače spolu
+  nejdou). Nevíš-li, který pomůže, pusť `overit.py` s každým zvlášť a porovnej. Zelený tón snímku: `magick x.jpg -channel G -separate -normalize x_k.jpg`.
 - Do ~1780 latina nebo čeština, pak hodně němčina (kurent), od ~1860 často čeština, ve 20. století čeština.
 - Česká jména v němčině/latině: Johann/Joannes = Jan, Wenzel/Wenceslaus = Václav, Joseph = Josef, Franz/Franciscus = František,
   Maria = Marie, Anna, Katharina = Kateřina, Barbara = Barbora, Magdalena = Majdalena/Magdaléna, Theresia = Terezie,
@@ -280,11 +287,12 @@ pod klíčem toho svazku; sloupec `kniha` říká, kam odkazuje.
   `-annotate` potřebuje písmo: `-font /System/Library/Fonts/Supplemental/Arial.ttf` (bez něj spadne na „unable to read
   font“; totéž `montage -label`, s týmž `-font` projde – ověřeno ImageMagick 7.1.2) – pořadí výřezů raději vypiš zvlášť.
 - Ověření čtení: `python3 -I tools/overit.py <snímek> x0,y0,x1,y1 pracovni/over [v]` (zlomky 0–1, ne pixely) – zápis rozdělený na dvě poloviny
-  zmenšené na 1900 px (dvoustrana je jinak nečitelná).
+  vměstnané do 1900 × 1900 px a překryté o 8 % oblasti (dvoustrana je jinak nečitelná).
 - Výřez pro web (`vyrez.py`) dělej jen na **čtený zápis** (případně s hlavičkou sloupců), ne na celou dvoustranu –
   na webu by byl nečitelně malý. Celá stránka je v `zdroje/` a na portálu přes odkaz.
 
-- Souřadnice: `vyrez.py` a `overit.py` berou zlomky **celé stránky**, `ramecek.py` zlomky **výřezu** (ne celé stránky); při
+- Souřadnice: `vyrez.py` a `overit.py` berou zlomky **celé stránky**, `ramecek.py` zlomky **výřezu** – máš-li místo na celé
+  stránce, dej `ramecek.py <klíč> --stranka …` (oblast výřezu si zapamatoval `vyrez.py`, u staršího výřezu `--vyrez`); při
   ověřování z výřezu proto `zvyrazneni.json` (zlomky výřezu) nepřenášej 1:1 do `overit.py`: projdi zmenšený celý snímek
   (`magick … -resize 1800x`) a zlomky odečti z něj. `vyrez.py … x` na zkoušku vytvoří `x.jpg`, ručně ho smaž. Při ořezu
   zápisu zkontroluj, že výřez zahrnuje i okrajovou poznámku pod posledním řádkem.

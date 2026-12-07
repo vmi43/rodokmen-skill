@@ -22,14 +22,21 @@ nástroj nic nezmění a vypíše je (pak --sloucit, nebo --prepsat). Python skr
   zapis.py ged <číslo osoby> <@I…@> [<uid>]
     Vazba osoby na původní strom (GEDCOM z MyHeritage…): nastaví v data/osoby.py pole ged (a uid = _UID).
     Hromadně pro celý strom: ged_import.py <strom.ged> "Výchozí osoba" --ged-id --zapsat.
+  zapis.py --smazat <klíč zápisu>
+    Smaže zápis, který se ukázal jako omyl (cizí rodina): položku v zaznamy, prepisy a zvyrazneni (zbytek souborů
+    zůstane doslova) a výřezy vyrezy/<klíč>.jpg a zdroje/<klíč>.jpg přesune do pracovni/smazano_<datum>/ (jdou vrátit).
+    Když zápis ještě cituje osoba, boční příbuzný nebo text na webu (osoby.py, pribeh.md, zajimavosti.md, web.json),
+    nic nesmaže a vypíše kde; zmínky v deníku a dalších poznámkách jen ohlásí.
 Souběžní pomocníci se střídají přes zámek (pracovni/.zamky/), žádný zápis se neztratí. Ostatní nástroje u nás zapisují do data/ po svém (ne přes zapis()).
 
 Původ: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/tools/zapis.py), commit 32bef07; úpravy: věta o ostatních nástrojích, mazání vstupu z pracovni/_vstupy/.
 Podpříkaz `odkaz` (a čtení vstupu v UTF-8): převzato z sarsonj/rodokmen-skill (skills/rodokmen/tools/zapis.py), commit 0fb0c03.
 Ochrana před tichým přepsáním (--prepsat): podle sarsonj/rodokmen-skill, commit 7feb9d9.
 Podpříkaz `ged` (nastav()): převzato z sarsonj/rodokmen-skill, commit 57b6964.
+Podpříkaz `--smazat` (smazat()): převzato z sarsonj/rodokmen-skill PR #89 (upstream #54), commit efdb929; úpravy:
+zápis pod zámkem a atomicky, kontrola citací pod zámky všech tří souborů.
 """
-import ast, contextlib, json, os, re, sys, tempfile, time
+import ast, contextlib, json, os, re, shutil, sys, tempfile, time
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
@@ -169,6 +176,87 @@ def zapis_atomicky(path, text):
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
+
+
+def bez_polozky(text, poz, idx):
+    """Text JSON bez položky idx – zbytek souboru zůstane doslova (stejně jako při nahrazení)."""
+    if len(poz) == 1:
+        zacatek = WS.match(text).end()
+        return text[:zacatek + 1] + text[text.rindex("]" if text[zacatek] == "[" else "}"):]
+    if idx > 0:   # od konce předchozí hodnoty: „,\n <klíč>: hodnota“
+        return text[:poz[idx - 1][2]] + text[poz[idx][2]:]
+    zacatek = WS.match(text, WS.match(text).end() + 1).end()      # první položka (u slovníku i s klíčem)
+    za = WS.match(text, poz[0][2]).end() + 1                      # za čárku
+    return text[:zacatek] + text[WS.match(text, za).end():]
+
+
+BLOKUJE = ("osoby.py", "pribeh.md", "zajimavosti.md", "web.json")   # z nich vzniká obsah webu – citace musí pryč
+
+
+def kdo_cituje(klic):
+    """Soubory v data/ (osoby.py, markdown, web.json), ve kterých je klíč zápisu ještě použitý."""
+    data = os.path.join(ROOT, "data")
+    vzor = re.compile(r"(?<![\w-])" + re.escape(klic) + r"(?![\w-])")
+    return [f for f in sorted(os.listdir(data)) if f.endswith((".py", ".md")) or f == "web.json"
+            if vzor.search(open(os.path.join(data, f), encoding="utf-8-sig").read())]
+
+
+def smazat(klic):
+    """Smaže zápis z zaznamy, prepisy a zvyrazneni; výřezy přesune do pracovni/smazano_<datum>/."""
+    zminky = kdo_cituje(klic)
+    cituje = [f for f in zminky if f in BLOKUJE]
+    if cituje:
+        sys.exit(f"Zápis „{klic}“ nesmazán: ještě ho cituje {', '.join('data/' + f for f in cituje)}. "
+                 "Nejdřív ho odeber z „r“ osob a z textů, pak smaž znovu.")
+    smazano = []
+    with contextlib.ExitStack() as zamky:   # všechny tři soubory naráz – souběžný zápis nevrátí půlku zápisu
+        for nazev in ("zaznamy", "prepisy", "zvyrazneni"):
+            zamky.enter_context(zamek(nazev))
+        for nazev in ("zaznamy", "prepisy", "zvyrazneni"):
+            path = os.path.join(ROOT, "data", nazev + ".json")
+            if not os.path.exists(path):
+                continue
+            text = open(path, encoding="utf-8-sig").read()
+            try:
+                data = json.loads(text) if text.strip() else None
+            except ValueError as e:
+                sys.exit(f"data/{nazev}.json nejde přečíst ({e}) – oprav ho nejdřív (git diff ukáže poslední změnu)."
+                         + (f" Už smazáno: {', '.join(smazano)}." if smazano else ""))
+            if not data:
+                continue
+            poz = polozky(text)
+            if nazev in SEZNAMY:
+                idx = next((n for n, x in enumerate(data) if isinstance(x, dict) and x.get(SEZNAMY[nazev]) == klic), None)
+            else:
+                idx = next((n for n, (k, _, _) in enumerate(poz) if k == klic), None)
+            if idx is None:
+                continue
+            novy = bez_polozky(text, poz, idx)
+            ocekavano = [x for n, x in enumerate(data) if n != idx] if nazev in SEZNAMY else \
+                {k: v for k, v in data.items() if k != klic}
+            if json.loads(novy) != ocekavano:   # pojistka: smazala se právě ta jedna položka
+                sys.exit(f"data/{nazev}.json: smazání by změnilo víc než jednu položku – tenhle soubor jsem nezměnil."
+                         + (f" Už smazáno: {', '.join(smazano)}." if smazano else ""))
+            zapis_atomicky(path, novy)
+            smazano.append(f"data/{nazev}.json")
+    kam = os.path.join(ROOT, "pracovni", "smazano_" + time.strftime("%Y%m%d"))
+    for slozka in ("vyrezy", "zdroje"):
+        obr = os.path.join(ROOT, slozka, klic + ".jpg")
+        if os.path.exists(obr):
+            cil = os.path.join(kam, slozka, klic + ".jpg")
+            if os.path.exists(cil):   # stejný klíč smazaný dnes podruhé – starší výřez nepřepsat
+                cil = os.path.join(kam, slozka, f"{klic}_{time.strftime('%H%M%S')}.jpg")
+            os.makedirs(os.path.dirname(cil), exist_ok=True)
+            shutil.move(obr, cil)
+            smazano.append(f"{slozka}/{klic}.jpg → {os.path.relpath(cil, ROOT)}")
+    if not smazano:
+        sys.exit(f"Zápis „{klic}“ v datech není.")
+    print(f"smazán zápis „{klic}“: " + "; ".join(smazano))
+    jinde = [f for f in zminky if f not in BLOKUJE]
+    if jinde:
+        print(f"Zmiňuje ho i {', '.join('data/' + f for f in jinde)} – text nech, odkaz na web („/zdroj/{klic}/“) "
+              "případně uprav (npm run data ho ohlásí jako nefunkční).")
+    print("Do deníku (zapis.py denik) zapiš, proč zápis nepatří k rodině – ať ho příště nikdo nenajde „znovu“.")
 
 
 RADEK_DENIKU = re.compile(r"^\|\s*(\d+)\s*\|", re.M)
@@ -383,6 +471,10 @@ def nastav(k, pole):
 
 
 def main():
+    if sys.argv[1:2] == ["--smazat"]:
+        if len(sys.argv) != 3:
+            sys.exit("Použití: zapis.py --smazat <klíč zápisu>")
+        return smazat(sys.argv[2])
     if sys.argv[1:2] == ["ged"]:
         if len(sys.argv) not in (4, 5) or not re.fullmatch(r"\d+", sys.argv[2]) \
                 or not re.fullmatch(r"@[^@\s]+@", sys.argv[3]):

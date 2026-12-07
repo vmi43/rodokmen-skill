@@ -9,6 +9,7 @@
 - **Nástroj:** skript skillu stahuje sám, pomalu.
 - **Ručně:** snímky stáhnete nebo uložíte vy, AI je pak přečte. Ověření „nejsem robot“ řešíte vy.
 - **Jen číst:** snímky se nesmí kopírovat. Čtete vy, AI poradí, co hledat a jak číst staré písmo.
+- **V prohlížeči:** nástroj skillu archiv odmítá. AI čte v prohlížeči tempem člověka (snímek obrazovky přiblíženého zápisu), nebo snímky přečtete či pošlete vy. Že to podmínky dovolují, je výklad správce skillu, ne svolení archivu: rozhodujete vy.
 - **Objednat:** snímky jen přes archiv nebo e-shop.
 
 **Zákaz pro roboty (soubor robots.txt)** je pokyn pro vyhledávače a plošné stahovače. Nástroj skillu na váš konkrétní dotaz se chová jako vy při klikání: vezme jen to, co hledáte, pomalu a nic dvakrát. Proto ho samotný robots.txt nezastaví. Nástroje se představují jako **Claude-User** (robot Anthropicu, který stahuje na dotaz uživatele) a dodrží robots.txt, který Claude-User jmenuje. Zákaz pro ClaudeBota (sbírá web pro trénink modelů), Claude-SearchBota nebo GPTBota se dotazu uživatele netýká. Vždy ale platí podmínky portálu, které roboty nebo kopírování výslovně zakazují. Ověření „nejsem robot“ a blokace se nikdy neobcházejí.
@@ -22,7 +23,7 @@ Vždy uveďte archiv, fond, signaturu, číslo snímku a trvalý odkaz. Zjiště
 ## Archivy
 | Archiv | Čtení | Pro sebe | Za peníze | Obrázky | Výsledky | Poznámka |
 |---|---|---|---|---|---|---|
-| SOA Třeboň (DigiArchiv) | Jen číst | ano | jen prohlížet | souhlas | ano | Snímky jen k prohlížení online, kopírovat se nesmí. Nástroj skillu archiv blokuje |
+| SOA Třeboň (DigiArchiv) | V prohlížeči | ano | jen prohlížet | souhlas | ano | Podmínky použití (Nápověda, kap. 2) omezují stahování snímků a využití AI. Správce skillu je vykládá jako zákaz stahování (skripty, dlaždice, export za uživatele), ne čtení v prohlížeči a snímku obrazovky přiblíženého zápisu tempem člověka; rozhoduje uživatel (reference/portaly.md, SOA Třeboň). Nástroj skillu archiv blokuje |
 | SOA Plzeň (Porta fontium) | Nástroj (osobní bádání, brzda 10 s) | ano | **ne** | souhlas | ano | Podmínky skripty nezakazují (robots.txt: Crawl-delay 10 s). Popisy archiválií k nevýdělečným účelům s citací, snímky mimo portál jen podle § 92 autorského zákona. Za peníze jen badatelna nebo objednané skeny (ověřeno 5. 11. 2026, docs/decisions.md) |
 | SOA Litoměřice | Ručně | ano | neřeší | souhlas | ano | Zveřejnit jen se souhlasem. Knihu najdete vy, snímky stáhne nástroj. Po ~100 rychlých kliknutích blok na 30 minut |
 | ZA Opava | Ručně | ano | neřeší | souhlas | ano | Stejný portál jako Litoměřice. Ověření „nejsem robot“ řešíte vy |

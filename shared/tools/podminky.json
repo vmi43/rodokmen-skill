@@ -6,8 +6,8 @@
       "dotazy": false,
       "obrazky": false,
       "vyrez": "souhlas",
-      "proc": "snímky jen k prohlížení online, kopírování zakázáno; robots.txt zakazuje robotům stránky aplikace",
-      "jinak": "Snímky čte uživatel v prohlížeči a ty radíš (co hledat, jak číst písmo). Snímek si můžete objednat u archivu (25 Kč) nebo požádat o souhlas: digi@ceskearchivy.cz."
+      "proc": "od 2. 11. 2026 archiv nástroj odmítá (HTTP 403) a robots.txt zakazuje robotům stránky aplikace; Podmínky použití omezují stahování snímků a využití AI – správce skillu je vykládá jako zákaz stahování, ne čtení v prohlížeči tempem člověka (výklad, ne svolení archivu)",
+      "jinak": "Řekni uživateli výklad podmínek a nech rozhodnout jeho. Když souhlasí, čti v prohlížeči tempem člověka: přiblížit zápis, snímek obrazovky, vyrez.py (reference/portaly.md, SOA Třeboň). Když ne, snímky přečte nebo pošle uživatel, nebo jiná cesta (FamilySearch). Snímek si lze objednat u archivu (25 Kč) nebo požádat o souhlas: digi@ceskearchivy.cz."
     },
     "www.portafontium.eu": {
       "nazev": "SOA Plzeň (Porta fontium)",
