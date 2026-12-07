@@ -144,7 +144,7 @@ Rozbor: `git log 0fb0c03..upstream/main` (po `git fetch upstream` s povoleným `
 - **Skupina 4, zbytek:** brána `.htaccess` pro Apache jen na přání (test přepsat z Dockeru na Podman).
 - **Nepřebírat:** `template/ukazka/osoby.py` z upstreamu.
 - **CHANGELOG při vydání:** oprava odkazů do ARONu a výzva po aktualizaci spustit `aron_img.py opravit-odkazy` (`decisions.md`, „Odkaz do ARONu přes soubor TILE“).
-- **Číslo vydání: 0.10.3** (rozhodl uživatel 2026-12-07, `decisions.md`, „Číslo vydání po přebírání…“); před vydáním znovu ověřit, že upstream `v0.10.3` nemá.
+- **Vydáno jako 0.10.3** 2026-12-07 (PR #17, merge `6e3ad05`, tag a vydání `v0.10.3` na `vmi43/rodokmen-skill`; číslo viz `decisions.md`, „Číslo vydání po přebírání…“). Vydáno bez testů mimo sandbox (rozhodl uživatel „rovnou vydat“) – ty výš zůstávají. Zbývá: smazat vzdálenou větev `feat/upstream-archivy` (auto mode smazání zamítl), u uživatele `/reload-plugins` a ověřit `installed_plugins.json` 0.10.3.
 
 ## Parkované v session
 - **Ověřit, že nainstalovaný plugin běží ve verzi 0.9.7** (2026-11-27): po `git pull` a `/reload-plugins` má hlavní checkout `shared/VERZE` 0.9.7, ale `~/.claude/plugins/installed_plugins.json` dál uvádí 0.9.6. Nevíme, jestli je to jen zastaralý údaj (plugin se čte ze složky), nebo se nová verze nenačetla. Ověřit v příští session v projektu (Claude by měl hlásit 0.9.7); podle výsledku opravit kontrolu v `docs/vydani.md`, *Ověření*, nebo postup v kroku 9.
