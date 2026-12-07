@@ -640,3 +640,11 @@ Uživatel 2026-12-07 schválil převzít poslední body ze `sarsonj/rodokmen-ski
 - **`SKILL.md`, pomocníci:** přehled nových výřezů přes `magick montage` před zápisem; dočasné odkazy `nova1`, `nova2` na nové osoby místo odhadnutých čísel; proč jen jeden pomocník v prohlížeči (Claude in Chrome má jednu skupinu karet) a čtení přiblížené na 100 %. Sepsáno stručněji než upstream; věta o sčítání v pravidlech kvality u nás už byla. `SKILL.md` 43,3 → 43,9 KB.
 - **`anno_snap.py`:** stránka bez výřezu (`snippets` prázdné, typicky abecední rejstříky seznamů ztrát) nebo s nečekanou adresou obrázku se přeskočí; když výřez nemá žádná stránka, skončí hláškou s radou místo pádu. Navíc oprava naší hlášky: „ne na stránce None“ už nevznikne, hláška o jiné stránce jen při zadané stránce, která mezi shodami není.
 - **Ověřeno:** `anno_snap.py` offline s podvrženými odpověďmi API (dobrá stránka, bez výřezu, jiná stránka, žádná shoda – 4 případy podle očekávání, pomocný skript ve scratchpadu, do testů nepřidán); `tests/anno/test_ztraty.py` 8/8. Rady v `SKILL.md` na živém projektu neověřeny.
+
+## Číslo vydání po přebírání upstreamu 0.10.0 → 0.12.1: 0.10.3 (2026-12-07)
+
+Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná práce na `feat/upstream-archivy` přináší nové funkce (sčítání lidu, export GEDCOM, `zapis.py --smazat`, převzaté PR #89 a #189). Upstream (`sarsonj`) má tagy `v0.10.0`–`v0.10.2`, `v0.11.0`, `v0.11.1`, `v0.12.0`, `v0.12.1` (ověřeno `git ls-remote --tags upstream` 2026-12-07); `v0.10.3` není u upstreamu, u nás ani lokálně.
+
+- **Zvoleno 0.10.3:** zvedá prostřední číslo (nové funkce) a nekoliduje s žádným upstreamovým tagem (pravidlo v `docs/vydani.md`).
+- **Zavržené:** 0.13.0 (doporučoval Claude – první volné číslo nad upstreamem; uživatel zvolil číslo bližší naší řadě), 1.0.0 (signál stability, který nikdo nechtěl dávat), 0.9.10 (nové funkce by zvedly jen `Z`, plete se s 0.9.1), 0.10.0 (střet tagu).
+- **Vědomý důsledek:** číslo neodpovídá upstreamu – 0.10.3 obsahuje víc než upstreamové 0.12.1 v převzatých částech; CHANGELOG to řekne. Upstream by teoreticky mohl `v0.10.3` vydat později (jeho řada je na 0.12) – před vydáním znovu ověřit `git ls-remote --tags upstream`. Kontrola verzí (`verze.py`) porovnává s posledním vydáním `vmi43/rodokmen-skill`, 0.10.3 > 0.9.9 nabídne aktualizaci správně.

@@ -6,6 +6,39 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.10.3 – 7. 12. 2026
+
+Vydání přebírá změny z upstreamu `sarsonj/rodokmen-skill` 0.10.0–0.12.1 a z jeho otevřených PR #89, #189 a #255, s našimi úpravami. Číslo 0.10.3 nekoliduje s upstreamovými tagy; obsahem odpovídá upstreamu 0.12.1 jen v převzatých částech (nepřevzaté: ukázkový `osoby.py`, brána `.htaccess` pro Apache).
+
+**Novinky**
+- Export do GEDCOM pro MyHeritage, Family Tree Builder a Ancestry podle upstreamu: ZIP s obrázky, `--slozka` pro Family Tree Builder, sloučení se stromem na MyHeritage (`--rozdil`), žijící a zemřelí do 30 let ve výchozím stavu skrytí. Pro MacFamilyTree `--verze 7` (GEDCOM 7.0).
+- Sčítání lidu 1857–1921: nový návod `scitani.md` (kde archy jsou, jak vytěžit celou domácnost) a `portafontium.py scitani` / `domy` pro sčítací operáty SOkA západních Čech.
+- `mapa_knihy.py --sloupce` (rejstřík po svislých pruzích v plném rozlišení) a `folio.py` (folio nebo strana → snímek).
+- `zapis.py --smazat <klíč>` smaže chybný zápis ze `zaznamy`, `prepisy` a `zvyrazneni`; výřezy přesune stranou, citace zastaví mazání.
+- Stránka předka ukáže řádek „Další děti“.
+- `overit.py` dělí zápis do čtverců nejvýš 1900 × 1900 s překryvem; nový přepínač `--vylepsit` (tmavé a nerovnoměrně osvětlené snímky) vedle `--kontrast`.
+- `vyrez.py` si pamatuje oblast výřezu, `ramecek.py --stranka` ji použije.
+- `cache.py z-chromu` složí snímek ZA Opava nebo AHMP z mezipaměti prohlížeče, bez dotazu na archiv.
+- `kontrola.py` hlídá tvar faktů (čárka před partnerem, „příčina:“), `ISSUES` a `HYPOTEZY`, dítě předka v `SIDE`, přepis bez `orig` a svazek bez `portal`.
+- `portafontium.py svazek <kniha> vypis` jen vypíše položku svazku.
+
+**Opravy**
+- Odkaz do ARONu vedl na první snímek knihy. Po aktualizaci spusť `python3 -I tools/aron_img.py opravit-odkazy` (vypíše, co opraví) a pak s `--zapsat`.
+- Příkaz `svazek` (ARON, Porta fontium, eBadatelna) mění v `data/svazky.json` jen svou položku a ručně doplněná pole zachová; dřív přeformátoval celý soubor.
+- `zapis.py` nepřepíše položku potichu: náhrada, které chybí dosavadní pole, se odmítne (`--sloucit`, `--prepsat`).
+- Brzda sleduje přesměrování u `slusne.py curl -L` sama, takže zakázaný cíl zastaví; limit 10 s pro krajské Krameriusy (JVK, SVK Plzeň).
+- `mista.py` při výpadku geokodéru jednou zkusí znovu a uloží hotová místa; `pridej … --souradnice` pro ruční bod.
+- `anno_snap.py` skončí srozumitelnou hláškou, když ANNO výřez stránky nevrátí; drobné opravy `vyrez.py`, `napady.py`, `ramecek.py`, `ebadatelna.py snimek` (přípona výstupu), `overit.mjs` na Windows.
+- Kontrola verze najde plugin i v Claude desktop.
+- Web vyžaduje Node ≥ 22.12 a starší verzi ohlásí srozumitelně.
+
+**Návody**
+- ZA Opava jen v Claude in Chrome (skripty archiv nepouští); AHMP: starý katalog skončil 30. 11. 2026; výklad podmínek archivů (ZA Opava, AHMP, SOA Třeboň) říká Claude uživateli a rozhodnutí nechá na něm.
+- V prohlížeči aspoň 10 s mezi stránkami; MZA jen 10–15 snímků denně; po blokaci nikdy jiná síť ani VPN.
+- Rady k portálům: ověření člověka v SOA Třeboň, snímek ve 100 % přímou adresou, knihy bez popisu na Porta fontium, snímek o 1–2 vedle a indexy MyHeritage u ZA Opava, krajské Krameriusy, soupis poddaných 1651, filiální vsi.
+- Pomocníci: záporný výsledek jen s dokladem, přehled výřezů přes `magick montage`, dočasné odkazy `nova1` na nové osoby, čtení přiblížené na 100 %.
+- Slovensko: církevní knihy ve státním archivu po 90 letech.
+
 ## 0.9.9 – 28. 11. 2026
 
 **Novinky**
