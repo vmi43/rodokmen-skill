@@ -73,6 +73,12 @@ Než začneš číst, zjisti a zapiš do `OBEC` a `STAV.md`:
 3. **Číslo domu v čase:** čísla se zavedla 1770–71 a obce se přečíslovaly. Číslo domu není totožnost domu: před
    ztotožněním přes přečíslování je údaj `prob` s poznámkou.
 4. **Staré názvy** obce (německý, starší český). Hledej podle všech.
+   **Místní dějiny s domy:** paměti, dějiny města nebo obce, vlastivěda, Heimatbuch. Bývá v nich soupis domů
+   s držiteli po číslech, vytažený z gruntovních knih. Hledej podle názvu knihy, ne podle jmen v textu:
+   `kramerius.py 'root_title:*<kmen názvu obce>*' 20` (vrací stránky, název knihy je ve sloupci výpisu), literatura
+   u obce na Wikipedii, německé vsi `heimatbuch.py`. Pak hledej v nalezené knize číslo domu, staré číslo domu a jména
+   držitelů. Proč: hledání v plném textu podle jmen a čísel takovou knihu mine (chyby OCR, starší číslování domů).
+   Přitom dá držitele za 100 let, i když gruntovní knihy online nejsou.
 5. **Plán pramenů** do `data/plan_pramenu.md`: z Mapy pramenů (`reference/prameny.md`) prameny, které k domu a době
    připadají v úvahu, s místem (portál, nástroj, archiv) a stavem `čeká` / `výsledek` / `nic` / `jen badatelna`.
    Stav měň po každém hledání. Proč: bez seznamu se celý typ pramenů (noviny, adresáře) snadno přehlédne a nikdo to
