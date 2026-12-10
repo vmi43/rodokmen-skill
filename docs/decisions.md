@@ -794,3 +794,9 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Upraveno proti upstreamu:** logika je v novém `src/lib/menu.js` bez importů (upstream ji má v `data.js`, který importuje `site.json`), aby šla otestovat přímo v `node` bez sestavení Astra; `Base.astro` přes `sPopisky(groups, config.menu)`.
 - **Nepřevzato:** `pojmy` (osada místo obce, popisek `/obec/` z `pojmy.misto`) – skupina 6; `menu.navic` (nové položky menu) – skupina 6. Kontrola neznámých adres v `menu.popisky` v `kontrola.py` nepřidána – seznam adres menu je jen v `Base.astro` a druhá kopie v Pythonu by se rozešla.
 - **Test:** nový `tests/web/test_menu_popisky.py` 10/10 (proti `HEAD` 0/10), `tests/web/test_export_domy.py` 26/26. Vzhled na webu neověřen (sandbox nepouští `npm`); mění se jen text odkazů.
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 4: `npm run uklid` (2026-12-10)
+
+- **Převzato beze změny (uživatel: „Převzít jak je“):** `scripts/uklid.mjs` a `"uklid"` v `package.json` šablony webu. Smaže `dist/` a `*.jpg` v `public/img` a `public/zdroje` (prázdnou složku i se složkou); jiné soubory v `public/` nechá. Obrázky nesmaže vůbec, když k některému chybí originál ve `vyrezy/` nebo `zdroje/` (nepřipojený disk) – pak by je `npm run data` neobnovil. Náš export kopíruje do stejných složek a chybějící soubor při dalším `npm run data` vytvoří znovu (i se zvýrazněním z `zvyrazneni.json`), takže skript sedí. Řádek v tabulce příkazů ve `web.md`.
+- **Do existujících projektů** se dostane aktualizací šablony webu (`novy_projekt.py` prochází celou `template/web`).
+- **Test:** nový `tests/web/test_uklid.py` 6/6 (případy z upstreamového `TestUklid` a navíc běh na už uklizeném webu), proti `HEAD` 1/6.

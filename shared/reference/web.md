@@ -27,6 +27,7 @@ jako „Další místa“. Vzhled mapy a prolínání map zatím není ověřen�
 | `npm install` | jednou na začátku (stáhne knihovny, ~1 minuta). **V sandboxu Claude Code** musí být povolený host `registry.npmjs.org` a sandbox smí psát jen do `~/.npm/_logs`, takže jinak padne na `EACCES` v `~/.npm`: pusť `npm install --cache "$TMPDIR/npm-cache"` |
 | `npm run data` | převede data do webu (vždy po změně dat; funkční Python 3 vyhledá `scripts/data.mjs`) |
 | `npm run build` | sestaví web do `dist/` |
+| `npm run uklid` | smaže `dist/` a obrázky v `public/` (`npm run nahled` je obnoví) a uvolní tím místo; pouštěj po skončení práce s webem nebo po nasazení, ne po každém sestavení (to je vytvoří znovu, u velkého projektu minuty). Obrázky nechá, když k některému chybí originál ve `vyrezy/` nebo `zdroje/` |
 | `npm run nahled` | data + build + náhled na http://localhost:4321 (Ctrl+C ukončí) |
 | `npm run dev` | vývojový režim při úpravách vzhledu |
 | `npm run nasadit` | data + build + nahrání na Netlify |
