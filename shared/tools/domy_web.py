@@ -137,7 +137,9 @@ def sestav(ns, recs, docs_cfg, maps_cfg, mista, cfg, vyrezy, zdroje, osoby_slugs
                  people=sum(len(h["people"]) for h in houses.values()),
                  owners=sum(len(h["owners"]) for h in houses.values()), oldest=min(years) if years else None)
 
-    main_house = slugify(cfg.get("hlavni_dum", "")) or next(iter(houses), "")
+    # hlavni_dum: false = projekt bez hlavního domu (celá ves, osada), žádný se nezvýrazní; prázdné = první dům v pořadí
+    hlavni = cfg.get("hlavni_dum", "")
+    main_house = None if hlavni is False else slugify(hlavni) or next(iter(houses), "")
     refs = {}
     for h in houses.values():
         for r in h["records"]:

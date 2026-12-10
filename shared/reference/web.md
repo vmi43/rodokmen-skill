@@ -55,6 +55,9 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   skončí chybou; otevřený web jen výslovně přes `"otevreny": true` v `prihlaseni`.
   Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
 - `uvod.foto` = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`).
+- `hlavni_dum` (jen projekt s domy): klíč domu v `domy.py`, o kterém projekt hlavně je (obvykle čp., `"12"`);
+  úvodní stránka ho ukáže jako kartu a mapa ho zvýrazní. Bez něj první dům v pořadí. U projektu celé vsi nebo osady,
+  kde jsou domy rovnocenné, `"hlavni_dum": false` – žádný dům se nezvýrazní.
 - `pribeh`: `menu` a `tlacitko` pojmenuj podle hlavního rodu („Příběh Novákových“), `rod` = číslo rodu (8–15).
   Bez vyplněného `uvod` ukáže úvodní stránka aspoň název a `lead` příběhu. Viz `pribehy.md`.
 - Šablona `web.json` je prázdná – název nastav hned, jak znáš příjmení výchozí osoby (`kontrola.py` hlásí zbytky ukázky).

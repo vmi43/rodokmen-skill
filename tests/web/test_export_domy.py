@@ -143,5 +143,11 @@ pripad("odkaz /dum/x/ v dalším příběhu se ohlásí",
        lambda rc, o, s, t: rc == 0 and "nefunkční odkaz /dum/nikde/ v pribeh_cp1.md" in o,
        export(pribehy={"pribeh_cp1.md": "---\ntitle: A\n---\nviz [dům](/dum/nikde/)\n"}))
 
+DVA_DOMY = DOMY.replace('pribeh=["Odstavec."])}', 'pribeh=["Odstavec."]), "30": dict(nazev="Dolejší", st="doc")}')
+for hodnota, cekam in ((False, None), ("", "1"), ("30", "30"), (30, "30")):
+    pripad(f"hlavni_dum {json.dumps(hodnota)} → hlavní dům {cekam}",
+           lambda rc, o, s, t, cekam=cekam: rc == 0 and list(s["houses"]) == ["1", "30"] and s["mainHouse"] == cekam,
+           export(domy=DVA_DOMY, web={"nazev": "Test", "prihlaseni": {"odpoved": "ano"}, "hlavni_dum": hodnota}))
+
 print(f"\n{sum(VYSLEDKY)} z {len(VYSLEDKY)} v pořádku")
 sys.exit(0 if all(VYSLEDKY) else 1)
