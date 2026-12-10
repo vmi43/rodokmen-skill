@@ -367,7 +367,7 @@ Nedělej to pořád. Postup:
 ## Nástroje (`tools/`, spouštět z kořene projektu `python3 -I tools/<nástroj>`)
 | Nástroj | Co dělá |
 |---|---|
-| `aron_search.py "Obec" [filtr] [max] [--sken]` | najde svazky matrik na ARON (SOA Zámrsk); `"Obec,Fara"` zúží stejnojmenné obce; `--sken` doplní počet snímků nebo „BEZ SNÍMKŮ“ |
+| `aron_search.py "Obec" [filtr] [max] [--sken]` | najde svazky matrik na ARON (SOA Zámrsk); `"Obec,Fara"` zúží stejnojmenné obce; `--sken` doplní počet snímků nebo „BEZ SNÍMKŮ“; `scitani "Obec"` najde sčítací operáty 1857–1921 |
 | `aron_img.py <apu> info / <snímek> 1 pracovni/x.jpg / rozsah <od-do> / link <n> / svazek`, `aron_img.py opravit-odkazy [--zapsat]` | stáhne snímek nebo rozsah po jednom (log OK/SELHALO), dá odkaz, zapíše svazek; opraví staré odkazy na první snímek |
 | `zarad.py [složka] [--proved]` | zařadí ručně stažené knihy (složka s `obsah.txt`): náhled, pak přejmenování, `svazky.json`, `obsah.md` (`portaly.md`) |
 | `indexy.py pridej <klíč svazku> <soubor.json>` / `hledej <příjmení> [--ves V]` / `stav` / `mapa <klíč> N=21-23` / `prepsano <klíč> N` | index knihy v `data/indexy/<klíč>.tsv` (rejstřík přepsaný po písmenech podle potřeby, evidence písmen v `<klíč>.pismena.json`; rychlý průchod knihou, kam se čeká návrat); vodítko, ne `doc`, zásah ověř na snímku (`matriky.md`, „Index knihy“) |
