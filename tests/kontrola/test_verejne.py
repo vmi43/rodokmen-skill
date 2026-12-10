@@ -1,5 +1,6 @@
 """Test pole `verejne` u fotek v tools/kontrola.py: jiná hodnota než true/false je chyba, u webu bez přihlášení
-upozornění na fotky bez `verejne` (za přihlášením ne). Upozornění potřebuje tools/platnost.py vedle kontroly.
+upozornění na fotky bez `verejne` (za přihlášením ne); špatný odkaz v údajích o snímku (`url`, `licence_url`).
+Upozornění potřebují tools/platnost.py vedle kontroly.
 
 Z kořene repozitáře, testovaná kontrola je argument:
   python3 -I tests/kontrola/test_verejne.py shared/tools/kontrola.py
@@ -59,6 +60,12 @@ pripad("web za přihlášením: bez upozornění", rc == 0 and "bez verejne" not
 
 rc, out = kontrola([{"img": "f_x", "popis": "x", "verejne": "ne"}], {"odpoved": "lipa"})
 pripad("verejne jiné než true/false je chyba", rc != 0 and "verejne = 'ne' – má být true nebo false" in out, out)
+
+# Údaje o snímku: odkaz v url / licence_url mimo http(s), /… a #… kontrola vypíše (export ho vynechá).
+rc, out = kontrola([{"img": "f_u", "popis": "u", "url": "javascript:alert(1)", "licence_url": "https://x.cz/l"},
+                    {"img": "f_v", "popis": "v", "url": "https://x.cz/a", "licence_url": "/licence/"}], {"odpoved": "lipa"})
+pripad("špatný odkaz v údajích o snímku vypíše, dobrý ne", rc == 0 and "dokument f_u: url: odkaz 'javascript:alert(1)'" in out
+       and "f_v:" not in out and "licence_url:" not in out, out)
 
 print(f"{sum(VYSLEDKY)} z {len(VYSLEDKY)} v pořádku")
 sys.exit(0 if all(VYSLEDKY) else 1)

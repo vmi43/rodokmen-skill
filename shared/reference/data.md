@@ -106,6 +106,13 @@ jen ji výraz `re` nechytí ve skloňovaném tvaru („v Přesece“ × `Přesek
 ## `dokumenty.json` – rodinné fotky a dokumenty na webu
 `[{"img": "foto_svatba_1919", "popis": "Svatba Jana a Josefy, Holice 1919.", "osoby": [8, 9]}]`
 Obrázek ulož přes `vyrez.py dokumenty/<sken>.jpg foto_svatba_1919` (vznikne `vyrezy/` i `zdroje/`).
+- `domy` – čísla domů, u kterých se fotka ukáže (dějiny domu).
+- Údaje pod snímkem (web je ukáže šedě pod popiskem, prázdné vynechá): `autor` – kdo snímek pořídil nebo nakreslil;
+  `rok` – kdy, i přibližně („1935“, „asi 1925“, „před 1945“); `zdroj` – odkud je („album rodiny Novákových“,
+  „pohlednice, sbírka obce“); `url` – odkaz na původní zdroj; `licence` – za jakých podmínek smí na web („CC BY 4.0“,
+  „volné dílo“, „se souhlasem rodiny Novákových“); `licence_url` – odkaz na znění licence. Odkaz jen `https://…`,
+  `http://…`, stránka webu `/…` nebo kotva `#…`, jiný export vynechá a `kontrola.py` ho vypíše. Licence o zveřejnění
+  nerozhoduje (to dělají `verejne` a `skryt`), je to jen text pro čtenáře.
 - `verejne` – smí fotka na web bez přihlášení (`prihlaseni.otevreny: true`, nebo prázdná `prihlaseni.odpoved`)?
   `true` ano, `false` ne: na webu za přihlášením zůstane, na otevřený web ji export nedá – ani jako úvodní foto, ani
   u zápisu či mapy se stejným klíčem (velikost písmen klíče nerozhoduje). Hodí se, když pamětník souhlasil jen s webem

@@ -176,5 +176,30 @@ pripad("fotka s verejne: false se nezveřejní ani jako úvodní foto ani u záp
        export(obrazky=["z1"], dokumenty=[{"img": "Z1", "popis": "x", "verejne": False}],
               web=dict(OTEVRENY, uvod={"text": "Úvod", "foto": "z1"})))
 
+# Údaje o snímku (autor, rok, zdroj, url, licence, licence_url) jdou do docs[] na webu všude, kde je fotka:
+# přehled, dům, osoba. Prázdné se vynechají, špatný odkaz export vynechá s upozorněním (platnost.udaje_snimku).
+UDAJE = [{"img": "foto_udaje", "popis": "Dům kolem 1935", "domy": ["1"], "osoby": [1], "autor": " Jan Novák ",
+          "rok": "asi 1935", "zdroj": "album rodiny", "url": "https://example.org/a", "licence": "CC BY 4.0",
+          "licence_url": "javascript:alert(1)"},
+         {"img": "foto_hola", "popis": "Bez údajů", "domy": ["1"], "autor": "", "rok": None}]
+CEKANE = {"author": "Jan Novák", "year": "asi 1935", "source": "album rodiny", "url": "https://example.org/a",
+          "licence": "CC BY 4.0"}
+
+
+def doc(seznam, img):
+    return next(d for d in seznam if d["img"] == img)
+
+
+pripad("údaje o snímku jsou u fotky v přehledu, u domu i u osoby; špatný odkaz vynechán s upozorněním",
+       lambda rc, o, s, t: rc == 0
+       and all({k: doc(x, "foto_udaje").get(k) for k in CEKANE} == CEKANE and "licenceUrl" not in doc(x, "foto_udaje")
+               for x in (s["docs"], next(iter(s["houses"].values()))["docs"], next(iter(s["people"].values()))["docs"]))
+       and "foto_udaje: licence_url:" in o and "javascript" in o,
+       export(obrazky=["foto_udaje", "foto_hola"], dokumenty=UDAJE))
+pripad("fotka bez údajů o snímku má v docs jen img a popisek jako dřív",
+       lambda rc, o, s, t: rc == 0 and set(doc(s["docs"], "foto_hola")) == {"img", "caption", "people"}
+       and set(doc(next(iter(s["houses"].values()))["docs"], "foto_hola")) == {"img", "caption"},
+       export(obrazky=["foto_udaje", "foto_hola"], dokumenty=UDAJE))
+
 print(f"\n{sum(VYSLEDKY)} z {len(VYSLEDKY)} v pořádku")
 sys.exit(0 if all(VYSLEDKY) else 1)

@@ -274,6 +274,9 @@ def main():
         print(f"Web bez přihlášení: {len(fotky)} fotek s verejne: false se nezveřejní (data/dokumenty.json)")
     skryte = skryte | {k.casefold() for k in fotky}
     docs_cfg = [d for d in dokumenty if not d.get("skryt") and not je_skryty(d.get("img"), skryte)]   # "skryt": true = na web nedávat
+    for d in docs_cfg:   # špatný odkaz v údajích o snímku export vynechá (platnost.udaje_snimku)
+        for c in platnost.udaje_snimku(d)[1]:
+            print(f"POZOR: data/dokumenty.json {d.get('img')}: {c} – vynecháno (python3 -I tools/kontrola.py)")
     maps_cfg = [m for m in jload("mapy.json", []) if not je_skryty(m.get("img"), skryte)]
     recs = {r["key"]: r for r in record_rows(skryte)}
     hns = domy_web.load_houses(DATA) if have_houses else None
@@ -326,7 +329,7 @@ def main():
             child=slugs.get(k // 2) if k > 1 else None, spouse=slugs.get(k ^ 1) if k > 1 else None,
             family=None, ownFamily=None, path=path,
             side=[dict(name=s["n"], text=s.get("t", ""), records=[r for r in s.get("r", []) if r in recs]) for s in SIDE if s["k"] == k],
-            docs=[dict(img=d["img"], caption=d.get("popis", "")) for d in docs_cfg if k in d.get("osoby", [])],
+            docs=[dict(img=d["img"], caption=d.get("popis", ""), **platnost.udaje_snimku(d)[0]) for d in docs_cfg if k in d.get("osoby", [])],
             children=[slugs[c] for c in [k // 2] + [a // 2 for a in aliases_of.get(k, [])] if k > 1 and c in slugs],
             also=[dict(k=a, rel=relation(a), line=line_of(a), child=slugs.get(a // 2)) for a in aliases_of.get(k, [])],
         )
@@ -459,7 +462,8 @@ def main():
                 issues=[dict(title=i, text="") if isinstance(i, str) else dict(title=i[0], text=i[1]) for i in ISSUES
                         if isinstance(i, str) or (isinstance(i, (tuple, list)) and len(i) == 2)],   # jiné hlásí kontrola.py
                 stats=stats, hypotheses=hypotheses,
-                docs=[dict(img=d["img"], caption=d.get("popis", ""), people=[slugs[k] for k in d.get("osoby", []) if k in slugs])
+                docs=[dict(img=d["img"], caption=d.get("popis", ""), people=[slugs[k] for k in d.get("osoby", []) if k in slugs],
+                          **platnost.udaje_snimku(d)[0])
                       for d in docs_cfg if os.path.exists(os.path.join(VYREZY, d["img"] + ".jpg"))])
     if house_part:   # dějiny domu a obce: klíče village, houses, maps… (stránky domu se zapínají podle nich, viz lib/data.js)
         for k in ("recordHouses", "villageRecords"):

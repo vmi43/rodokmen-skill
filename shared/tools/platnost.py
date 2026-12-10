@@ -5,7 +5,7 @@ Jen funkce, nic nespouští. Každá vrací text chyby, nebo None, když je hodn
 Původ: převzato z tools/platnost.py projektu dejiny-domu-skill (https://github.com/vzoha/dejiny-domu-skill),
 commit bda6028bae08307727a4449931497c9f163ea691. Vynecháno: kontroly kalendářních dat (`nemozna_data`,
 `obracene_rozpeti`, `obraceny_interval`; kontrola.py má vlastní). Z eb7e19c: `tvar_odkazu` a cizí server
-v `chyba_odkazu` (upstream #62; bez `chyba_adresy_menu`, menu.navic nepřebíráme).
+v `chyba_odkazu` (upstream #62; bez `chyba_adresy_menu`, menu.navic nepřebíráme); `udaje_snimku` z export_web.py.
 """
 
 import math, os, re, unicodedata
@@ -82,6 +82,25 @@ def chyba_odkazu(url):
             return f"odkaz {u[:60]!r} vede na cizí server (prohlížeč ho čte jako {tvar[:60]!r}) – napiš celou adresu https://…"
         return f"odkaz {u[:60]!r} nevede na http(s)://, na stránku webu (/…) ani na kotvu (#…)"
     return None
+
+
+# Údaje o snímku z dokumenty.json → klíč pro web (site.json docs[]). Původ: export_web.py z vzoha/dejiny-domu-skill
+# (eb7e19c), u nás sdílené s domy_web.py a kontrola.py.
+UDAJE_SNIMKU = (("autor", "author"), ("rok", "year"), ("zdroj", "source"), ("url", "url"), ("licence", "licence"),
+                ("licence_url", "licenceUrl"))
+
+
+def udaje_snimku(d):
+    """(údaje, chyby): autor, rok, zdroj, odkaz a licence fotky jako oříznutý text, jen neprázdné (bez nich je export
+    stejný jako dřív). Odkaz, který neprojde `chyba_odkazu`, v údajích chybí a jeho chyba je v seznamu chyb."""
+    udaje, chyby = {}, []
+    for pole, klic in UDAJE_SNIMKU:
+        s = str(d[pole]).strip() if isinstance(d, dict) and d.get(pole) is not None else ""
+        if s and pole in ("url", "licence_url") and (c := chyba_odkazu(s)):
+            chyby.append(f"{pole}: {c}")
+        elif s:
+            udaje[klic] = s
+    return udaje, chyby
 
 
 def chyba_polohy(x):
