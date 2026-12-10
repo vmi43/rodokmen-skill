@@ -35,7 +35,7 @@ Co je jen o domě, je níže. Kde se obě pravidla liší, platí tento skill pr
 - `metodika.md` – spojování záznamů, ztotožnění, mrtvé body, prameny mimo ČR (čti jen potřebnou kapitolu)
 
 ## Na začátku každé konverzace
-1. Jsi ve složce projektu (existuje `data/STAV.md`)? Přečti `data/STAV.md`, konec `data/research_log.md`
+1. Jsi ve složce projektu (existuje `data/STAV.md`)? Přečti `data/STAV.md`, `data/plan_pramenu.md`, konec `data/research_log.md`
    a pokračuj podle „Rozpracováno“. Krátce shrň, kde jste skončili.
    **Verze:** porovnej `.skill_verze` v projektu se `SHARED_DIR/VERZE`; liší-li se, nabídni aktualizaci podle
    `skills/rodokmen/SKILL.md` (sekce *Na začátku každé konverzace*).
@@ -43,7 +43,7 @@ Co je jen o domě, je níže. Kde se obě pravidla liší, platí tento skill pr
    `python3 -I SHARED_DIR/tools/novy_projekt.py <složka> --dum` (dům i rodokmen) nebo `--jen-dum` (jen obec a domy,
    bez `data/osoby.py`). `--dum` jde spustit i na existující projekt, kde `data/domy.py` chybí; upravený `domy.py` nepřepíše.
    Nejde-li skript pustit (sandbox mu zakazuje zápis do `.claude/`), stačí do existujícího projektu zkopírovat
-   `SHARED_DIR/template/dum/data/domy.py` do `data/`; `web/` a `tools/` se pak doplní až při další aktualizaci.
+   `SHARED_DIR/template/dum/data/domy.py` a `plan_pramenu.md` do `data/`; `web/` a `tools/` se pak doplní až při další aktualizaci.
 3. Zeptej se (ještě před založením, viz bod 2), jestli k domu patří i **rodokmen** (lidé z domu jsou často něčí předci). Má-li ho, držitelé a obyvatelé
    se na osoby odkazují polem `os` (číslo osoby v `data/osoby.py`, viz `domy.py`).
 
@@ -69,6 +69,15 @@ Než začneš číst, zjisti a zapiš do `OBEC` a `STAV.md`:
 3. **Číslo domu v čase:** čísla se zavedla 1770–71 a obce se přečíslovaly. Číslo domu není totožnost domu: před
    ztotožněním přes přečíslování je údaj `prob` s poznámkou.
 4. **Staré názvy** obce (německý, starší český). Hledej podle všech.
+5. **Plán pramenů** do `data/plan_pramenu.md`: z Mapy pramenů (`reference/prameny.md`) prameny, které k domu a době
+   připadají v úvahu, s místem (portál, nástroj, archiv) a stavem `čeká` / `výsledek` / `nic` / `jen badatelna`.
+   Stav měň po každém hledání. Proč: bez seznamu se celý typ pramenů (noviny, adresáře) snadno přehlédne a nikdo to
+   nepozná. Ke každému pramenu zapiš i **Přečteno**: `celé`, `cíleně: <co>` (rejstřík + fol. 24; jen pramen
+   s rejstříkem nebo řazený podle čísel domů) nebo `část: X z Y stran, nečteno: <strany>`. Pramen s `část` zůstává
+   `čeká`. U souvislého textu (kronika, vlastivěda, noviny) hledání podle slov nestačí, dům bývá zmíněn bez čísla.
+   Rozsah řekni uživateli i bez nálezu a nech ho rozhodnout, co dočíst. Proč: částečně přečtená kniha vypadá jako
+   prohledaná a zbytek nikdo nedočte. Chybí-li soubor (projekt ze starší verze), zkopíruj ho ze
+   `SHARED_DIR/template/dum/data/plan_pramenu.md`.
 
 ## Fáze 3 – Prameny, od dneška zpátky
 Pro venkovský dům se osvědčuje: **sčítání lidu 1921 → 1857** (celé domácnosti po číslech domů) → **matriky podle čísla
@@ -95,7 +104,8 @@ Rozdíly pro dům:
 ### Kdy přestat
 U domu: když se dostaneš před založení gruntu nebo před nejstarší gruntovní knihu (obvykle 16.–17. století).
 U obce: první písemná zmínka. Co je jen v archivu (gruntovní knihy, které nejsou online), zapiš do `archivni_dotazy.md`
-s fondem a signaturou a nabídni návštěvu badatelny. Průběžně aktualizuj `data/STAV.md`.
+s fondem a signaturou a nabídni návštěvu badatelny. Průběžně aktualizuj `data/STAV.md` a `data/plan_pramenu.md`.
+Než řekneš „hotovo“, projdi v plánu prameny ve stavu `čeká`.
 
 ## Fáze 4 – Obec
 Paralelně s domem sbírej dějiny obce do `OBEC_UDALOSTI`: první zmínka, vrchnosti, války, požáry, počty domů
@@ -119,7 +129,7 @@ fotky sousedů). **Nic nezveřejňuj bez výslovného souhlasu uživatele.**
 
 ## Mapa souborů a nástroje
 Soubory projektu a nástroje jsou stejné jako u rodokmenu (`skills/rodokmen/SKILL.md`, *Mapa souborů projektu* a *Nástroje*),
-navíc `data/domy.py` (`OBEC`, `OBEC_UDALOSTI`, domy `D`, `ISSUES`). Soubory `data/pametnici.md` (co víme od lidí)
+navíc `data/domy.py` (`OBEC`, `OBEC_UDALOSTI`, domy `D`, `ISSUES`) a `data/plan_pramenu.md` (plán pramenů, Fáze 2). Soubory `data/pametnici.md` (co víme od lidí)
 a `data/mapy.json` (staré mapy) šablona zatím nemá, založ je podle potřeby. Nástroje jen pro dům: `cuzk_archiv.py`
 (Archiv ČÚZK: `listy` = které listy stabilního katastru dům pokrývají, `rady`, `mapa` včetně `mapa relief` = stínovaný terén z laserového skenování, `export`, `lms`), `mista.py ruian|okoli|parcely`,
 `pamatky.py uan "Obec čp"` (leží dům na území s archeologickými nálezy? Památkový katalog NPÚ sám nástroj neprohledá – robots.txt to Claude zakazuje, katalog prohledá uživatel v prohlížeči, `podminky.md`), `commons.py` (staré fotky z Wikimedia Commons s licencí; ve městě `--adresa "Ulice 11" --cp N` projde i kategorie ulic a domů), `geolab.py` (vojenská mapování z Geolabu),

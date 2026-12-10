@@ -5,7 +5,7 @@ Původ volby --bez-webu: vzoha/dejiny-domu-skill, commit 32bef07.
 
 Použití: python3 <skill>/tools/novy_projekt.py <cílová složka> [--ukazka] [--dum | --jen-dum] [--hlidac | --bez-hlidace] [--bez-webu]
   --ukazka        nakopíruje i vymyšlená ukázková data (rodina Novákových), aby šel web hned vyzkoušet
-  --dum           přidá k projektu dějiny domu a obce (skill rodokmen:dum): data/domy.py ze šablony template/dum/;
+  --dum           přidá k projektu dějiny domu a obce (skill rodokmen:dum): data/domy.py a data/plan_pramenu.md ze šablony template/dum/;
                   stránky Obec a Domy se na webu objeví, jen když je v projektu data/domy.py (jde i dodatečně
                   na existující projekt: spustit znovu na stejnou složku s --dum)
   --jen-dum       totéž, ale bez rodokmenu: nezaloží data/osoby.py (web má jen obec a domy, bez předků a vějíře);
