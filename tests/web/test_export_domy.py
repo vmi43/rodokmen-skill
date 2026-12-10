@@ -29,7 +29,7 @@ def zapis(cesta, text, mod="w"):
         f.write(text)
 
 
-def export(domy=DOMY, osoby=OSOBY, zaznamy=ZAZNAMY, mapy=None, obrazky=(), web=None, pribehy=None):
+def export(domy=DOMY, osoby=OSOBY, zaznamy=ZAZNAMY, mapy=None, obrazky=(), web=None, pribehy=None, zdroje=()):
     """Vrátí (rc, výstup, složka site.json nebo None, složka projektu) – projekt se smaže až v `uklid`."""
     tmp = tempfile.mkdtemp(prefix="export_domy_")
     zapis(os.path.join(tmp, "data", "STAV.md"), "x")
@@ -44,6 +44,8 @@ def export(domy=DOMY, osoby=OSOBY, zaznamy=ZAZNAMY, mapy=None, obrazky=(), web=N
         zapis(os.path.join(tmp, "data", nazev), text)
     for img in obrazky:
         zapis(os.path.join(tmp, "vyrezy", img + ".jpg"), JPEG, "wb")
+    for img in zdroje:
+        zapis(os.path.join(tmp, "zdroje", img + ".jpg"), JPEG, "wb")
     tmpl = os.path.join(SHARED, "template", "web")
     for rel in ("prihlaseni.sablona.html", "nginx.sablona.conf", os.path.join("netlify", "brana.sablona.js")):
         os.makedirs(os.path.dirname(os.path.join(tmp, "web", rel)), exist_ok=True)
@@ -97,6 +99,27 @@ pripad("web bez hesla nezveřejní obrázek archivu, který chce souhlas",
        and s["records"][0]["img"] is False,
        export(zaznamy=[dict(ZAZNAMY[0], odkaz="https://digi.archives.cz/da/x")], obrazky=["z1"],
               web={"nazev": "Test", "prihlaseni": {"otevreny": True}}))
+ARCHIV = [dict(ZAZNAMY[0], odkaz="https://digi.archives.cz/da/x")]
+OTEVRENY = {"nazev": "Test", "prihlaseni": {"otevreny": True}}
+
+
+def verejne(t, sub="img"):
+    """Názvy souborů ve web/public/<sub> malými písmeny (na macOS je Z1.jpg a z1.jpg týž soubor)."""
+    d = os.path.join(t, "web", "public", sub)
+    return {f.casefold() for f in os.listdir(d)} if os.path.isdir(d) else set()
+
+
+pripad("skrytý obrázek se nezveřejní, ani když se soubor jmenuje jinou velikostí písmen (Z1.jpg × klíč z1)",
+       lambda rc, o, s, t: rc == 0 and "z1.jpg" not in verejne(t) and s["records"][0]["img"] is False,
+       export(zaznamy=ARCHIV, obrazky=["Z1"], web=OTEVRENY))
+pripad("skrytý obrázek se nezveřejní, ani když má jen celý snímek v zdroje/ (bez výřezu)",
+       lambda rc, o, s, t: rc == 0 and "z1.jpg" not in verejne(t, "zdroje") and s["records"][0]["full"] is False,
+       export(zaznamy=ARCHIV, zdroje=["z1"], web=OTEVRENY))
+pripad("skrytý obrázek jako úvodní foto: web ho nezobrazí (jinak rozbitý obrázek)",
+       lambda rc, o, s, t: rc == 0 and "foto" not in s["config"]["uvod"] and "foto_popis" not in s["config"]["uvod"]
+       and s["config"]["uvod"]["text"] == "Úvod" and "z1.jpg" not in verejne(t),
+       export(zaznamy=ARCHIV, obrazky=["z1"],
+              web=dict(OTEVRENY, uvod={"text": "Úvod", "foto": "Z1", "foto_popis": "Kniha"})))
 pripad("web s heslem obrázek zveřejní (za heslem to smí)",
        lambda rc, o, s, t: rc == 0 and os.path.exists(os.path.join(t, "web", "public", "img", "z1.jpg")) and s["records"][0]["img"] is True,
        export(zaznamy=[dict(ZAZNAMY[0], odkaz="https://digi.archives.cz/da/x")], obrazky=["z1"]))

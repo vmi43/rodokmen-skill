@@ -53,11 +53,20 @@ def load_people():
 
 def neverejne_obrazky(cfg):
     """Otevřený web: obrázky, které archiv bez souhlasu nedovoluje zveřejnit (podminky.py). Na webu jen přepis a odkaz."""
-    if not (cfg.get("prihlaseni") or {}).get("otevreny") or not os.path.isdir(VYREZY):
+    if not (cfg.get("prihlaseni") or {}).get("otevreny"):
         return set()
     import podminky
-    return {fn[:-4] for fn in os.listdir(VYREZY)
-            if fn.endswith(".jpg") and podminky.posoud_obrazek(ROOT, fn[:-4])[0] == "souhlas"}
+    # Klíče z dat i z názvů souborů: na macOS je Z1.jpg a z1.jpg týž soubor, podminky ale klíč hledají přesně,
+    # takže soubor Z1.jpg by u zápisu „z1“ nic neskryl. I zdroje/: zápis jen s celým snímkem (bez výřezu) taky ne.
+    klice = {fn[:-4] for d in (VYREZY, ZDROJE) if os.path.isdir(d) for fn in os.listdir(d) if fn.endswith(".jpg")}
+    klice |= {z.get("klic") for z in jload("zaznamy.json", [])} | {m.get("img") for m in jload("mapy.json", [])} \
+        | {d.get("img") for d in jload("dokumenty.json", [])}
+    # Porovnává se všude bez velikosti písmen (je_skryty): radši skrýt víc než zveřejnit snímek bez souhlasu.
+    return {k.casefold() for k in klice if isinstance(k, str) and k and podminky.posoud_obrazek(ROOT, k)[0] == "souhlas"}
+
+
+def je_skryty(klic, skryte):
+    return str(klic).casefold() in skryte
 
 
 def record_rows(skryte=()):
@@ -71,8 +80,8 @@ def record_rows(skryte=()):
             summary=z.get("shrnuti", ""), scan=z.get("snimek", ""),
             archive=sv.get("archiv", ""), volume=sv.get("svazek", ""), vdesc=sv.get("popis", ""),
             portal=sv.get("portal", "archivu"), url=z.get("odkaz") or sv.get("url", ""),
-            img=key not in skryte and os.path.exists(os.path.join(VYREZY, key + ".jpg")),
-            full=key not in skryte and os.path.exists(os.path.join(ZDROJE, key + ".jpg")),
+            img=not je_skryty(key, skryte) and os.path.exists(os.path.join(VYREZY, key + ".jpg")),
+            full=not je_skryty(key, skryte) and os.path.exists(os.path.join(ZDROJE, key + ".jpg")),
         ))
     return rows
 
@@ -258,8 +267,8 @@ def main():
     if skryte:
         print(f"Otevřený web: {len(skryte)} obrázků archiv bez souhlasu nedovoluje zveřejnit, na webu bude jen přepis "
               "a odkaz (seznam: python3 -I tools/kontrola.py, reference/podminky.md)")
-    docs_cfg = [d for d in jload("dokumenty.json", []) if not d.get("skryt") and d.get("img") not in skryte]   # "skryt": true = na web nedávat
-    maps_cfg = [m for m in jload("mapy.json", []) if m.get("img") not in skryte]
+    docs_cfg = [d for d in jload("dokumenty.json", []) if not d.get("skryt") and not je_skryty(d.get("img"), skryte)]   # "skryt": true = na web nedávat
+    maps_cfg = [m for m in jload("mapy.json", []) if not je_skryty(m.get("img"), skryte)]
     recs = {r["key"]: r for r in record_rows(skryte)}
     hns = domy_web.load_houses(DATA) if have_houses else None
     if hns:
@@ -420,6 +429,9 @@ def main():
 
     has_story = os.path.exists(os.path.join(DATA, "pribeh.md"))
     public_cfg = {k: v for k, v in cfg.items() if k != "prihlaseni"}
+    # skryté úvodní foto se nezkopíruje (skryte), web ho tedy nesmí ani zobrazit (byl by to rozbitý obrázek)
+    if isinstance(cfg.get("uvod"), dict) and cfg["uvod"].get("foto") and je_skryty(cfg["uvod"]["foto"], skryte):
+        public_cfg["uvod"] = {k: v for k, v in cfg["uvod"].items() if k not in ("foto", "foto_popis")}
     # další příběhy: data/pribeh_<slug>.md → /pribehy/<slug>/ (původ: export_web.py z dejiny-domu-skill, bda6028)
     extra_stories = []
     for fn in sorted(os.listdir(DATA)):
@@ -485,7 +497,7 @@ def main():
         for key in list(recs) + [d["img"] for d in docs_cfg] + [m["img"] for m in maps_cfg] + ([cfg["uvod"]["foto"]] if cfg.get("uvod", {}).get("foto") else []):
             src = os.path.join(src_dir, key + ".jpg")
             dst = os.path.join(dst_dir, key + ".jpg")
-            if key in skryte:   # bez souhlasu archivu se na veřejný web nedostane; zůstat tam po dřívějším exportu nesmí
+            if je_skryty(key, skryte):   # bez souhlasu archivu se na veřejný web nedostane; zůstat tam po dřívějším exportu nesmí
                 if os.path.exists(dst):
                     os.remove(dst)
                 continue
