@@ -344,7 +344,6 @@ Nedělej to pořád. Postup:
 - Nepřiřazuj nález k obci jen podle jména (archivní položka, fond, kniha, článek, fotka, i z cizího portálu): obec
   ztotožni podle souvislostí – okres, panství, fara, fond, sousední obce. Neověřený nález je jen stopa, do dat ani do
   doporučení nepatří.
-- Neobcházej brzdu `tools/slusne.py` ani blokaci archivu.
 - Nedávej na web podrobnosti o žijících lidech bez jejich souhlasu.
 - Nepřepisuj data bez zálohy v gitu; po větším kroku navrhni uložení (`git add -A && git commit -m "…"`).
 
