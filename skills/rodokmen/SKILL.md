@@ -362,7 +362,6 @@ Nedělej to pořád. Postup:
 | `portafontium.py obec / fara / info / snimek / link / svazek` | matriky SOA Plzeň (západní Čechy, Porta fontium) bez prohlížeče (`obec` = knihy obce podle far) |
 | `ebadatelna.py link / a-link`, `snimek / a-snimek` | trvalý odkaz; náhled a výřez ze snímku uloženého z prohlížeče – stahovat nástroj nesmí (archiv od 2. 11. 2026 zakazuje), postup v `portaly.md` |
 | `cache.py stav / najdi <adresa> / uloz <soubor.json> / z-chromu …`, `--nahled x.jpg` | sdílená mezipaměť obrázků (ukládá ji brzda sama); uložení snímku eBadatelny z prohlížeče, rovnou s náhledem 1600 px; `z-chromu` složí snímek ZA Opava nebo AHMP z mezipaměti Chromu bez dotazu na archiv (`portaly.md`) |
-| `ahmp_search.sh "dotaz"`, `ahmp_scan.py XID snímek out.jpg` | matriky Prahy (AHMP) – jen starý katalog, ten skončil 30. 11. 2026; teď Claude in Chrome (`portaly.md`) |
 | `policie_prihlasky.py Příjmení [Jméno] [od] [do]`, `karta <pořadí> out.jpg …` | pražské policejní přihlášky 1850–1914 (rodiny s dětmi a adresami), stažení karty |
 | `soal_zoomify.py <cesta nebo adresa> 0 out.jpg` | snímek SOA Litoměřice (knihu najdi v prohlížeči; pozor na blokování); ZA Opava jen v Claude in Chrome (`portaly.md`) |
 | `matricula_dl.sh`, `matricula_batch.sh` | snímky z Matriculy (Rakousko…), URL se bere z prohlížeče |
@@ -370,7 +369,7 @@ Nedělej to pořád. Postup:
 | `ged_import.py strom.ged "Jméno" [--osoby | --ged-id [--zapsat]]` | předci z rodinného stromu (GEDCOM) + fronta zápisů; `--ged-id` vazba osob na strom (`ged`, `uid`) pro sloučení s MyHeritage |
 | `ged_export.py` | export rodokmenu do GEDCOM (ZIP s obrázky, `--slozka` rozbalený; do MyHeritage s obrázky jen přes Family Tree Builder; `--verze 7` GEDCOM 7.0 pro MacFamilyTree) – `data.md` |
 | `ftb_export.py strom.ftb out.ged ["Jméno" rok linie.md [Photos/]]` | záloha z MyHeritage (.ftb) → GEDCOM + přímá linie s původem údajů |
-| `mapa_knihy.py aron/pf/ahmp <kniha> <od> <do> [krok]`, `--vedle --ostre --vyrez …`, `soubory …` | mapa knihy (horní pruhy snímků pod sebou) a montáž sloupce se jmény vedle sebe – orientace v knihách po vsích; `--sloupce N` rozřeže rejstřík na svislé pruhy v plném rozlišení (`matriky.md`) |
+| `mapa_knihy.py aron/pf <kniha> <od> <do> [krok]`, `--vedle --ostre --vyrez …`, `soubory …` | mapa knihy (horní pruhy snímků pod sebou) a montáž sloupce se jmény vedle sebe – orientace v knihách po vsích; `--sloupce N` rozřeže rejstřík na svislé pruhy v plném rozlišení (`matriky.md`) |
 | `folio.py <snímek>=<folio> … <folio>` | folio nebo strana → číslo snímku z několika známých dvojic (`matriky.md`) |
 | `overit.py <snímek> x0,y0,x1,y1 <prefix> [--kontrast \| --vylepsit]` | zápis na dvě čitelné poloviny – ověření čtení (souřadnice = zlomky 0–1) |
 | `napady.py` | náměty na zajímavosti z dat |
