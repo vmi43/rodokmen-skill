@@ -1,9 +1,10 @@
-"""Testy kramerius.py: autoři z MODS a konec ochrany díla, překlad dotazu pro ČDK. Bez internetu.
+"""Testy kramerius.py: autoři z MODS a konec ochrany díla, překlad dotazu pro ČDK a NK, přístup, text stránky. Bez internetu.
 
 Z kořene repozitáře:  python3 -I tests/podminky/test_kramerius.py
-Původ: tests/test_kramerius.py z vzoha/dejiny-domu-skill (commit e1cd204), cesty upraveny.
+Původ: tests/test_kramerius.py z vzoha/dejiny-domu-skill (commit e1cd204), cesty upraveny; z eb7e19c případy
+nk_dotaz, adresa_textu a dekoduj, k tomu vlastní případy přístupu a čtení textu s napodobeným get().
 """
-import os, sys, tempfile, time, unittest
+import contextlib, io, json, os, sys, tempfile, time, unittest, urllib.error, urllib.parse
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "shared", "tools")
 sys.path.insert(0, TOOLS)
@@ -41,6 +42,95 @@ class AutoriTest(unittest.TestCase):
     def test_cdk_dotaz(self):
         self.assertEqual(kramerius.cdk_dotaz('text_ocr:"Panská 11" AND datum_begin:[1900 TO 1940] AND dostupnost:public'),
                          'text_ocr:"Panská 11" AND date_range_start.year:[1900 TO 1940] AND accessibility:public')
+
+    def test_nk_dotaz_bere_i_rok_periodik(self):   # stránky periodik mají v NK datum_begin 0
+        self.assertEqual(kramerius.nk_dotaz("text_ocr:Saubernitz AND datum_begin:[1850 TO 1945]"),
+                         "text_ocr:Saubernitz AND (datum_begin:[1850 TO 1945] OR rok:[1850 TO 1945])")
+        self.assertEqual(kramerius.nk_dotaz("datum_begin:1911"), "(datum_begin:1911 OR rok:1911)")
+        self.assertEqual(kramerius.nk_dotaz("text_ocr:Saubernitz~1"), "text_ocr:Saubernitz~1")
+
+    def test_adresa_textu(self):   # stránka i v NK → z NK přímo, ČDK by řídila přístup kopií MZK (403)
+        pid = "uuid:46a59f60-b54f-4e45-a437-1e97a96ee41b"
+        self.assertEqual(kramerius.adresa_textu(pid, ["mzk", "nkp"]),
+                         f"https://kramerius5.nkp.cz/search/api/v5.0/item/{pid}/streams/TEXT_OCR")
+        self.assertEqual(kramerius.adresa_textu(pid, ["vkol"]),
+                         f"https://api.ceskadigitalniknihovna.cz/search/api/client/v7.0/items/{pid}/ocr/text")
+
+    def test_dekoduj_utf16_s_bom_i_bez(self):   # OCR v UTF-16 se nesmí rozsypat na znaky s mezerami
+        t = "Jan Novák, Dlouhá 12, čís. 24"
+        for b in (t.encode("utf-16"), t.encode("utf-16-le"), t.encode("utf-16-be"), t.encode("utf-8"),
+                  "\ufeff".encode("utf-8") + t.encode("utf-8")):
+            self.assertEqual(kramerius.dekoduj(b), t)
+
+
+PID = "uuid:00000000-0000-0000-0000-000000000001"
+
+
+class SitTest(unittest.TestCase):
+    """Výpis přístupu a čtení textu: get() nahrazený, každá odpověď podle začátku adresy."""
+
+    def setUp(self):
+        self.puvodni, self.dotazy = kramerius.get, []
+        self.addCleanup(setattr, kramerius, "get", self.puvodni)
+
+    def nahrad(self, odpovedi):
+        def get(url):
+            self.dotazy.append(url)
+            for zacatek, odp in odpovedi:
+                if url.startswith(zacatek):
+                    if isinstance(odp, int):
+                        raise urllib.error.HTTPError(url, odp, "chyba", {}, None)
+                    return odp if isinstance(odp, bytes) else json.dumps(odp).encode()
+            raise AssertionError(f"nečekaný dotaz {url}")
+        kramerius.get = get
+
+    def spust(self, f, *a):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            f(*a)
+        return out.getvalue()
+
+    def test_nk_dotaz_jde_do_hledani(self):
+        self.nahrad([(kramerius.NK, {"response": {"numFound": 0, "docs": []}})])
+        self.spust(kramerius.hledej_nk, "text_ocr:Saubernitz AND datum_begin:[1920 TO 1945]", "5")
+        self.assertIn("(datum_begin:[1920 TO 1945] OR rok:[1920 TO 1945]) AND fedora.model:page",
+                      urllib.parse.unquote_plus(self.dotazy[0]))
+
+    def test_covid_neni_dnnt(self):   # dnnt=true platí i pro „covid“ (jen terminál), čitelné po přihlášení jen „dnnto“
+        docs = [{"PID": "uuid:covid", "dostupnost": "private", "dnnt": True, "dnnt-labels": ["covid"]},
+                {"PID": "uuid:dnnto", "dostupnost": "private", "dnnt": True, "dnnt-labels": ["dnnto"]},
+                {"PID": "uuid:stary", "dostupnost": "private", "dnnt": True}]
+        self.nahrad([(kramerius.NK, {"response": {"numFound": 3, "docs": docs}})])
+        radky = {r.split(" | ")[3]: r.split(" | ")[4] for r in self.spust(kramerius.hledej_nk, "x", "5").splitlines()
+                 if r.startswith("- ")}
+        self.assertEqual(radky, {"uuid:covid": "private", "uuid:dnnto": "private+DNNT", "uuid:stary": "private+DNNT"})
+
+    def test_cdk_pristup_podle_licence(self):   # accessibility v ČDK lže (VKOL „onsite“ hlásí public)
+        docs = [{"pid": "uuid:a", "accessibility": "public", "licenses.facet": ["onsite"], "cdk.collection": ["vkol"]},
+                {"pid": "uuid:b", "accessibility": "private", "licenses.facet": ["public", "dnnto"]},
+                {"pid": "uuid:c", "accessibility": "public"}]
+        self.nahrad([(kramerius.CDK, {"response": {"numFound": 3, "docs": docs}})])
+        out = self.spust(kramerius.hledej_cdk, "x", "5", "vse")
+        self.assertIn("licenses.facet", urllib.parse.unquote_plus(self.dotazy[0]))
+        radky = {r.split(" | ")[3]: r.split(" | ")[4] for r in out.splitlines() if r.startswith("- ")}
+        self.assertEqual(radky, {"uuid:a": "private+onsite", "uuid:b": "public", "uuid:c": "private"})
+
+    def test_text_z_nk_v_utf16(self):
+        self.nahrad([(kramerius.CDK + "search", {"response": {"docs": [{"cdk.collection": ["mzk", "nkp"]}]}}),
+                     (kramerius.NK_API + "item/", "Dlouhá 12".encode("utf-16"))])
+        self.assertIn("Dlouhá 12", self.spust(kramerius.text, PID))
+        self.assertTrue(self.dotazy[1].startswith(kramerius.NK_API + f"item/{PID}/"), self.dotazy)
+
+    def test_text_neverejny_v_nk_zkusi_cdk(self):
+        self.nahrad([(kramerius.CDK + "search", {"response": {"docs": [{"cdk.collection": ["nkp"]}]}}),
+                     (kramerius.NK_API + "item/", 403), (kramerius.CDK + "items/", "Panská 11".encode())])
+        self.assertIn("Panská 11", self.spust(kramerius.text, PID))
+
+    def test_text_nikde_verejny_jedna_veta(self):
+        self.nahrad([(kramerius.CDK + "search", {"response": {"docs": []}}), (kramerius.CDK + "items/", 403)])
+        with self.assertRaises(SystemExit) as e:
+            self.spust(kramerius.text, PID)
+        self.assertIn("není veřejný", str(e.exception.code))
 
 
 if __name__ == "__main__":

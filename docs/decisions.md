@@ -668,3 +668,14 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Co a proč:** úroveň Zoomify se počítala jako `len(dims) - 1 - zmenseni`. Zmenšení větší, než kolik má kniha úrovní, dalo záporný index – Python vzal úroveň od konce, tedy plné rozlišení, ale čísla dlaždic se počítala pro jinou úroveň, takže se stáhly špatné dlaždice a server dostal zbytečné dotazy. Upstream to opravil v `9325e8b`.
 - **Převzato:** funkce `urovne` (rozměry úrovní od jedné dlaždice po plné rozlišení) a `uroven` (zmenšení nad počet úrovní = nejmenší náhled) beze změny, `main()` je volá; v nápovědě věta o větším zmenšení. Test `tests/zoomify/test_soal_zoomify.py` (upstreamový `tests/test_soal_zoomify.py` přepsaný na náš styl, k tomu snímek menší než dlaždice, volitelný argument se složkou nástrojů): 7/7, proti nástroji z `HEAD` 0/7.
 - **Nepřevzato:** volby `--oblast` a `--rozmer` a změna věty o blokaci SOA Litoměřice z téhož souboru upstreamu – nejsou součástí opravy (skupiny 2–7). Živě proti serveru archivu neověřeno, jen výpočet úrovní.
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 1: `kramerius.py` (2026-12-10)
+
+- **Co a proč:** čtyři chyby, které upstream opravil a které náš nástroj (převzatý z `e1cd204`) měl také:
+  - filtr `datum_begin` v NK vyřadil všechna čísla periodik – mají `datum_begin` 0 a rok jen v poli `rok` (`97c6c36`);
+  - `text` četl OCR vždy přes ČDK, ta u díla ve víc knihovnách řídí přístup přísnější kopií a vrátí 403, i když NK text vydá (`1914b44`); OCR v UTF-16 četl jako UTF-8, text se rozsypal (`ad26a5e`);
+  - výpis NK hlásil `private+DNNT` i u štítku „covid“ (dnes jen terminál), protože `dnnt=true` platí i pro něj;
+  - výpis ČDK určoval přístup podle pole `accessibility`, které v ČDK neplatí (VKOL „onsite“ hlásí public) – upstream přešel na `licenses.facet`.
+- **Převzato:** `nk_dotaz` a `DATUM_BEGIN`, `adresa_textu`, `dekoduj`, logika štítků v `hledej_nk` a přístupu v `hledej_cdk` beze změny; nápověda podle upstreamu. `text` zjistí knihovny stránky v ČDK, čte z NK, když ji má, a při 403/404 zkusí ČDK; když text nevydá nikdo, skončí jednou větou (upstreamová verze prochází i Krameria mimo ČDK, ty nepřebíráme).
+- **Test:** `tests/podminky/test_kramerius.py` rozšířen o upstreamové případy `nk_dotaz`, `adresa_textu`, `dekoduj` a o vlastní třídu `SitTest` s napodobeným `get()` (dotaz do NK, „covid“, licence v ČDK, text z NK v UTF-16, záloha přes ČDK, neveřejný text): 13/13, proti nástroji z `HEAD` 9 z 9 nových případů selže.
+- **Nepřevzato:** nové příkazy a knihovny upstreamu (`knihy`, `stranky`, `--tituly`, Krameria mimo ČDK, `dnnt.py`), věta o zkomoleninách z OCR (odkazuje na oddíl `portaly.md`, který nemáme) a řádek o Chytilově adresáři v `prameny.md` – skupina 4. Živě proti NK a ČDK neověřeno.

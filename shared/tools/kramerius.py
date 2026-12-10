@@ -5,13 +5,14 @@ Použití:
   kramerius.py 'SOLR_QUERY' [rows]                       – Kramerius NK (API v5)
       např. kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1860 TO 1920]'
       Sloupec přístupu: public = volně; private+DNNT = čitelné po přihlášení na ndk.cz (reference/portaly.md → DNNT);
-      private = jen v knihovně. Filtr datum_begin vyřadí část čísel periodik – při malém počtu nálezů hledej i bez něj.
+      private+onsite = jen na terminálu v knihovně (nečíst, nejde ani po přihlášení);
+      private = jen v knihovně. Filtr datum_begin bere i čísla periodik (v NK mají rok jen v poli rok, nástroj ho přidá).
   kramerius.py 'SOLR_QUERY' [rows] --knihovna vkol|mzk|cuni|…|vse
       totéž v Krameriu jiné knihovny přes Českou digitální knihovnu (ČDK; pole jako u NK, nástroj je přeloží).
       Přímo na kramerius.vkol.cz, kramerius.cuni.cz… nástroje nesmí (podminky.json) – VKOL dal 403 po 4 dotazech.
       Kód knihovny je ve sloupci „knihovna“ výpisu s --knihovna vse.
   kramerius.py text <pid> ['regulární výraz']
-      OCR text veřejné stránky přes ČDK (z kterékoli knihovny); s výrazem jen okolí nálezů (±300 znaků).
+      OCR text veřejné stránky (z kterékoli knihovny; má-li ji NK, z NK přímo); s výrazem jen okolí nálezů (±300 znaků).
   kramerius.py autori <uuid>
       autoři díla z katalogu (MODS přes ČDK) s roky narození a úmrtí a konec ochrany: 1. 1. roku úmrtí
       posledního autora + 71. Licence „public“ v ČDK NEZNAMENÁ volné dílo (plán Olomouce 1946: „public“,
@@ -19,8 +20,9 @@ Použití:
 
 Původ: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/tools/kramerius.py), commit e1cd204; nahrazuje náš dřívější
 jednoduchý kramerius.py (hledání v NK, výstup „found N“ beze změny); úprava: slusne.py se u nás zapíná importem.
+Opravy z eb7e19c (97c6c36, 1914b44, ad26a5e, přístup podle licence a štítek „covid“), bez nových příkazů upstreamu.
 """
-import os, re, sys, json, time, urllib.parse, urllib.request
+import os, re, sys, json, time, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
     if hasattr(_s, "reconfigure"):
@@ -28,11 +30,15 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I nepřidá složku skriptu sama
 import slusne  # noqa: E402 – brzda proti zablokování archivem (společný limit dotazů, tools/slusne.py)
 
-NK = "https://kramerius5.nkp.cz/search/api/v5.0/search"
+NK_API = "https://kramerius5.nkp.cz/search/api/v5.0/"
+NK = NK_API + "search"
 CDK = "https://api.ceskadigitalniknihovna.cz/search/api/client/v7.0/"   # Krameria všech knihoven
 CDK_POLE = {"fedora.model": "model", "root_title": "root.title", "datum_begin": "date_range_start.year",
             "datum_str": "date.str", "dostupnost": "accessibility", "PID": "pid"}   # pole NK (K5) → ČDK (K7)
 PID = re.compile(r"uuid:[0-9a-f-]{36}")   # pid jde do adresy API: žádná lomítka ani tečky
+# Stránky periodik mají v NK datum_begin 0 a rok jen v poli „rok“: filtr datum_begin by je vyřadil všechny
+# (upstream: Reichenberger Zeitung, 31 stránek → 0, 5. 12. 2026). ČDK má rok i u periodik v date_range_start.year.
+DATUM_BEGIN = re.compile(r"\bdatum_begin:(\[[^\]]*\]|\d+)")
 MODS = {"m": "http://www.loc.gov/mods/v3"}
 OCHRANA_LET = 70   # § 27 autorského zákona: 70 let po smrti posledního autora, počítá se od 1. 1. dalšího roku
 
@@ -47,8 +53,13 @@ def cdk_dotaz(q):
     return re.sub(r"\b(" + "|".join(map(re.escape, CDK_POLE)) + r"):", lambda m: CDK_POLE[m.group(1)] + ":", q)
 
 
+def nk_dotaz(q):
+    """Dotaz pro NK: filtr datum_begin doplní polem rok, aby nevyřadil stránky periodik."""
+    return DATUM_BEGIN.sub(lambda m: f"(datum_begin:{m[1]} OR rok:{m[1]})", q)
+
+
 def hledej_nk(q, rows):
-    p = {'q': q + ' AND fedora.model:page', 'fl': 'PID,root_title,root_pid,datum_str,details,dostupnost,dnnt,dnnt-labels',
+    p = {'q': nk_dotaz(q) + ' AND fedora.model:page', 'fl': 'PID,root_title,root_pid,datum_str,details,dostupnost,dnnt,dnnt-labels',
          'rows': rows, 'wt': 'json', 'hl': 'true', 'hl.fl': 'text_ocr', 'hl.fragsize': '250'}
     d = json.loads(get(NK + '?' + urllib.parse.urlencode(p)))
     print('found', d['response']['numFound'])
@@ -56,7 +67,8 @@ def hledej_nk(q, rows):
     for x in d['response']['docs']:
         h = ' | '.join(hl.get(x['PID'], {}).get('text_ocr', []))[:400].replace('\n', ' ')
         pristup = x.get('dostupnost') or '?'
-        if pristup == 'private' and (x.get('dnnt') or 'dnnto' in (x.get('dnnt-labels') or [])):
+        stitky = x.get('dnnt-labels')   # dnnt=true platí i pro „covid“ (dnes jen terminál), čitelné je jen „dnnto“
+        if pristup == 'private' and ('dnnto' in stitky if stitky else x.get('dnnt')):
             pristup = 'private+DNNT'
         det = str(x['details'][0]).split()[0] if x.get('details') else ''
         print('-', x.get('datum_str'), '|', str(x.get('root_title'))[:60], '| s.', det, '|', x['PID'], '|', pristup)
@@ -68,20 +80,51 @@ def hledej_cdk(q, rows, knihovna):
     q = f"({cdk_dotaz(q)}) AND model:page"
     if knihovna != "vse":
         q += f" AND cdk.collection:{re.sub(r'[^a-z0-9_-]', '', knihovna.lower())}"
-    p = {"q": q, "fl": "pid,root.title,root.pid,date.str,page.number,accessibility,licenses,cdk.collection",
+    p = {"q": q, "fl": "pid,root.title,root.pid,date.str,page.number,licenses.facet,cdk.collection",
          "rows": rows}   # úryvky (hl) ČDK nevrací (HTTP 400) – okolí nálezu ukáže `text <pid> 'výraz'`
     d = json.loads(get(CDK + "search?" + urllib.parse.urlencode(p)))
     print("found", d["response"]["numFound"])
     for x in d["response"]["docs"]:
-        pristup = "+".join([x.get("accessibility") or "?"] + [l for l in x.get("licenses") or [] if l != "public"])
+        # pole accessibility v ČDK neplatí (upstream: VKOL „onsite“ hlásí public, 13. 11. 2026) – přístup podle licencí
+        lic = sorted(set(x.get("licenses.facet") or []))
+        pristup = "public" if "public" in lic else ("private+" + "+".join(lic) if lic else "private")
         print("-", x.get("date.str"), "|", str(x.get("root.title"))[:60], "| s.", x.get("page.number", ""), "|", x["pid"],
               "|", pristup, "|", ",".join(x.get("cdk.collection") or []))
     print("Odkaz: https://www.ceskadigitalniknihovna.cz/uuid/<pid>. „public“ = čitelné, ne volné dílo: "
           "před použitím obrázku kramerius.py autori <pid>.")
 
 
+def adresa_textu(pid, knihovny):
+    """Odkud číst OCR stránky. Má-li ji NK, tak přímo z NK: ČDK u díla ve víc knihovnách řídí přístup přísnější kopií
+    (upstream: Chytilův adresář 1915, NK public, MZK jen po přihlášení → ČDK 403, NK text vydá; 26. 11. 2026)."""
+    if "nkp" in knihovny:
+        return f"{NK_API}item/{pid}/streams/TEXT_OCR"
+    return f"{CDK}items/{pid}/ocr/text"
+
+
+def dekoduj(b):
+    """OCR stránky: některé knihovny ho dávají v UTF-16 (s BOM i bez); čtený jako UTF-8 je rozsypaný
+    na znaky s mezerami a otazníky (upstream: Paměti žamberské, NK 8. 12. 2026)."""
+    if b[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return b.decode("utf-16", "replace")
+    if len(b) > 1 and b.count(0) > len(b) // 4:   # bez BOM: každý druhý bajt nula
+        return b.decode("utf-16-le" if b[1::2].count(0) > b[::2].count(0) else "utf-16-be", "replace")
+    return b.decode("utf-8-sig", "replace")
+
+
 def text(pid, vzor=None):
-    t = re.sub(r"\s+", " ", get(f"{CDK}items/{pid}/ocr/text").decode("utf-8", "replace"))
+    d = json.loads(get(CDK + "search?" + urllib.parse.urlencode({"q": f'pid:"{pid}"', "fl": "cdk.collection"})))
+    knihovny = next(iter(d["response"]["docs"]), {}).get("cdk.collection") or []
+    adresy = list(dict.fromkeys([adresa_textu(pid, knihovny), f"{CDK}items/{pid}/ocr/text"]))
+    for adresa in adresy:   # NK text nevydá (stránka tam neveřejná): zkusit ČDK
+        try:
+            t = re.sub(r"\s+", " ", dekoduj(get(adresa)))
+            break
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 404):
+                raise
+    else:
+        sys.exit(f"{pid}: text stránky není veřejný (neveřejné čte uživatel sám, reference/portaly.md → DNNT)")
     if not vzor:
         print(t)
         return
