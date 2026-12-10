@@ -54,6 +54,10 @@ Cíl: vytěžit všechno, co uživatel má, než sáhneš do archivů.
   textu stránky převeď na obrázky a přečti je sám. Odkazy z poznámek otevři a vytěž.
 - **Ptej se postupně:** kdo dům vlastní a od kdy, od koho ho koupil, co vyprávěli předchozí majitelé a sousedé, staré
   fotky, kupní smlouvy, plány, přestavby, požáry, jméno po domácku („U Nováků“).
+- **Zeptej se na cíl:** řetězec majitelů, nebo i lidé, kteří v domě žili. U majitelů čti matriky jen k tomu, co měnilo
+  vlastnictví (úmrtí majitele, sňatek, dědicové); příbuzní mimo dům patří skillu rodokmen. Celé domácnosti ze sčítání
+  zapisuj při obou cílech (Fáze 3). Zapiš cíl do `data/STAV.md`. Proč: bez cíle se čtení matrik rozroste do rodokmenu
+  a uživatel čeká na majitele zbytečně.
 - Zapiš: `data/pametnici.md` (kdo co řekl), události do `domy.py` se stavem `fam`, literaturu se stavem `lit` a `zdroj`.
 - **Dnešní stav:** parcela a k. ú. (nahlizenidokn.cuzk.cz, ručně), poloha domu z mapy; osada často patří k jiné obci,
   než uživatel čeká. Hned na začátku pusť `python3 -I tools/mista.py ruian "Osada čp"` (dnešní adresa, obec, parcela, k. ú.,
