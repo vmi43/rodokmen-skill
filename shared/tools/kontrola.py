@@ -292,6 +292,9 @@ def main():
     for d in jload("dokumenty.json", []):
         if isinstance(d, dict) and not (d.get("popis") or "").strip():
             warn.append(f"dokument {d.get('img')} nemá popis – na webu bude bez popisku")
+        if isinstance(d, dict) and "verejne" in d and not isinstance(d["verejne"], bool):
+            err.append(f"dokument {d.get('img')}: verejne = {d['verejne']!r} – má být true nebo false "
+                       f"(na web bez přihlášení teď nepůjde)")
         if isinstance(d, dict) and d.get("img") and not os.path.exists(os.path.join(ROOT, "vyrezy", d["img"] + ".jpg")):
             warn.append(f"dokument {d.get('img')}: chybí vyrezy/{d['img']}.jpg – na webu se nezobrazí "
                         "(originál z dokumenty/ zmenši do vyrezy/, reference/data.md)")
@@ -538,6 +541,17 @@ def main():
         import mista as mista_modul
     except ImportError:   # kontrola zkopírovaná samostatně (testy) – bez mista.py tuto kontrolu přeskoč
         mista_modul = None
+    try:
+        import platnost
+    except ImportError:   # kontrola zkopírovaná samostatně (testy) – bez platnost.py tuto kontrolu přeskoč
+        platnost = None
+    if platnost and platnost.bez_brany(cfg.get("prihlaseni")):
+        nerozhodnute = [str(d.get("img")) for d in jload("dokumenty.json", [])
+                        if isinstance(d, dict) and "verejne" not in d and not d.get("skryt")]
+        if nerozhodnute:
+            warn.append(f"Web bez přihlášení: {len(nerozhodnute)} fotek bez verejne ({', '.join(nerozhodnute[:5])}"
+                        f"{', …' if len(nerozhodnute) > 5 else ''}) – jsou na webu; u každé rozhodni verejne: true, "
+                        f"nebo false (reference/data.md)")
     for name, ks in (mista_modul.chybejici(P, jload("mista.json", {})).items() if mista_modul else ()):
         warn.append(f"mapa: místo „{name}“ (osoby {ks}) není v data/mista.json – pusť `python3 -I tools/mista.py nova` "
                     f"(je-li to jméno osoby, ignoruj)")

@@ -1,0 +1,64 @@
+"""Test pole `verejne` u fotek v tools/kontrola.py: jiná hodnota než true/false je chyba, u webu bez přihlášení
+upozornění na fotky bez `verejne` (za přihlášením ne). Upozornění potřebuje tools/platnost.py vedle kontroly.
+
+Z kořene repozitáře, testovaná kontrola je argument:
+  python3 -I tests/kontrola/test_verejne.py shared/tools/kontrola.py
+  (Windows: python -I -X utf8 …)
+Nic nestahuje, jen standardní knihovna. Původ: upstream vzoha/dejiny-domu-skill eb7e19c, bez `hosting`.
+"""
+import json, os, shutil, subprocess, sys, tempfile
+
+KONTROLA = os.path.abspath(sys.argv[1])
+PLATNOST = os.path.join(os.path.dirname(KONTROLA), "platnost.py")
+PY = [sys.executable, "-I", "-X", "utf8"]
+VYSLEDKY = []
+
+
+def zapis(cesta, text):
+    os.makedirs(os.path.dirname(cesta), exist_ok=True)
+    with open(cesta, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def kontrola(dokumenty, prihlaseni):
+    """Postaví projekt s fotkami a nastavením přihlášení a vrátí (návratový kód, výstup kontrola.py)."""
+    tmp = tempfile.mkdtemp(prefix="kontrola_verejne_")
+    try:
+        zapis(os.path.join(tmp, "data", "osoby.py"), "P = {1: dict(n='Jan Novák', st='fam')}\n")
+        zapis(os.path.join(tmp, "data", "dokumenty.json"), json.dumps(dokumenty, ensure_ascii=False))
+        zapis(os.path.join(tmp, "data", "web.json"), json.dumps({"nazev": "Test", "prihlaseni": prihlaseni}))
+        for d in dokumenty:
+            zapis(os.path.join(tmp, "vyrezy", d["img"] + ".jpg"), "x")
+        os.makedirs(os.path.join(tmp, "tools"))
+        shutil.copy(KONTROLA, os.path.join(tmp, "tools", "kontrola.py"))
+        shutil.copy(PLATNOST, os.path.join(tmp, "tools", "platnost.py"))
+        r = subprocess.run(PY + [os.path.join(tmp, "tools", "kontrola.py")], capture_output=True, text=True,
+                           encoding="utf-8")
+        return r.returncode, r.stdout + r.stderr
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def pripad(popis, ok, vystup):
+    VYSLEDKY.append(ok)
+    print(("  [OK] " if ok else "  [CHYBA] ") + popis + ("" if ok else "\n" + vystup))
+
+
+FOTKY = [{"img": "f_ano", "popis": "a", "verejne": True}, {"img": "f_ne", "popis": "b", "verejne": False},
+         {"img": "f_bez", "popis": "c"}, {"img": "f_skryta", "popis": "d", "skryt": True}]
+
+rc, out = kontrola(FOTKY, {"otevreny": True})
+pripad("otevřený web: upozorní jen na fotku bez verejne (ne skrytou), kontrola projde",
+       rc == 0 and "1 fotek bez verejne (f_bez)" in out and "f_skryta" not in out, out)
+
+rc, out = kontrola(FOTKY, {})
+pripad("bez odpovědi (brána vypnutá): upozorní taky", rc == 0 and "1 fotek bez verejne (f_bez)" in out, out)
+
+rc, out = kontrola(FOTKY, {"odpoved": "lipa"})
+pripad("web za přihlášením: bez upozornění", rc == 0 and "bez verejne" not in out, out)
+
+rc, out = kontrola([{"img": "f_x", "popis": "x", "verejne": "ne"}], {"odpoved": "lipa"})
+pripad("verejne jiné než true/false je chyba", rc != 0 and "verejne = 'ne' – má být true nebo false" in out, out)
+
+print(f"{sum(VYSLEDKY)} z {len(VYSLEDKY)} v pořádku")
+sys.exit(0 if all(VYSLEDKY) else 1)

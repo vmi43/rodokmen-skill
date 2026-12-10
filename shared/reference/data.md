@@ -106,6 +106,12 @@ jen ji výraz `re` nechytí ve skloňovaném tvaru („v Přesece“ × `Přesek
 ## `dokumenty.json` – rodinné fotky a dokumenty na webu
 `[{"img": "foto_svatba_1919", "popis": "Svatba Jana a Josefy, Holice 1919.", "osoby": [8, 9]}]`
 Obrázek ulož přes `vyrez.py dokumenty/<sken>.jpg foto_svatba_1919` (vznikne `vyrezy/` i `zdroje/`).
+- `verejne` – smí fotka na web bez přihlášení (`prihlaseni.otevreny: true`, nebo prázdná `prihlaseni.odpoved`)?
+  `true` ano, `false` ne: na webu za přihlášením zůstane, na otevřený web ji export nedá – ani jako úvodní foto, ani
+  u zápisu či mapy se stejným klíčem (velikost písmen klíče nerozhoduje). Hodí se, když pamětník souhlasil jen s webem
+  pro rodinu. Bez pole se fotka ukáže; `kontrola.py` u webu bez přihlášení vypíše fotky bez `verejne`, ať u každé
+  rozhodnete.
+- `skryt: true` – na web nedávat vůbec (fotka zůstane v datech).
 
 ## `web.json` – nastavení webu
 Viz `web.md`.

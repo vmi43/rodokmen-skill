@@ -29,7 +29,7 @@ def zapis(cesta, text, mod="w"):
         f.write(text)
 
 
-def export(domy=DOMY, osoby=OSOBY, zaznamy=ZAZNAMY, mapy=None, obrazky=(), web=None, pribehy=None, zdroje=()):
+def export(domy=DOMY, osoby=OSOBY, zaznamy=ZAZNAMY, mapy=None, obrazky=(), web=None, pribehy=None, zdroje=(), dokumenty=None):
     """Vrátí (rc, výstup, složka site.json nebo None, složka projektu) – projekt se smaže až v `uklid`."""
     tmp = tempfile.mkdtemp(prefix="export_domy_")
     zapis(os.path.join(tmp, "data", "STAV.md"), "x")
@@ -40,6 +40,8 @@ def export(domy=DOMY, osoby=OSOBY, zaznamy=ZAZNAMY, mapy=None, obrazky=(), web=N
     zapis(os.path.join(tmp, "data", "web.json"), json.dumps(web or {"nazev": "Test", "prihlaseni": {"odpoved": "ano"}}))
     if mapy is not None:
         zapis(os.path.join(tmp, "data", "mapy.json"), json.dumps(mapy))
+    if dokumenty is not None:
+        zapis(os.path.join(tmp, "data", "dokumenty.json"), json.dumps(dokumenty))
     for nazev, text in (pribehy or {}).items():
         zapis(os.path.join(tmp, "data", nazev), text)
     for img in obrazky:
@@ -148,6 +150,31 @@ for hodnota, cekam in ((False, None), ("", "1"), ("30", "30"), (30, "30")):
     pripad(f"hlavni_dum {json.dumps(hodnota)} → hlavní dům {cekam}",
            lambda rc, o, s, t, cekam=cekam: rc == 0 and list(s["houses"]) == ["1", "30"] and s["mainHouse"] == cekam,
            export(domy=DVA_DOMY, web={"nazev": "Test", "prihlaseni": {"odpoved": "ano"}, "hlavni_dum": hodnota}))
+
+# verejne: false (pamětník souhlasil jen s webem pro rodinu) – upstream dejiny-domu-skill eb7e19c, bez `hosting`
+FOTKY = [{"img": "Foto_soukroma", "popis": "Od pamětnice", "domy": ["1"], "verejne": False},
+         {"img": "foto_verejna", "popis": "Pohlednice", "domy": ["1"], "verejne": True},
+         {"img": "foto_bez", "popis": "Bez rozhodnutí", "domy": ["1"]}]
+FOTKY_IMG = ["Foto_soukroma", "foto_verejna", "foto_bez"]
+
+
+def doc_klice(s):
+    return {d["img"] for d in s["docs"]}
+
+
+for nazev, web, videt in (("za přihlášením je vidět", None, True),
+                          ("na otevřeném webu se nezveřejní", OTEVRENY, False),
+                          ("bez odpovědi (brána vypnutá) se nezveřejní", {"nazev": "Test"}, False)):
+    pripad(f"fotka s verejne: false {nazev}",
+           lambda rc, o, s, t, videt=videt: rc == 0 and ("Foto_soukroma" in doc_klice(s)) == videt
+           and ("foto_soukroma.jpg" in verejne(t)) == videt and {"foto_verejna", "foto_bez"} <= doc_klice(s)
+           and ("verejne: false se nezveřejní" in o) == (not videt),
+           export(obrazky=FOTKY_IMG, dokumenty=FOTKY, web=web))
+pripad("fotka s verejne: false se nezveřejní ani jako úvodní foto ani u zápisu se stejným klíčem",
+       lambda rc, o, s, t: rc == 0 and "foto" not in s["config"]["uvod"] and s["records"][0]["img"] is False
+       and "z1.jpg" not in verejne(t),
+       export(obrazky=["z1"], dokumenty=[{"img": "Z1", "popis": "x", "verejne": False}],
+              web=dict(OTEVRENY, uvod={"text": "Úvod", "foto": "z1"})))
 
 print(f"\n{sum(VYSLEDKY)} z {len(VYSLEDKY)} v pořádku")
 sys.exit(0 if all(VYSLEDKY) else 1)

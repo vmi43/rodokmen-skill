@@ -19,6 +19,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
 import domy_web  # noqa: E402
+import platnost  # noqa: E402
 ROOT = os.path.dirname(TOOLS)
 DATA = os.path.join(ROOT, "data")
 WEB = os.path.join(ROOT, "web")
@@ -267,7 +268,12 @@ def main():
     if skryte:
         print(f"Otevřený web: {len(skryte)} obrázků archiv bez souhlasu nedovoluje zveřejnit, na webu bude jen přepis "
               "a odkaz (seznam: python3 -I tools/kontrola.py, reference/podminky.md)")
-    docs_cfg = [d for d in jload("dokumenty.json", []) if not d.get("skryt") and not je_skryty(d.get("img"), skryte)]   # "skryt": true = na web nedávat
+    dokumenty = jload("dokumenty.json", [])
+    fotky = platnost.neverejne_fotky(dokumenty) if platnost.bez_brany(login) else set()
+    if fotky:   # pamětník souhlasil jen s webem pro rodinu (reference/data.md, verejne)
+        print(f"Web bez přihlášení: {len(fotky)} fotek s verejne: false se nezveřejní (data/dokumenty.json)")
+    skryte = skryte | {k.casefold() for k in fotky}
+    docs_cfg = [d for d in dokumenty if not d.get("skryt") and not je_skryty(d.get("img"), skryte)]   # "skryt": true = na web nedávat
     maps_cfg = [m for m in jload("mapy.json", []) if not je_skryty(m.get("img"), skryte)]
     recs = {r["key"]: r for r in record_rows(skryte)}
     hns = domy_web.load_houses(DATA) if have_houses else None
