@@ -53,7 +53,8 @@ Cíl: vytěžit všechno, co uživatel má, než sáhneš do archivů.
   a přečti je celé. Z knih najdi strany o obci a domě (hledej i německý název a staré tvary). U naskenovaných PDF bez
   textu stránky převeď na obrázky a přečti je sám. Odkazy z poznámek otevři a vytěž.
 - **Ptej se postupně:** kdo dům vlastní a od kdy, od koho ho koupil, co vyprávěli předchozí majitelé a sousedé, staré
-  fotky, kupní smlouvy, plány, přestavby, požáry, jméno po domácku („U Nováků“).
+  fotky, kupní smlouvy, plány, u chalupy rozhodnutí o změně užívání (`reference/prameny.md` → Konfiskace
+  a příděly), přestavby, požáry, jméno po domácku („U Nováků“).
 - **Zeptej se na cíl:** řetězec majitelů, nebo i lidé, kteří v domě žili. U majitelů čti matriky jen k tomu, co měnilo
   vlastnictví (úmrtí majitele, sňatek, dědicové); příbuzní mimo dům patří skillu rodokmen. Celé domácnosti ze sčítání
   zapisuj při obou cílech (Fáze 3). Zapiš cíl do `data/STAV.md`. Proč: bez cíle se čtení matrik rozroste do rodokmenu
