@@ -17,7 +17,7 @@ Použití (z kořene projektu: python3 -I tools/slusne.py tools/mista.py …):
       Za čárkou smí být dnešní obec, obec s PSČ, nebo jen PSČ („Lhota 14, 12399“): „Lhota 14, Dubá nad Lesem“
       nic nenajde (Lhota je samostatné k. ú.), nástroj pak vypíše, co k adrese zná jinde. `okoli` a `parcely` přijmou
       i celou adresu z výpisu `ruian` (nebo „lat,lon“).
-      V sandboxu Claude Code musí být povolený host `ags.cuzk.cz`.
+      V sandboxu Claude Code musí být povolený host `ags.cuzk.gov.cz`.
   mista.py okoli <"Ulice čp/čo" | lat,lon> [polomer_m=80]
       všechny dnešní adresy v okolí (RÚIAN) podle čp.; adresy jedné budovy (roh) označí – pro tabulku adres domu v čase.
   mista.py parcely <"Osada čp" | lat,lon> [polomer_m=60] [vse]
@@ -165,7 +165,7 @@ def uloz(cache):
 
 # --- RÚIAN (ČÚZK, bez klíče): adresy, parcely a okolí domu. Převzato z vzoha/dejiny-domu-skill
 # (skills/dejiny-domu/tools/mista.py), commit bda6028; do našeho mista.py přidáno vedle Mapy.com, nic z něj se nenahrazuje.
-RUIAN = "https://ags.cuzk.cz/arcgis/rest/services/RUIAN/Prohlizeci_sluzba_nad_daty_RUIAN/MapServer"
+RUIAN = "https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/Prohlizeci_sluzba_nad_daty_RUIAN/MapServer"
 GEOMETRIE = "https://ags.cuzk.gov.cz/arcgis/rest/services/Utilities/Geometry/GeometryServer/project"
 STAVEBNI = 1            # druhcislovanikod: 1 stavební, 2 pozemková parcela
 ZASTAVENA_PLOCHA = 13   # druhpozemkukod „zastavěná plocha a nádvoří“

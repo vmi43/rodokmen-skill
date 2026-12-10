@@ -218,7 +218,7 @@ majetek zkonfiskovaly a stát ho přidělil novým obyvatelům. Úřady se děli
 
 ## Stabilní katastr (Archiv ČÚZK, `cuzk_archiv.py`)
 Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz už neexistuje). Nástroj ho čte bez prohlížeče.
-**V sandboxu Claude Code** povol hosty `ags.cuzk.gov.cz` (archiv, token) a `ags.cuzk.cz` (vrstva `pk`, adresní body RÚIAN);
+**V sandboxu Claude Code** povol host `ags.cuzk.gov.cz` (archiv, token, vrstva `pk`, adresní body RÚIAN);
 `mapa cenia50` a `vm3` chtějí `gis.cenia.cz`, `geolab.py` hosty `geolab.cz` a `oldmaps.geolab.cz` (dlaždice). Přerušený přenos nástroje
 zopakují sami; výřez, který server odmítne pro velikost (u skici šířka 3000 px), nástroj znovu zkusí s menší šířkou.
 1. `python3 -I tools/cuzk_archiv.py listy "Osada čp"` → katastrální obec v době stabilního katastru (**malá ves bývá součástí

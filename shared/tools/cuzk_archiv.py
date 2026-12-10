@@ -44,8 +44,8 @@ Použití (z kořene projektu):
   cuzk_archiv.py lms "Horní Lhota 12" | lat,lon
       které ročníky leteckých měřických snímků z 30.–60. let (armáda, © MO ČR) místo pokrývají – jen seznam.
       Snímky si uživatel prohlédne v aplikaci Archiv ČÚZK; soubor je placený a jen pro vlastní potřebu (reference/podminky.md).
-V sandboxu Claude Code (`allowed_domains`) potřebuje dva hosty ČÚZK: `ags.cuzk.gov.cz` (archiv, token) a `ags.cuzk.cz`
-(adresní body RÚIAN, vrstva `pk` v `mapa`), u `mapa cenia50|vm3` ještě `gis.cenia.cz`. Server občas utne přenos nebo odmítne
+V sandboxu Claude Code (`allowed_domains`) potřebuje host ČÚZK `ags.cuzk.gov.cz` (archiv, token, adresní body RÚIAN,
+vrstva `pk` v `mapa`), u `mapa cenia50|vm3` ještě `gis.cenia.cz`. Server občas utne přenos nebo odmítne
 velký výřez (šířka přes ~2000 px): nástroj zopakuje dotaz a u odmítnuté velikosti sám sníží šířku.
 Ber ohled na server: stahuj jen listy a výřezy, které čteš. Výsledek ulož do dokumentů a dál vyrez.py + mapy.json.
 """
@@ -72,7 +72,7 @@ DMR5G_CITACE = "ČÚZK, DMR 5G (letecké laserové skenování 2009–2013), CC 
 CENIA_CITACE = ("Historická ortofotomapa © CENIA 2010 a © GEODIS BRNO, spol. s r.o. 2010, Podkladové letecké snímky "
                 "poskytl VGHMÚř Dobruška, © MO ČR 2009")
 GEN = "https://ags.cuzk.gov.cz/arcgis2/rest/services/GenerateToken/Token/GPServer/GenerateToken"
-RUIAN = "https://ags.cuzk.cz/arcgis/rest/services/RUIAN/Prohlizeci_sluzba_nad_daty_RUIAN/MapServer"
+RUIAN = "https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/Prohlizeci_sluzba_nad_daty_RUIAN/MapServer"
 TOKEN = os.path.join(ROOT, "pracovni", ".cuzk_token")
 
 
