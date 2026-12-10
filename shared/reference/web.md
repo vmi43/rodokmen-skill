@@ -60,6 +60,9 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   kde jsou domy rovnocenné, `"hlavni_dum": false` – žádný dům se nezvýrazní.
 - `pribeh`: `menu` a `tlacitko` pojmenuj podle hlavního rodu („Příběh Novákových“), `rod` = číslo rodu (8–15).
   Bez vyplněného `uvod` ukáže úvodní stránka aspoň název a `lead` příběhu. Viz `pribehy.md`.
+- `menu.popisky`: jiný popisek stávající položky menu podle adresy stránky, např.
+  `"menu": {"popisky": {"/zapisy/": "Prameny", "/obec/": "Osada"}}`. Adresa přesně jako v menu (s lomítky na obou
+  koncích); má přednost i před `pribeh.menu`. Novou položku menu tím nepřidáš, prázdný popisek se nepoužije.
 - Šablona `web.json` je prázdná – název nastav hned, jak znáš příjmení výchozí osoby (`kontrola.py` hlásí zbytky ukázky).
 - `nastroje_historie`: seznam jmen nástrojů (`["trebon.py"]`), která v `todo.md` a `STAV.md` zůstávají jako historie; `kontrola.py` je nehlásí jako chybějící.
 - `citlive_schvaleno`: seznam úryvků textu, které uživatel na webu schválil (např. `["oběsil se ve stodole"]`) –
