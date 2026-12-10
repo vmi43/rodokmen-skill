@@ -29,6 +29,9 @@ Co bývá zajímavé (všechno z jednoho skutečného rodokmenu):
 | Noviny | výstřižek o jmenování, vyznamenání, penzi, parte – přidej obrázek do `dokumenty.json` |
 
 Styl: nadpis `## Krátký a zvědavý`, 2–5 vět, konkrétní data a místa, odkazy na osoby `[Jméno](/osoba/<slug>/)`.
+**Dlouhý nález** (přes ~120 slov) zapiš celý jako další příběh (`data/pribeh_<slug>.md`, níž) a do zajímavostí dej
+jen krátký úvod s odkazem `[Celý příběh](/pribehy/<slug>/)`. Platí to, i když uživatel řekne „dej to do zajímavostí“ –
+myslí tím „na web“, ne tvar; řekni mu, kam to dáváš. Zkrácením by se ztratily doložené údaje.
 Nejlepší 2–4 dej i na úvod webu (`web.json` → `zajimavosti_na_uvodu`).
 Citlivé věci z 20. století (sebevraždy, nemoci, rozvody, nemanželské děti u nedávno žijících) piš jen se souhlasem
 uživatele (`reference/soukromi.md`). `kontrola.py` je hlídá.
