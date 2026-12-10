@@ -819,11 +819,12 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
     (např. `HRA235018400`). Skica pak jde otevřít přímo: `https://ags.cuzk.gov.cz/archiv/openmap.html?typ=skicic&idrastru=<ID>`
     (list otisku `typ=cioc`); načítá se asi 20 s. ID rastru dá i tlačítko `#btn_skicic` v okně obce. Osada často nemá
     vlastní katastr (Polom → k. ú. Lhota u Dobrušky) – hledej podle sousední obce.
-  - **Čtení:** v budově je **červeně číslo popisné** a **černě číslo stavební parcely** (pozemkové parcely mají čísla
-    červená); záměna přečte celou ves obráceně. Při pochybnosti ověř na pár domech: vrstva pozemkového katastru
-    (archiv_spojene_pk) s adresními body RÚIAN ukáže, na které parcele stojí dnešní čp. „N° 35 Příjmení“ u pozemku
-    = patří k domu čp. 35.
-    Žlutá stavba dřevěná, růžová zděná. Popisky bývají vzhůru nohama (výřez otoč o 180°). U měst bývá intravilán prázdný.
+  - **Čtení:** v budově bývá **červeně číslo popisné** a **černě číslo stavební parcely**, na některých skicách naopak –
+    urči to na každé skice znovu (číslo shodné se stavební parcelou originální mapy je parcela, druhé čp.); záměna
+    přečte celou ves obráceně. Červené číslo na originální mapě ani otisku reambulaci neznamená (`prameny.md`).
+    Ověř na pár domech: vrstva pozemkového katastru (archiv_spojene_pk) s adresními body RÚIAN ukáže, na které
+    parcele stojí dnešní čp. „N° 35 Příjmení“ u pozemku = patří k domu čp. 35.
+    Žlutá stavba spalná (dřevo, došky), růžová nespalná (zpravidla zděná). Popisky bývají vzhůru nohama (výřez otoč o 180°). U měst bývá intravilán prázdný.
     Ulož snímkem obrazovky; ostrý výřez vsi dá i `tools/cuzk_archiv.py export` (přes brzdu, jen výřezy vsí pro rodinu, žádné hromadné stahování listů). Na web dej výřez se zakroužkovaným domem (u rodiny mívají staré mapy velký úspěch).
 - **Dnešní adresa domu** podle čísla popisného: RÚIAN (ČÚZK, vrstva AdresniMisto). Pozor, staré centrum mívá od 19. století
   stejná čp., ale předměstí a vesnice čísla přečíslovávaly. Hodí se na „procházku po stopách předků“.
