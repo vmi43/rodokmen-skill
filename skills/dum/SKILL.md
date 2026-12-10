@@ -122,7 +122,7 @@ Soubory projektu a nástroje jsou stejné jako u rodokmenu (`skills/rodokmen/SKI
 navíc `data/domy.py` (`OBEC`, `OBEC_UDALOSTI`, domy `D`, `ISSUES`). Soubory `data/pametnici.md` (co víme od lidí)
 a `data/mapy.json` (staré mapy) šablona zatím nemá, založ je podle potřeby. Nástroje jen pro dům: `cuzk_archiv.py`
 (Archiv ČÚZK: `listy` = které listy stabilního katastru dům pokrývají, `rady`, `mapa` včetně `mapa relief` = stínovaný terén z laserového skenování, `export`, `lms`), `mista.py ruian|okoli|parcely`,
-`pamatky.py` (Památkový katalog NPÚ; `pamatky.py uan "Obec čp"` řekne, zda dům leží na území s archeologickými nálezy), `commons.py` (staré fotky z Wikimedia Commons s licencí; ve městě `--adresa "Ulice 11" --cp N` projde i kategorie ulic a domů), `geolab.py` (vojenská mapování z Geolabu),
+`pamatky.py uan "Obec čp"` (leží dům na území s archeologickými nálezy? Památkový katalog NPÚ sám nástroj neprohledá – robots.txt to Claude zakazuje, katalog prohledá uživatel v prohlížeči, `podminky.md`), `commons.py` (staré fotky z Wikimedia Commons s licencí; ve městě `--adresa "Ulice 11" --cp N` projde i kategorie ulic a domů), `geolab.py` (vojenská mapování z Geolabu),
 `elipsa.py` (označení domu na mapě), `podminky.py <adresa>` (co smí nástroj stáhnout a který obrázek smí na web; hlídá to i `slusne.py`) a `zdravi.py` (kontrola nástrojů
 proti živým portálům; `--rychle`, `--jen cuzk,ruian`). Návody `reference/prameny.md` (kde co hledat podle doby), `reference/texty.md`
 (psaní textů) a `reference/podminky.md`. Nástroje z `prameny.md`, které tu zatím nejsou (`mis.py`, `narp.py`, `veduty.py` …), jsou

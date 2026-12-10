@@ -3,6 +3,8 @@
 
 Soupis obsahuje kulturní památky i objekty, které památkáři jen evidují (kaple, mlýny, domy bez ochrany).
 Když dům v katalogu není, neznamená to, že nemá historickou hodnotu.
+Katalog od listopadu 2026 v robots.txt zakazuje Claude-User celý web (podminky.json): hledání a detail
+skončí hláškou PODMÍNKY a katalog prohledá uživatel v prohlížeči; uan běží (geoportal.npu.cz).
 
 Použití:
   pamatky.py "<obec, část obce nebo ulice>" [číslo]  – objekty (číslo = čp. nebo č. or. v adrese): id | název | adresa | ochrana | anotace

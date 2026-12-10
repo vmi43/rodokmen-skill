@@ -337,11 +337,11 @@
     },
     "pamatkovykatalog.cz": {
       "nazev": "Památkový katalog NPÚ",
-      "dotazy": true,
+      "dotazy": false,
       "obrazky": false,
       "vyrez": "neresi",
-      "proc": "seznam památek je otevřená data CC BY 4.0, web bez robots.txt a bez ověření (8. 11. 2026); fotky jsou na iispp.npu.cz",
-      "jinak": ""
+      "proc": "robots.txt jmenuje Claude-User a zakazuje mu celý web (Disallow: /, ověřeno 10. 12. 2026, i www.pamatkovykatalog.cz); seznam památek je otevřená data CC BY 4.0, fotky jsou na iispp.npu.cz",
+      "jinak": "Katalog (pamatkovykatalog.cz) prohledá uživatel v prohlížeči podle obce nebo čísla domu a pošle ti, co našel (název, katalogové číslo, popis, literaturu). Do výstupu zjištění s citací „NPÚ, Památkový katalog, katalogové číslo …“ a odkaz. Neobcházej to (jiný nástroj, User-Agent, prohlížeč řízený tebou)."
     },
     "geoportal.npu.cz": {
       "nazev": "Geoportál NPÚ (území s archeologickými nálezy)",
@@ -353,18 +353,18 @@
     },
     "iispp.npu.cz": {
       "nazev": "NPÚ – MIS a Carmen (fotky, plány, průzkumy)",
-      "dotazy": true,
+      "dotazy": false,
       "obrazky": false,
       "vyrez": "souhlas",
-      "proc": "fotky a plány jsou dílo NPÚ: zveřejnit jen se smlouvou, web nejvýš 200×300 px nebo s vodoznakem, v tisku licence od 1 500 Kč (badatelský řád a ceník NPÚ, 8. 11. 2026)",
-      "jinak": "Popis a odkaz vypíše pamatky.py detail, fotku si uživatel prohlédne přes odkaz. Carmen (/carmen/) má ochranu proti robotům – hledá uživatel v prohlížeči. Do PDF nebo na web jen odkaz, nebo kopii objednat u NPÚ (k neveřejnému užití).",
+      "proc": "robots.txt jmenuje Claude-User a zakazuje mu celý web (Disallow: /, ověřeno 10. 12. 2026); fotky a plány jsou dílo NPÚ: zveřejnit jen se smlouvou, web nejvýš 200×300 px nebo s vodoznakem, v tisku licence od 1 500 Kč (badatelský řád a ceník NPÚ, 8. 11. 2026)",
+      "jinak": "MIS (iispp.npu.cz/vyhledavani) i Carmen prohledá uživatel v prohlížeči a pošle ti, co našel. Do PDF nebo na web jen odkaz, nebo kopii objednat u NPÚ (k neveřejnému užití). Neobcházej to.",
       "vyjimky": [
         {
           "obsahuje": "/carmen/",
           "dotazy": false,
           "obrazky": false,
           "proc": "Carmen přesměruje na ověření proti robotům (/carmen/challenge, 8. 11. 2026)",
-          "jinak": "Uživatel otevře odkaz Carmen z pamatky.py detail v prohlížeči a pošle ti, co našel. Kopii průzkumu nebo plánu objedná u NPÚ (gnr.sbirkaplanu@npu.cz)."
+          "jinak": "Uživatel otevře Carmen v prohlížeči a pošle ti, co našel. Kopii průzkumu nebo plánu objedná u NPÚ (gnr.sbirkaplanu@npu.cz)."
         }
       ]
     },

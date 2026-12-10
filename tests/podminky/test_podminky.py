@@ -34,6 +34,16 @@ class PodminkyTest(unittest.TestCase):
             self.assertIsInstance(x["dotazy"], bool, host)
             self.assertIsInstance(x["obrazky"], bool, host)
 
+    def test_npu_katalog_a_mis_zakazane_uan_ne(self):
+        # robots.txt pamatkovykatalog.cz i iispp.npu.cz jmenuje Claude-User: Disallow: / (ověřeno 10. 12. 2026)
+        for url in ("https://pamatkovykatalog.cz/api/soupis", "https://www.pamatkovykatalog.cz/x-1",
+                    "https://iispp.npu.cz/vyhledavani"):
+            with self.assertRaises(podminky.Zakazano, msg=url) as e:
+                podminky.zkontroluj_stahovani(url, "dotaz")
+            self.assertIn("PODMÍNKY", str(e.exception))
+        podminky.zkontroluj_stahovani(
+            "https://geoportal.npu.cz/arcgis/rest/services/Tematicke/CP_UAN/MapServer/0/query", "dotaz")
+
     def test_zakazany_portal_zastavi_slusne(self):
         with self.assertRaises(podminky.Zakazano) as e:
             podminky.zkontroluj_stahovani("digi.ceskearchivy.cz", "dotaz")
