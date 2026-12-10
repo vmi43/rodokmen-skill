@@ -15,7 +15,8 @@ Použití (z kořene projektu):
                 https://images.soalitomerice.cz/ximage/matriky/zoomify/cz/archives/CZ-214000010/NAD-<číslo>/dao/images/<složka>/<uuid>.jpg
                 nebo sčítací operáty (reference/scitani.md):
                 https://images.soalitomerice.cz/ximage/operaty/zoomify/cz/archives/CZ-224106010/operaty/dao/images/<složka>/<uuid>.jpg
-    zmenseni  = 0 plné rozlišení (na čtení a výřez), 1 poloviční (na orientaci), 2 čtvrtinové
+    zmenseni  = 0 plné rozlišení (na čtení a výřez), 1 poloviční (na orientaci), 2 čtvrtinové, každé další půlí;
+                větší než počet úrovní knihy = nejmenší náhled (1 dlaždice)
 POZOR: aplikace digi.soalitomerice.cz po ~100 rychlých požadavcích zablokuje přístup na 30 minut. Prohlížečem jen
 najdi knihu a cestu k obrázkům, snímky pak stahuj tímto nástrojem po jednom.
 """
@@ -63,6 +64,22 @@ def get(url):
     raise err
 
 
+def urovne(W, H, T):
+    """Rozměry úrovní Zoomify od nejmenší (jedna dlaždice) po plné rozlišení."""
+    dims, w, h = [], W, H
+    while True:
+        dims.append((w, h))
+        if w <= T and h <= T:
+            return dims[::-1]
+        w, h = (w + 1) // 2, (h + 1) // 2
+
+
+def uroven(dims, red):
+    """Index úrovně pro zmenšení red; větší zmenšení, než kniha má, dá nejmenší náhled.
+    Záporný index by vzal plné rozlišení se špatnými čísly dlaždic."""
+    return max(0, len(dims) - 1 - red)
+
+
 def main():
     if len(sys.argv) != 4:
         sys.exit(__doc__)
@@ -77,15 +94,9 @@ def main():
     MAGICK = magick()
     x = get(base + "/ImageProperties.xml").decode()
     W, H, T = (int(re.search(fr'{k}="(\d+)"', x).group(1)) for k in ("WIDTH", "HEIGHT", "TILESIZE"))
-    dims, w, h = [], W, H   # úrovně Zoomify od nejmenší po plné rozlišení
-    while True:
-        dims.append((w, h))
-        if w <= T and h <= T:
-            break
-        w, h = (w + 1) // 2, (h + 1) // 2
-    dims = dims[::-1]
+    dims = urovne(W, H, T)
     counts = [math.ceil(a / T) * math.ceil(b / T) for a, b in dims]
-    L = len(dims) - 1 - red
+    L = uroven(dims, red)
     w, h = dims[L]
     nx, ny = math.ceil(w / T), math.ceil(h / T)
     start = sum(counts[:L])
