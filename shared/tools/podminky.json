@@ -78,7 +78,15 @@
       "obrazky": false,
       "vyrez": "souhlas",
       "proc": "stránku knihy a snímky chrání ověření ALTCHA; zveřejnit a dál využívat jen s písemným souhlasem",
-      "jinak": "Hledání knih smí skript (adresa v reference/portaly.md, MZA Brno). Stránku knihy otevře uživatel v prohlížeči, ověření vyřeší sám a snímek uloží do pracovni/ nebo pošle snímek obrazovky; ty ho přečteš."
+      "jinak": "Hledání knih smí skript (adresa v reference/portaly.md, MZA Brno). Stránku knihy otevře uživatel v prohlížeči, ověření vyřeší sám a snímek uloží do pracovni/ nebo pošle snímek obrazovky; ty ho přečteš.",
+      "vyjimky": [
+        {
+          "obsahuje": "/aron",
+          "nazev": "MZA Brno (ARON: pozemkové knihy, katastry, mapy a plány)",
+          "proc": "Podmínky použití aplikace ARON (www.mza.cz/aplikace/podminky-pouziti-aplikace-aron/, zveřejněné 20. 5. 2024, ověřeno 10. 12. 2026): stránky jen k prohlížení, digitalizáty nepublikovat jakýmkoli způsobem bez písemného souhlasu vlastníka archiválií; souhlas přes kontakty archivu (badatelna@mza.cz)",
+          "jinak": "ARON otevře uživatel v prohlížeči a snímek uloží do pracovni/ nebo pošle snímek obrazovky; ty ho přečteš. Do výstupu přepis, překlad, citace (archiv, fond, inv. č. nebo signatura) a odkaz na záznam v ARON, obrázek jen se souhlasem MZA."
+        }
+      ]
     },
     "portal.nacr.cz": {
       "nazev": "Národní archivní portál (evidence fondů)",
