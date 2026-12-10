@@ -113,7 +113,7 @@ Rozdělaná práce, která se dokončuje jako první (před blokem o 0.10.3 vý�
 
 **Zbývající položky** (skupina 1 z rozboru níž, každou s testem; podklad je upstreamový patch z compare API `5c1715b...master` repozitáře `vzoha/dejiny-domu-skill`, v sandboxu `curl` s `allowed_domains` `api.github.com` a `raw.githubusercontent.com`):
 - **Odkazy v `podminky.py` a `platnost.py`: hotovo 2026-12-10** (`decisions.md`, „… skupina 1: odkazy v `platnost.py` a `podminky.py`“; testy `tests/podminky/*` 18/18 sad, `tests/kontrola/*` 4/4, `test_export_domy.py` 13/13).
-- **`mista.py ruian`:** nenajde dům s evidenčním číslem („Osada ev. 7“) a „Dlouhá 12“ nenajde dům „Dlouhá 12/3“. Převzít z `38799c8` a `0f4aab7`. Adresu `ags.cuzk.cz` → `ags.cuzk.gov.cz` neměnit bez ověření (skupina 2).
+- **`mista.py ruian`: hotovo 2026-12-10** (`decisions.md`, „… skupina 1: `mista.py ruian`“; živě proti RÚIAN neověřeno). Adresu `ags.cuzk.cz` → `ags.cuzk.gov.cz` neměnit bez ověření (skupina 2).
 - **`soal_zoomify.py`:** při zmenšení větším než počet úrovní knihy vezme záporný index úrovně (plné rozlišení se špatnými dlaždicemi). Převzít opravu `urovne`/`uroven` s `tests/test_soal_zoomify.py` (`9325e8b`).
 - **`kramerius.py`:** filtr roku nebere pole `rok` (čísla periodik, `97c6c36`); `text()` čte OCR z ČDK jako UTF-8 místo UTF-16 a ne přímo z NK (`1914b44`, `ad26a5e`); štítek „covid“ (~ř. 59) se hlásí jako DNNT a veřejné kopie (~ř. 71–76) se určují podle `accessibility` místo licence (`9c1bbbc`). Převzít jen opravy, ne nové knihovny a příkazy (skupina 4).
 - **Neplatný YAML** ve front matter `skills/dum/SKILL.md` i `skills/rodokmen/SKILL.md` (dvojtečka v „Spouštěcí fráze:“ v description, `yaml.safe_load` selže); oprava podle `ac89fbc`, ideálně s testem, který front matter parsuje.
@@ -128,7 +128,7 @@ Rozdělaná práce, která se dokončuje jako první (před blokem o 0.10.3 vý�
 
 **Rozhodnuté v běhu:** uživatel 2026-12-10 zvolil začít skupinou 1 jako vydání 0.10.4 a pokračovat v nové session; ostatní skupiny čekají na rozhodnutí (sekce níž).
 
-**Jak pokračovat:** další položka je „`mista.py ruian`“. Po jedné dál v pořadí výš, každou s testem (`tests/podminky/*.py`, `tests/kontrola/`, `tests/web/test_export_domy.py shared`). Po vydání 0.10.4 blok smaž a v sekci rozboru níž označ skupinu 1 za hotovou; pak se zeptej na skupinu 2.
+**Jak pokračovat:** další položka je „`soal_zoomify.py`“. Po jedné dál v pořadí výš, každou s testem (`tests/podminky/*.py`, `tests/kontrola/`, `tests/web/test_export_domy.py shared`). Po vydání 0.10.4 blok smaž a v sekci rozboru níž označ skupinu 1 za hotovou; pak se zeptej na skupinu 2.
 
 ## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c (0.18.0): rozbor hotový 2026-12-10, čeká na výběr skupin
 

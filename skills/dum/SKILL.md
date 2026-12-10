@@ -57,7 +57,8 @@ Cíl: vytěžit všechno, co uživatel má, než sáhneš do archivů.
 - Zapiš: `data/pametnici.md` (kdo co řekl), události do `domy.py` se stavem `fam`, literaturu se stavem `lit` a `zdroj`.
 - **Dnešní stav:** parcela a k. ú. (nahlizenidokn.cuzk.cz, ručně), poloha domu z mapy; osada často patří k jiné obci,
   než uživatel čeká. Hned na začátku pusť `python3 -I tools/mista.py ruian "Osada čp"` (dnešní adresa, obec, parcela, k. ú.,
-  poloha; ve městě `"Ulice čp/čo"`, obec za čárkou zúží výběr). `mista.py okoli "Osada čp"` vypíše dnešní adresy sousedů,
+  poloha; ve městě `"Ulice čp/čo"`, u chaty `"Osada ev. 7"`, obec za čárkou zúží výběr).
+  `mista.py okoli "Osada čp"` vypíše dnešní adresy sousedů,
   `mista.py parcely "Osada čp"` dnešní stavební parcely (čísla pro hledání domu na staré mapě).
   Staré mapy a letecké snímky, které uživatel má, zapiš s rokem a zdrojem.
 
