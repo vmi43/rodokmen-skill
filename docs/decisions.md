@@ -800,3 +800,11 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Převzato beze změny (uživatel: „Převzít jak je“):** `scripts/uklid.mjs` a `"uklid"` v `package.json` šablony webu. Smaže `dist/` a `*.jpg` v `public/img` a `public/zdroje` (prázdnou složku i se složkou); jiné soubory v `public/` nechá. Obrázky nesmaže vůbec, když k některému chybí originál ve `vyrezy/` nebo `zdroje/` (nepřipojený disk) – pak by je `npm run data` neobnovil. Náš export kopíruje do stejných složek a chybějící soubor při dalším `npm run data` vytvoří znovu (i se zvýrazněním z `zvyrazneni.json`), takže skript sedí. Řádek v tabulce příkazů ve `web.md`.
 - **Do existujících projektů** se dostane aktualizací šablony webu (`novy_projekt.py` prochází celou `template/web`).
 - **Test:** nový `tests/web/test_uklid.py` 6/6 (případy z upstreamového `TestUklid` a navíc běh na už uklizeném webu), proti `HEAD` 1/6.
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 4: odkazy v časové ose (2026-12-11)
+
+- **Převzato (uživatel zvolil bod 6 před vydáním 0.10.4):** `zdroj` události v časové ose obce i domu smí obsahovat odkaz `[text](https://…)`, na webu se zobrazí jako klikací (nová karta, `rel="noopener"`). Jen `http`/`https`: `javascript:`, `data:`, relativní adresy i adresy s mezerou zůstanou doslova jako text, takže z dat nejde na stránku nic jiného než odkaz. Text vypisuje Astro escapovaně jako dosud.
+- **Odchylka od upstreamu:** funkce `odkazyVTextu` není v `data.js`, ale v novém `src/lib/odkazy.js` bez importů (stejně jako `menu.js` u `menu.popisky`), aby šla testovat čistým `node` bez sestavení Astra. Navíc snese `null`/`undefined`.
+- **Vědomě bez:** adresa se závorkou (např. Wikipedie `…_(obec)`) se useknutá nerozpozná a zůstane textem – stejně jako upstream; odkazy v jiných polích (popisky starých map řeší bod 7 skupiny 4). Kontrola dostupnosti odkazů v `kontrola.py` se nepřidává.
+- **Dokumentace:** komentář u `OBEC_UDALOSTI` v šabloně `shared/template/dum/data/domy.py` (upstream to má v `reference/data.md`, který nemáme).
+- **Test:** nový `tests/web/test_odkazy_casova_osa.py` 9/9, proti `HEAD` 0/9. Vzhled odkazu na sestaveném webu neověřen (`npm` v sandboxu nejde).
