@@ -4,7 +4,8 @@ Jen funkce, nic nespouští. Každá vrací text chyby, nebo None, když je hodn
 
 Původ: převzato z tools/platnost.py projektu dejiny-domu-skill (https://github.com/vzoha/dejiny-domu-skill),
 commit bda6028bae08307727a4449931497c9f163ea691. Vynecháno: kontroly kalendářních dat (`nemozna_data`,
-`obracene_rozpeti`, `obraceny_interval`; kontrola.py má vlastní).
+`obracene_rozpeti`, `obraceny_interval`; kontrola.py má vlastní). Z eb7e19c: `tvar_odkazu` a cizí server
+v `chyba_odkazu` (upstream #62; bez `chyba_adresy_menu`, menu.navic nepřebíráme).
 """
 
 import math, os, re, unicodedata
@@ -52,10 +53,21 @@ def chyby_vyhrad(x):
     return chyby, upozorneni
 
 
+def tvar_odkazu(url):
+    """Adresa tak, jak ji čte prohlížeč, než ji rozloží: bez mezer na krajích, bez tabulátorů a konců řádků uvnitř
+    a se zpětným lomítkem jako lomítkem. „/\\cizi.cz“ i „/<tab>/cizi.cz“ jsou pro prohlížeč „//cizi.cz“, tedy cizí server."""
+    return re.sub(r"[\t\n\r]", "", str(url or "").strip()).replace("\\", "/")
+
+
 def chyba_odkazu(url):
-    """Odkaz na webu smí vést jen na http(s) nebo na stránku webu. javascript:, data: ap. by se po kliknutí spustily."""
-    if url and not BEZPECNY_ODKAZ.match(str(url).strip()):
-        return f"odkaz {str(url)[:60]!r} nevede na http(s):// ani na stránku webu (/…)"
+    """Odkaz na webu smí vést jen na http(s), na stránku webu (/…) nebo na kotvu (#…); javascript:, data: ap. by se
+    po kliknutí spustily."""
+    tvar = tvar_odkazu(url)   # prázdný odkaz (i jen mezery) web nevykreslí
+    if tvar and not BEZPECNY_ODKAZ.match(tvar):
+        u = str(url).strip()
+        if tvar.startswith("//"):
+            return f"odkaz {u[:60]!r} vede na cizí server (prohlížeč ho čte jako {tvar[:60]!r}) – napiš celou adresu https://…"
+        return f"odkaz {u[:60]!r} nevede na http(s)://, na stránku webu (/…) ani na kotvu (#…)"
     return None
 
 
