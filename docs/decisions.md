@@ -808,3 +808,11 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Vědomě bez:** adresa se závorkou (např. Wikipedie `…_(obec)`) se useknutá nerozpozná a zůstane textem – stejně jako upstream; odkazy v jiných polích (popisky starých map řeší bod 7 skupiny 4). Kontrola dostupnosti odkazů v `kontrola.py` se nepřidává.
 - **Dokumentace:** komentář u `OBEC_UDALOSTI` v šabloně `shared/template/dum/data/domy.py` (upstream to má v `reference/data.md`, který nemáme).
 - **Test:** nový `tests/web/test_odkazy_casova_osa.py` 9/9, proti `HEAD` 0/9. Vzhled odkazu na sestaveném webu neověřen (`npm` v sandboxu nejde).
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 4: staré mapy s odkazem na originál (2026-12-11)
+
+- **Převzato celé (uživatel: „Odkazy i velikost“):** na stránce `/mapy/` pod každou mapou odkaz „Plné rozlišení“ (obrázek ze `zdroje/`, když je, jinak výřez) a s vyplněným `url` v `data/mapy.json` „Originál u zdroje“; „Zdroj:“ zůstává prostým textem (dřív byl sám odkazem na `url`, což čtenář nepoznal). V porovnávači odkaz „originál“ u obou vybraných map, který skript při změně výběru přepne nebo skryje. Navíc z téhož diffu: porovnávač se omezí šířkou podle poměru stran první mapy (`--ar`), aby se i s lištou a názvy vešel na výšku okna; vedle sebe (`cmp-2`) dvojnásobek. Úvodní věta stránky změněna z „Kliknutím mapu zvětšíte“ na odkaz pod mapou.
+- **Nepřevzato z téhož diffu:** úvodní věta podle `pojmy` (skupina 6). Přímý odkaz na list v Archivu ČÚZK (`openmap.html?typ=…&idrastru=…`) vyrábí upstream v `cuzk_archiv.py` – bod 11 skupiny 4; do té doby `url` vyplňuje uživatel.
+- **Dokumentace:** řádek `/mapy/` ve `web.md`.
+- **Test:** nový `tests/web/test_mapy_odkazy.py` 12/12 (kontroluje zdroj stránky a stylu, Astro bez `npm` nesestavíš), proti `HEAD` 1/12. Vzhled ověřen ve vestavěném prohlížeči na statické stránce s naším CSS (1280 × 800: porovnávač 715 px vysoký, přepínání odkazu „originál“ funguje); sestavením Astra ne.
+
