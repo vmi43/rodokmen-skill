@@ -337,6 +337,8 @@ def main():
         if not z.get("odkaz") and not (sv or {}).get("url") and not (sv and not sv.get("portal")):
             # svazek bez „portal“ = doklad od rodiny nebo z badatelny, online odkaz nemá
             warn.append(f"zápis {k}: chybí odkaz na snímek (pole 'odkaz')")
+        if z.get("svazek") and not z.get("snimek"):
+            warn.append(f"zápis {k}: chybí číslo snímku (pole 'snimek') – bez něj se zápis ve svazku znovu nenajde")
         if not os.path.exists(os.path.join(ROOT, "vyrezy", k + ".jpg")):
             warn.append(f"zápis {k}: chybí výřez vyrezy/{k}.jpg")
         else:

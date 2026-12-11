@@ -816,3 +816,11 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Dokumentace:** řádek `/mapy/` ve `web.md`.
 - **Test:** nový `tests/web/test_mapy_odkazy.py` 12/12 (kontroluje zdroj stránky a stylu, Astro bez `npm` nesestavíš), proti `HEAD` 1/12. Vzhled ověřen ve vestavěném prohlížeči na statické stránce s naším CSS (1280 × 800: porovnávač 715 px vysoký, přepínání odkazu „originál“ funguje); sestavením Astra ne.
 
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 4: upozornění na zápis bez čísla snímku (2026-12-11)
+
+- **Převzato jako upstream (uživatel: „Každý zápis se svazkem“):** `kontrola.py` upozorní u zápisu, který má `svazek` a nemá `snimek` – bez čísla snímku se zápis ve svazku znovu nenajde. Je to upozornění, ne chyba. Vymyšlené zápisy ukázky (`ukazka: true`) se nehlásí jako dosud u všech kontrol snímku.
+- **Zavržená varianta:** hlásit jen u svazků s `portal` (doklad od rodiny nebo z badatelny číslo snímku z portálu nemá). Uživatel zvolil jednotné pravidlo jako upstream.
+- **Nepřevzato z téhož diffu:** `bez_obrazku` (zápis záměrně bez výřezu kvůli DNNT) – není v seznamu skupiny 4; zbylá tři upozornění jsou další položky bodu 8.
+- **Dokumentace:** řádek `snimek` v `zaznamy.json` v `shared/reference/data.md`.
+- **Test:** nový `tests/kontrola/test_snimek.py` 5/5, proti `HEAD` 3/5 (selžou oba nové případy). Ostatní `tests/kontrola/*` beze změny projdou; ukázkový projekt (`novy_projekt.py --ukazka --dum`) nové upozornění nehlásí.
