@@ -824,3 +824,10 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Nepřevzato z téhož diffu:** `bez_obrazku` (zápis záměrně bez výřezu kvůli DNNT) – není v seznamu skupiny 4; zbylá tři upozornění jsou další položky bodu 8.
 - **Dokumentace:** řádek `snimek` v `zaznamy.json` v `shared/reference/data.md`.
 - **Test:** nový `tests/kontrola/test_snimek.py` 5/5, proti `HEAD` 3/5 (selžou oba nové případy). Ostatní `tests/kontrola/*` beze změny projdou; ukázkový projekt (`novy_projekt.py --ukazka --dum`) nové upozornění nehlásí.
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 4: svazky se stejným odkazem (2026-12-11)
+
+- **Převzato jako upstream (uživatel: „Převzít jako upstream“):** `kontrola.py` upozorní, když dva svazky v `svazky.json` vedou na tutéž konkrétní knihu („je to opravdu jedna kniha?“) – typicky snímky z jiné knihy, než byla otevřená, dostaly její odkaz. Za konkrétní knihu se považuje adresa s UUID nebo s číslem o 3+ číslicích; úvodní stránka portálu společná víc svazkům (v ukázce 45 svazků s `https://aron.vychodoceskearchivy.cz`) se nehlásí. Lomítko na konci se nepočítá.
+- **Z téže smyčky upstreamu:** nebezpečný `url` svazku (`platnost.chyba_odkazu`) je v `kontrola.py` chyba. Export domu ho odmítal už dřív (`domy_web.chyby_dat`), kontrola ho dosud nehlásila. Bez `platnost.py` vedle kontroly (samostatná kopie v testech) se odkaz neposuzuje.
+- **Nepřevzato:** `licence_url` svazku – naše svazky to pole nemají.
+- **Test:** nový `tests/kontrola/test_svazky_odkaz.py` 7/7, proti `HEAD` 4/7. Ostatní `tests/kontrola/*` projdou; ukázkový projekt nic nového nehlásí.

@@ -547,6 +547,16 @@ def main():
         import platnost
     except ImportError:   # kontrola zkopírovaná samostatně (testy) – bez platnost.py tuto kontrolu přeskoč
         platnost = None
+    podle_url = {}
+    for k, sv in svazky.items():
+        url = str((sv or {}).get("url") or "") if isinstance(sv, dict) else ""
+        if platnost and (c := platnost.chyba_odkazu(url)):   # jde na web jako odkaz (export ho odmítne)
+            err.append(f"svazek {k}: url: {c}")
+        if re.search(r"\d{3,}|[0-9a-f]{8}-", url):   # odkaz na konkrétní knihu, ne úvod portálu
+            podle_url.setdefault(url.rstrip("/"), []).append(k)
+    for url, ks in podle_url.items():
+        if len(ks) > 1:   # snímky z jiné knihy, než byla otevřená, dostanou její odkaz
+            warn.append(f"svazky {', '.join(ks)} mají stejný odkaz {url} – je to opravdu jedna kniha?")
     for d in (x for x in (jload("dokumenty.json", []) if platnost else []) if isinstance(x, dict)):   # odkazy v údajích o snímku (reference/data.md)
         for c in platnost.udaje_snimku(d)[1]:
             warn.append(f"dokument {d.get('img')}: {c} – export ho vynechá (oprav na https://…)")
