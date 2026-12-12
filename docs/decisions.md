@@ -831,3 +831,11 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Z téže smyčky upstreamu:** nebezpečný `url` svazku (`platnost.chyba_odkazu`) je v `kontrola.py` chyba. Export domu ho odmítal už dřív (`domy_web.chyby_dat`), kontrola ho dosud nehlásila. Bez `platnost.py` vedle kontroly (samostatná kopie v testech) se odkaz neposuzuje.
 - **Nepřevzato:** `licence_url` svazku – naše svazky to pole nemají.
 - **Test:** nový `tests/kontrola/test_svazky_odkaz.py` 7/7, proti `HEAD` 4/7. Ostatní `tests/kontrola/*` projdou; ukázkový projekt nic nového nehlásí.
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 4: pracovní poznámky v textech webu (2026-12-11)
+
+- **Převzato a rozšířeno (uživatel: „Jako upstream + osoby“):** `kontrola.py` upozorní na stopy práce v textech, které jdou na web – cesty projektu (`pracovni/`, `zdroje/`, `vyrezy/`, `tools/`, `data/`, `~/`, `/home/`), názvy souborů `.py` a `.json` a „na web ne…“. Komentáře `<!-- … -->` a webové adresy se nehlásí. Prochází `pribeh.md`, `pribeh_*.md`, `research_log.md` (na webu Deník), `archivni_dotazy.md`, `zajimavosti.md` a poznámky domů, držitelů, obyvatel a událostí (jako upstream); navíc fakta a poznámky osob a text bočních příbuzných z `osoby.py`, které rodokmen ukazuje na webu a upstream nezná.
+- **Nepřevzato:** `novinky.md` – náš export ho nezná.
+- **Zvážené riziko:** deník s názvem nástroje („přes `aron_search.py`“) bude hlásit; je to záměr – na webu čtenáři nic neřekne a dá se dát do `<!-- … -->`.
+- **Dokumentace:** věta u poznámek pro Clauda v `shared/reference/data.md`.
+- **Test:** nový `tests/kontrola/test_pracovni_stopy.py` 9/9, proti `HEAD` 2/9. Ostatní `tests/kontrola/*` projdou; ukázky `--ukazka` i `--ukazka --dum` nic nehlásí.

@@ -130,7 +130,9 @@ Viz `web.md`.
 - `zajimavosti.md` – `## Nadpis` + text, odkazy `[Jméno](/osoba/<slug>/)`.
 - `pribeh.md` – „Příběh <hlavního rodu>“: frontmatter `title`, `lead` + kapitoly `##`; když soubor neexistuje,
   položka menu se skryje. Jak psát: `pribehy.md`.
-- Poznámky pro Clauda v markdownu piš jako `<!-- … -->` – na web nejdou.
+- Poznámky pro Clauda v markdownu piš jako `<!-- … -->` – na web nejdou. V `osoby.py` a `domy.py` patří do komentáře `#`.
+  Cesty projektu (`data/`, `zdroje/`, `~/`), názvy souborů `.py` a `.json` a „na web ne…“ v textech webu, faktech osob
+  a poznámkách domů hlásí `kontrola.py` jako pracovní poznámku – čtenáři nic neřeknou.
 - `archivni_dotazy.md`, `udaje_od_rodiny.md` – volný text.
 
 ## Import rodinného stromu (Fáze 1)

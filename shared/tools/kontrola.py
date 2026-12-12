@@ -169,6 +169,42 @@ def kontrola_knih(svazky):
     return out
 
 
+# Stopy práce, které čtenáři webu nic neřeknou: cesty projektu, skripty a soubory dat, poznámka „na web ne…“.
+# Původ: kontrola.py z vzoha/dejiny-domu-skill (eb7e19c); u nás navíc osoby a boční příbuzní z osoby.py.
+PRACOVNI_STOPA = re.compile(r"(?<![\w/.])(?:pracovni|zdroje|vyrezy|tools|data)/|~/|/home/|\b[\w-]+\.(?:py|json)\b|\bna web ne\w*",
+                            re.I)
+
+
+def pracovni_stopy(text):
+    """Pracovní poznámky v textu, který jde na web (mimo <!-- … --> a mimo webové adresy)."""
+    text = re.sub(r"https?://\S+", "", re.sub(r"<!--.*?-->", "", str(text or ""), flags=re.S))
+    return sorted({m.group(0) for m in PRACOVNI_STOPA.finditer(text)})
+
+
+def texty_webu(P, SIDE, D):
+    """(kde, text) všeho, co export dá na web jako text: příběhy, deník, archivní dotazy, zajímavosti, fakta
+    a poznámky osob a bočních příbuzných, poznámky domů, držitelů, obyvatel a událostí."""
+    pribehy = sorted(fn for fn in (os.listdir(DATA) if os.path.isdir(DATA) else ())
+                     if re.fullmatch(r"pribeh(_[a-z0-9-]+)?\.md", fn))
+    for fn in pribehy + ["research_log.md", "archivni_dotazy.md", "zajimavosti.md"]:
+        if os.path.exists(os.path.join(DATA, fn)):
+            yield fn, open(os.path.join(DATA, fn), encoding="utf-8-sig").read()
+    for k, p in P.items():
+        if isinstance(p, dict):
+            yield f"osoby.py osoba {k}", " ".join(map(str, p.get("f", []))) + " " + str(p.get("note") or "")
+    for s in SIDE:
+        if isinstance(s, dict):
+            yield f"osoby.py boční příbuzný {s.get('n')}", s.get("t", "")
+    for cp, d in D.items():
+        if not isinstance(d, dict):
+            continue
+        yield f"domy.py dům {cp}", d.get("note", "")
+        for pole in ("drzitele", "obyvatele", "udalosti"):
+            for x in d.get(pole, []):
+                if isinstance(x, dict):
+                    yield f"domy.py dům {cp} {pole} {x.get('n') or x.get('rok') or ''}".rstrip(), x.get("note", "")
+
+
 def tvary_jmena(jmeno):
     """1. a 2. pád křestního jména (Jan → jan, jana; Anna → anny; Marie → marie) – stačí na hrubé porovnání."""
     j = jmeno.lower()
@@ -626,6 +662,11 @@ def main():
         if n >= 6:
             warn.append(f"rod {jmeno} má už {n} generací – je čas napsat příběh rodu "
                         f"(data/pribeh.md, reference/pribehy.md); koncept nejdřív ukaž uživateli v chatu")
+
+    for kde, text in texty_webu(P, SIDE, domy.get("D", {})):
+        if stopy := pracovni_stopy(text):
+            warn.append(f"{kde}: pracovní poznámka na webu ({', '.join(stopy[:3])}) – čtenáři nepomůže; přepiš ji, nebo dej "
+                        f"do <!-- … --> (v osoby.py a domy.py do komentáře #), reference/data.md")
 
     for rel, jmeno in chybejici_nastroje():
         warn.append(f"{rel} zmiňuje {jmeno}, ale v tools/ ani data/ není (přejmenovaný nebo odstraněný nástroj? "
