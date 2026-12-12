@@ -839,3 +839,10 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Zvážené riziko:** deník s názvem nástroje („přes `aron_search.py`“) bude hlásit; je to záměr – na webu čtenáři nic neřekne a dá se dát do `<!-- … -->`.
 - **Dokumentace:** věta u poznámek pro Clauda v `shared/reference/data.md`.
 - **Test:** nový `tests/kontrola/test_pracovni_stopy.py` 9/9, proti `HEAD` 2/9. Ostatní `tests/kontrola/*` projdou; ukázky `--ukazka` i `--ukazka --dum` nic nehlásí.
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 4: soukromí obyvatel domů (2026-12-12)
+
+- **Převzata koncová verze (uživatel: „Převzít koncovou verzi“):** `kontrola.py` hlásí `SOUKROMÍ` u obyvatele domu narozeného v posledních ~100 letech, který má vyplněné údaje (`f`) – možná žije, nebo žijí jeho děti. Rok narození se bere z faktu začínajícího „*“, jinak nejmenší rok z `y` a faktů. Kdo zemřel před 30+ lety a narození uvedené nemá, se nehlásí (úmrtní zápis je po 30 letech veřejný, `matriky.md`; `y` bez „*“ nemusí být narození).
+- **Cesta:** v seznamu skupiny 4 to vypadalo jako úprava stávající kontroly, ale u nás obyvatele domů na soukromí nehlídalo nic kromě citlivých slov (`CITLIVÉ`); upstreamovou základní verzi z `5c1715b` jsme při odvození skillu nepřevzali. Převzata tedy rovnou koncová verze.
+- **Dokumentace:** odstavec v `shared/reference/soukromi.md`, *Před zveřejněním webu*.
+- **Test:** nový `tests/kontrola/test_soukromi_domu.py` 7/7 (roky počítané od dneška), proti `HEAD` 4/7. Ostatní `tests/kontrola/*` a `test_export_domy.py` 26/26 projdou; ukázka `--ukazka --dum` nic nehlásí.

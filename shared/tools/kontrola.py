@@ -47,6 +47,27 @@ def _rok(x):
     return int(m.group(1)) if m else None
 
 
+def soukromi_obyvatele(o):
+    """Obyvatel posledních ~100 let s podrobnostmi (`f`) je možná žijící, nebo jeho děti ano (reference/soukromi.md).
+    Kdo zemřel před 30+ lety a narození uvedené nemá, se nehlásí: úmrtní zápis je po 30 letech veřejný
+    (reference/matriky.md) a `y` bez „*“ nemusí být rok narození. Původ: kontrola.py z vzoha/dejiny-domu-skill (eb7e19c)."""
+    fakta = [str(x) for x in (o.get("f") or []) if x]
+    if not fakta:
+        return None
+    rok, dnes = re.compile(r"\b(1[89]\d\d|20\d\d)\b"), datetime.date.today().year
+    hranice = dnes - 100
+
+    def rok_faktu(znak):
+        return next((int(m.group(1)) for x in fakta if x.strip().startswith(znak) and (m := rok.search(x))), None)
+    narozen, zemrel = rok_faktu("*"), rok_faktu("†")
+    if narozen is None and zemrel is not None and zemrel <= dnes - 30:
+        return None
+    roky = [narozen] if narozen else [int(y) for y in rok.findall(str(o.get("y", "")) + " " + " ".join(fakta))]
+    if roky and min(roky) >= hranice:
+        return f"narozen(a) po {hranice} a má podrobnosti – žijící lidé jen se souhlasem (reference/soukromi.md)"
+    return None
+
+
 def kontrola_domu(ns, P, keys):
     """Kontrola data/domy.py (skill rodokmen:dum): (chyby, upozornění, citované zápisy).
     Pole `os` u držitele a obyvatele je číslo osoby v data/osoby.py a musí tam existovat."""
@@ -109,6 +130,8 @@ def kontrola_domu(ns, P, keys):
             roky = [int(y) for y in re.findall(r"\d{4}", str(o.get("y", "")))]
             if len(roky) >= 2 and roky[0] > roky[-1]:
                 err.append(f"dům {cp}, obyvatel {o.get('n')}: roky {o['y']} jsou pozpátku")
+            if c := soukromi_obyvatele(o):
+                warn.append(f"SOUKROMÍ (dům {cp}, {o.get('n')}): {c}")
         if d.get("lat") is None and d.get("lon") is None:
             warn.append(f"dům {cp}: nemá polohu (tools/mista.py ruian \"Osada {cp}\" nebo z mapy, zapiš lat/lon)")
         else:
