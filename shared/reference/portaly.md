@@ -292,7 +292,10 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   Složka v cestě (`…/images/0046/…`, `…/NAD-856/dao/images/0701/…`) se liší mezi knihami i uvnitř jedné knihy –
   adresu nikdy neskládej, vždy celou z výstupu.
 - Snímky stahuj nástrojem: `python3 -I tools/soal_zoomify.py "<celá adresa>" 0 pracovni/x.jpg` (0 = plné rozlišení,
-  1 = poloviční, 2 = čtvrtinové na orientaci). Obrázkový server images.soalitomerice.cz neomezuje a cookies nepotřebuje.
+  1 = poloviční, 2 = čtvrtinové na orientaci). Obrázkový server images.soalitomerice.cz cookies nepotřebuje.
+- **Obrázkový server omezuje:** při rychlém stahování vrací HTTP 429 (27.–28. 11. 2026 podle upstreamu dejiny-domu-skill,
+  odeznělo za 5–25 min). Brzda proto pouští 2 dlaždice za s a nejvýš 150 za 10 min, pak nástroj sám počká (hlásí to);
+  celá stránka v plném rozlišení má ~140 dlaždic. Na orientaci ve svazku stahuj zmenšení `1` nebo `2`, dávku pusť na pozadí.
 - **POZOR na blokaci aplikace** (obrázky ne): přijde už po 25–100 rychlých krocích (listování výsledky, Zpět, rychlé
   `fetch`). Ohlásí ji stránka „!“ s **HTTP 200** (asi 116 bajtů) – kontroluj obsah, ne stavový kód. Dotazy jen postupně
   (žádné `Promise.all`), pauza aspoň 3 s, vždy jen jedna smyčka; po blokaci 35 minut nic (další pokusy ji prodlužují).

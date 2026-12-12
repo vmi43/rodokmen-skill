@@ -846,3 +846,11 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Cesta:** v seznamu skupiny 4 to vypadalo jako úprava stávající kontroly, ale u nás obyvatele domů na soukromí nehlídalo nic kromě citlivých slov (`CITLIVÉ`); upstreamovou základní verzi z `5c1715b` jsme při odvození skillu nepřevzali. Převzata tedy rovnou koncová verze.
 - **Dokumentace:** odstavec v `shared/reference/soukromi.md`, *Před zveřejněním webu*.
 - **Test:** nový `tests/kontrola/test_soukromi_domu.py` 7/7 (roky počítané od dneška), proti `HEAD` 4/7. Ostatní `tests/kontrola/*` a `test_export_domy.py` 26/26 projdou; ukázka `--ukazka --dum` nic nehlásí.
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 4: rozpočet obrázků SOA Litoměřice (2026-12-12)
+
+- **Co a proč:** upstream 27.–28. 11. 2026 čtyřikrát dostal od `images.soalitomerice.cz` HTTP 429 při rychlém stahování dlaždic (odeznělo za 5–25 min). Náš `slusne.py` pouštěl na server výchozích 10 obrázků za s a `portaly.md` tvrdil, že server neomezuje. Převzato: rozestup obrázků 0,5 s (`LIMITY`) a rozpočet nejvýš 150 obrázků za 10 min (`ROZPOCET`); po vyčerpání nástroj sám počká a ohlásí to, nespadne. Dotazy rozpočet nebrzdí.
+- **Jak:** upstreamový kód (vlastní soubor `rozpocet` na web) se nepřebral, naše brzda má jinou stavbu. Termíny rozpočtu jsou v témže JSON stavu webu (klíč `rozpocet`) a rezervují se pod týmž zámkem jako rozestupy, takže rozpočet je společný všem procesům. Upstreamový test „odmítnutá fronta neubere z rozpočtu“ odpadá: náš `pockej()` nemá `nejdele` ani `Fronta`.
+- **Hranice je odhad upstreamu** (429 asi po 300 dlaždicích za 15 min), sami jsme ji neměřili. Přijde-li i tak 429, brzda web zastaví jako dosud.
+- **Dokumentace:** `shared/reference/portaly.md`, SOA Litoměřice (nepravdivá věta „neomezuje“ nahrazena odstavcem o limitu), docstring a `stav` v `slusne.py`, `tests/brzda/README.md`.
+- **Test:** nový `tests/brzda/test_rozpocet.py` 10/10 (bez sítě), proti `HEAD` 5/10. `test_curl.py` 20/20, `test_prohlizec.py` 11/11, `tests/podminky/*` projdou. **Neověřeno:** `test_brzda.py` a `test_mezipamet.py` (potřebují alias `127.0.0.2` na `lo0`, na tomto stroji chybí) a chování proti živému serveru archivu.
