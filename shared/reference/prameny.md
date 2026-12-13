@@ -225,14 +225,17 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
 `mapa cenia50` a `vm3` chtějí `gis.cenia.cz`, `geolab.py` hosty `geolab.cz` a `oldmaps.geolab.cz` (dlaždice). Přerušený přenos nástroje
 zopakují sami; výřez, který server odmítne pro velikost (u skici šířka 3000 px), nástroj znovu zkusí s menší šířkou.
 1. `python3 -I tools/cuzk_archiv.py listy "Osada čp"` → katastrální obec v době stabilního katastru (**malá ves bývá součástí
-   katastru sousední obce**) a předpony rastrů originální mapy, otisku, evidenční mapy a skici.
+   katastru sousední obce**) a předpony rastrů originální mapy, otisku, evidenční mapy, skici a výkazu ploch
+   (souhrn kultur celého katastru 1845 a 1948, ne po parcelách: jen kontext obce).
 2. `cuzk_archiv.py prehled stable <om_SIGN_INV> pracovni/katastr/prehled.jpg` → všechny listy v jednom náhledu
    (pod každým id) → najdi ves, pak výřez ve velkém (`export stable <id> … x0,y0,x1,y1 5000`, podíly 0–1 jako u
    `vyrez.py`). Jednotlivé listy: `rastry stable <om_SIGN_INV>` a `export stable <id> list.jpg 0,0,1,1 1500`.
 3. Mladší mapy k místu: `cuzk_archiv.py rady "Osada čp"` – otisky katastrálních map (města 1 : 1000, 1. pol.
    20. stol.: dům i číslo parcely v době, kdy stál), mapa evidence nemovitostí, Státní mapa 1 : 5000 ve více vydáních,
    **III. vojenské mapování**: topografická sekce 1 : 25 000 (`D1_21__…`, originál 1876–80 i pozdější vydání do 1953)
-   a speciální mapa 1 : 75 000 (`D1_22__…`, ~20 vydání 1875–1952). Vypíše id rastrů pro `export nonstable <id>`.
+   a speciální mapa 1 : 75 000 (`D1_22__…`, ~20 vydání 1875–1952); **topografická mapa S-1952** 1 : 5000 až 1 : 25 000
+   (`D7_…`, 50.–60. léta, budovy vidět) a Základní mapa 1 : 10 000 (`D8_…`). Vypíše id rastrů pro `export nonstable <id>`;
+   menší měřítka (dům na nich není vidět) jen jmenuje.
    Čísla popisná v nich zpravidla nejsou, jen parcely. Listy vojenských map nejsou georeferencované: okolní názvy
    ukáže `cuzk_archiv.py mapa vm3 "Osada čp" vm3.jpg 1000 1000` (speciální mapa CENIA, jen ke čtení), ves na listu
    najdi `prehled`/`export` po částech (podíly 0–1). Sekce je mapa celé vsi s budovami, cestami a mlýny kolem 1880,
@@ -296,8 +299,10 @@ zopakují sami; výřez, který server odmítne pro velikost (u skici šířka 3
 - **Ortofoto z 50. let** (CENIA, většinou 1952–54): `mapa cenia50 "Osada čp" výstup.jpg` – stejný výřez a čísla domů
   jako u PK, rok snímku a citaci vypíše. Pod CC BY, **smí do PDF i na web** s celou citací. Porovnání PK × ortofoto
   ukáže, co z dvora stálo po válce.
-- **Letecké měřické snímky** (armáda, 30.–60. léta): `cuzk_archiv.py lms "Osada čp"` vypíše ročníky nad domem
-  (třeba 1949, 1952, 1957, 1961). Snímky si uživatel prohlédne v aplikaci Archiv ČÚZK (`?start=lms`). Co hledat:
+- **Letecké měřické snímky** (armáda, 30.–60. léta): `cuzk_archiv.py lms "Osada čp" --nahled` vypíše ročníky nad domem
+  (třeba 1949, 1952, 1957, 1961) a z každého uloží pracovní náhled do `pracovni/lms/`. Prohlédni je sám, uživatel
+  aplikaci Archiv ČÚZK (`?start=lms`) potřebuje jen na detail. Některý ročník ukáže jiné místo nebo jen okraj filmu:
+  takový vynech a neber ho jako doklad, že tam nic nestálo. Co hledat:
   kdy přibyla nebo zmizela stavba ve dvoře, sady, a hlavně **kolektivizaci** – úzké pásy polí soukromníků proti
   velkým lánům JZD o pár let později. Ročníky jsou usazené jen přibližně, proti sobě se posouvají o desítky až stovky
   metrů: porovnávej podle návsi a cest, ne podle souřadnic. Do textu napiš, co je na snímku vidět, s citací
@@ -310,7 +315,7 @@ zopakují sami; výřez, který server odmítne pro velikost (u skici šířka 3
   ročníky, které ČÚZK u domu nemá (Jihomoravský okresy od 1996) – **jen ke čtení**, licence krajů není zveřejněná.
   Do textu napiš, co se mezi ročníky změnilo („mezi 2004 a 2007 zmizela stodola ve dvoře“), s citací snímků.
 - Ulož výřez se vsí a s domem do `dokumenty/`, pak `vyrez.py` a `data/mapy.json` (zdroj „ČÚZK, Archiv ČÚZK,
-  <mapa, signatura, list>“, url https://ags.cuzk.gov.cz/archiv/). Na stránce domu se ukáže v galerii, porovnání viz `web.md`.
+  <mapa, signatura, list>“, url = odkaz na list, který vypíše `cuzk_archiv.py export`). Na stránce domu se ukáže v galerii, porovnání viz `web.md`.
 - **Mapa jako doklad v `domy.py`:** událost, držitel nebo obyvatel se stavem `doc` musí citovat zápis (`r`), `kontrola.py`
   odkaz na `mapy.json` nepřijme (ten je jen pro prolínání na webu). Mapu proto zapiš i jako zápis v `data/zaznamy.json`:
   `druh` `J`, `klic` `obec_mapa_skica_1838`, `datum` = rok mapy, `nazev` („Indikační skica, list …“), `shrnuti` = co a na kterém
