@@ -18,6 +18,16 @@ Ověř: `python3 -I -c "import urllib.request; urllib.request.urlopen('https://a
 Python z python.org po instalaci nemá certifikáty (`CERTIFICATE_VERIFY_FAILED`) – ať uživatel spustí
 `Install Certificates.command` ve složce `/Applications/Python 3.x/`, nebo použij Python z Homebrew (`/opt/homebrew/bin/python3`).
 
+## Certifikát na firemní síti
+Jde-li web v prohlížeči, ale nástroje padají na `CERTIFICATE_VERIFY_FAILED` (firemní SSL inspekce, na Windows kořenové
+certifikáty, které si systém stahuje až při potřebě), nainstaluj nepovinný balíček `truststore` (Python 3.10+): `slusne.py`
+ho sám načte a certifikáty pak ověřuje systém jako prohlížeč. Instaluj ho do Pythonu, kterým skill spouštíš, ne s `--user`
+(s `-I` se balíčky uživatele nenačítají); instalaci nech uživatele potvrdit:
+- **Windows:** `python -m pip install truststore`.
+- **macOS:** u Pythonu z python.org nejdřív `Install Certificates.command` (oddíl výš). Python z Homebrew odmítne pip
+  instalaci (`externally-managed-environment`), proto `python3 -m pip install --break-system-packages truststore`.
+Ověřování certifikátu nikdy nevypínej (`verify=False`, `-k`, `PYTHONHTTPSVERIFY=0`).
+
 ## Windows
 - **Python:** `python3` tam bývá jen nefunkční alias z Microsoft Store („Python nebyl nalezen“) – zkontroluj
   `python --version` (případně `py -3 --version`) a ve všech příkazech skillu místo `python3 -I` používej

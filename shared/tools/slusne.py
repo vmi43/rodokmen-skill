@@ -31,7 +31,7 @@ localhost, vlastní web (Netlify, Cloudflare), GitHub a npm se nebrzdí. V prohl
 tam aspoň 10 s mezi stránkami, žádné souběžné dotazy ani smyčky přes celé svazky (SKILL.md, Šetrně k archivům).
 Stav je v ~/.cache/rodokmen_slusne/ (Windows %LOCALAPPDATA%\\rodokmen_slusne), jen malé soubory JSON.
 """
-import http.client, io, json, os, re, shutil, socket, subprocess, sys, tempfile, threading, time
+import http.client, io, json, os, re, shutil, socket, ssl, subprocess, sys, tempfile, threading, time
 from urllib.parse import urlsplit
 
 DOTAZ, OBRAZEK = 2.0, 0.1            # výchozí rozestup v sekundách
@@ -430,10 +430,20 @@ def _odpoved_z_disku(path):
     return r, len(data)
 
 
+RADA_CERTIFIKAT = ("slusne.py: certifikát webu nejde ověřit. Jde-li web v prohlížeči (firemní síť, Windows), pomůže balíček "
+                   "truststore – nástroje pak ověří certifikát systémem jako prohlížeč. Postup pro Windows i macOS: "
+                   "reference/instalace.md, oddíl „Certifikát na firemní síti“. Ověřování certifikátu nikdy nevypínej.")
+
+
 def _zapni():
     C = http.client.HTTPConnection
     if getattr(C, "_slusne", False):
         return
+    try:   # nepovinné: certifikáty ověří systém jako prohlížeč (firemní SSL inspekce, kořeny, které si Windows stahují až při potřebě)
+        import truststore
+        truststore.inject_into_ssl()
+    except ImportError:
+        pass
     put, get, connect = C.putrequest, C.getresponse, C.connect
     putheader, endheaders, send = C.putheader, C.endheaders, C.send
     PRIMO = (C, getattr(http.client, "HTTPSConnection", C))   # odpověď z disku jen pro urllib (ne urllib3 a spol.)
@@ -459,8 +469,15 @@ def _zapni():
     def endheaders_(self, *a, **k):
         return None if getattr(self, "_slusne_disk", None) else endheaders(self, *a, **k)
 
-    def send_(self, data, *a, **k):
-        return None if getattr(self, "_slusne_disk", None) else send(self, data, *a, **k)
+    def send_(self, data, *a, **k):   # spojení (i TLS) otevírá send: chybu certifikátu doplnit radou, jak dál
+        if getattr(self, "_slusne_disk", None):
+            return None
+        try:
+            return send(self, data, *a, **k)
+        except ssl.SSLCertVerificationError:
+            if "truststore" not in sys.modules:
+                print(RADA_CERTIFIKAT, file=sys.stderr)
+            raise
 
     def connect_(self):
         if getattr(self, "_slusne_disk", None):
