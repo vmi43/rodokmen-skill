@@ -90,3 +90,9 @@ z upstreamu tu nejsou.
 - Poctivě: co nevíme, napiš jako otázku nebo domněnku („nejspíš“, „podle rodiny“). Nic nevymýšlej kvůli plynulosti.
 - Na konci kapitola o dnešku: jen jména a vztahy žijících, bez podrobností.
 - Ostatní rody dostanou svůj prostor na stránkách rodů (popis v `LINES`, `HYPOTEZY`) a v zajímavostech.
+
+**Příběh bez webu.** `python3 -I tools/pribeh_stranka.py` (se slugem `pribeh_<slug>.md`) udělá z příběhu jednu stránku
+`vystup/pribeh.html` s vloženými obrázky: pošle se mailem, otevře v mobilu, vytiskne. `--slozka` dá lehčí stránku
+s obrázky zvlášť (`vystup/pribeh/`). Obrázky bere z `vyrezy/` (`/img/klic.jpg` jako na webu) a u obrázku bez souhlasu
+archivu varuje: taková stránka je jen pro rodinu. `vystup/` nejde do gitu. Poznámky pod čarou (`[^1]`) stránka umí, na webu
+příběhu ověřené nejsou (upstream na ně přidává závislost), proto je v příběhu pro web zatím nepoužívej.

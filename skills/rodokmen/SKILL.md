@@ -291,7 +291,8 @@ krátké věty, nejdřív to zajímavé, bez archivního žargonu, nejistotu ře
   rod v jednom domě, sňatky příbuzných, dlouhověkost, epidemie… Ověř a napiš jako krátké příběhy.
 - **„Příběh <hlavního rodu>“** (Příběh Novákových): jakmile má hlavní rod ~5 doložených generací, nabídni ho.
   Koncept napiš **do chatu** ke schválení, pak `data/pribeh.md` a v `web.json` menu, tlačítko a úvod.
-  Je hlavní věcí na úvodní stránce webu.
+  Je hlavní věcí na úvodní stránce webu. Rodině bez webu ho pošli jako jednu stránku: `python3 -I tools/pribeh_stranka.py`
+  (`vystup/pribeh.html`, `pribehy.md`).
 
 ## Fáze 4 – Web
 Podrobně `reference/web.md`. Ve zkratce:
@@ -360,6 +361,7 @@ Nedělej to pořád. Postup:
 | `vyrezy/`, `zdroje/` | výřezy zápisů a dokumentů (web / plné rozlišení), název = klíč + `.jpg` |
 | `dokumenty/`, `pracovni/` | originály od rodiny; pracovní soubory (nejdou na web) |
 | `knihy/` | celé ručně stažené knihy `<klíč>_<název>_manual/` (mimo git, nemazat při úklidu `pracovni/`; zařazuje `zarad.py`) |
+| `vystup/` | soukromé kopie příběhů z `pribeh_stranka.py` (mimo git, jen pro rodinu) |
 | `poznamky_pro_skill.md` | poznámky pro správce skillu (chyby, nové archivy, nápady) – posílá je uživatel ručně |
 | `tools/` | nástroje (kopie ze skillu; aktualizace celého projektu: znovu spustit `novy_projekt.py` na stejnou složku, viz `reference/web.md`) |
 | `web/` | web (Astro); data do něj jdou jen přes `npm run data` |
@@ -388,6 +390,7 @@ Nedělej to pořád. Postup:
 | `folio.py <snímek>=<folio> … <folio>` | folio nebo strana → číslo snímku z několika známých dvojic (`matriky.md`) |
 | `overit.py <snímek> x0,y0,x1,y1 <prefix> [--kontrast \| --vylepsit]` | zápis na dvě čitelné poloviny – ověření čtení (souřadnice = zlomky 0–1) |
 | `napady.py` | náměty na zajímavosti z dat |
+| `pribeh_stranka.py [slug] [--slozka]` | příběh jako jedna stránka bez webu (mail, mobil, tisk) do `vystup/`; soukromá kopie, varuje u obrázků bez souhlasu archivu (`pribehy.md`) |
 | `vyrez.py <stránka.jpg> <klíč> x0,y0,x1,y1 [--kontrast \| --vylepsit]` | výřez do `zdroje/` a `vyrezy/` (`--kontrast` u vybledlého písma, `--vylepsit` u tmavého či skvrnitého snímku) |
 | `ramecek.py <klíč> [--stranka] x0,y0,x1,y1 [--vyrez a0,b0,a1,b1]` | rámeček čteného místa + kontrolní obrázek; s `--stranka` souřadnice celé stránky (jako u `vyrez.py`, oblast výřezu si pamatuje `vyrez.py`; u staršího výřezu ji zadej `--vyrez`) |
 | `mista.py pridej "Obec"` / `nova` / `znovu` / `mista.py` | místa pro mapu; souřadnice obcí **i přesný bod každé adresy s čp.** z Mapy.com (potřebuje API klíč, viz `reference/data.md` → `mista.json`) |
