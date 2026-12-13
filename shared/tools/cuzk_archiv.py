@@ -156,8 +156,8 @@ def listy(m):
         if a.get("kme_SIGN_NOMEN"):
             print(f"  evidenční mapa (změny do 20. stol.): sign. {a.get('kme_SIGNATURA', '?')}, inv. č. {a.get('kme_INV_CISLO', '?')}, "
                   f"{a.get('kme_DAT_OD', '?')}–{a.get('kme_DAT_DO', '?')} → rastry nonstable \"{a['kme_SIGN_NOMEN']}\"")
-        s0x = a.get("S0X", "").split("|")[-1]
-        if not s0x:
+        s0x = (a.get("S0X") or "").split("|")[-1].strip()
+        if s0x in ("", "-"):   # klad má místo prázdné hodnoty i „-“ (Beroun 49.9638,14.0720, 13. 12. 2026)
             print("  indikační skica: není v kladu")
         elif s0x.startswith("MOR"):   # služba skici moravské skici nemá (Hlína MOR067318731, 5. 11. 2026)
             print(f"  indikační skica: {s0x} – ve službě skici Morava není, najít ručně v aplikaci Archiv ČÚZK")

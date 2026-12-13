@@ -86,6 +86,17 @@ class VykazPlochTest(unittest.TestCase):
         self.assertIn("výkaz ploch", text)
         self.assertIn('rastry nonstable "B2_d_1_123"', text)
 
+    def test_skica_pomlcka_neni_v_kladu(self):
+        for hodnota in ("-", "c|-", None):
+            with self.subTest(S0X=hodnota), Podvrh(klady=self.klad(S0X=hodnota)):
+                text = vystup(cuzk_archiv.listy, "Lniště 1")
+            self.assertIn("indikační skica: není v kladu", text)
+            self.assertNotIn('rastry skici', text)
+
+    def test_skica_se_vypise(self):
+        with Podvrh(klady=self.klad()):
+            self.assertIn('rastry skici "BUD286"', vystup(cuzk_archiv.listy, "Lniště 1"))
+
     def test_bez_vykazu_nic(self):
         with Podvrh(klady=self.klad()):
             self.assertNotIn("výkaz ploch", vystup(cuzk_archiv.listy, "Lniště 1"))
