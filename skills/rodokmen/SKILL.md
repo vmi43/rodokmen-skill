@@ -12,7 +12,7 @@ uživatel dodává znalost rodiny, rozhoduje sporná místa a schvaluje, co jde 
 **Sdílená složka** (dále `SHARED_DIR`) leží v kořeni pluginu: `${CLAUDE_PLUGIN_ROOT}/shared`, tedy dvě úrovně nad složkou,
 kterou ti systém ukázal při načtení skillu („Base directory“), a pak `shared`.
 Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `reference/` (podrobné návody – čti je, až je potřebuješ):
-`instalace.md` (příprava počítače, Windows), `matriky.md` (čtení matrik, pasti), `portaly.md` (archivy), `sdileni.md` (co už někdo přečetl), `metodika.md`
+`instalace.md` (příprava počítače, Windows), `matriky.md` (čtení matrik, pasti), `portaly.md` (archivy), `sdileni.md` (co už někdo přečetl), `ocr.md` (OCR skenů tisku, hledání jmen v OCR textech), `metodika.md`
 (spojování záznamů, ztotožnění, mrtvé body, prameny mimo ČR), `scitani.md` (sčítání lidu 1857–1921), `data.md`
 (formát dat, import stromu), `pribehy.md`, `web.md`, `soukromi.md`.
 
@@ -67,6 +67,8 @@ Cíl: znát co nejvíc o 3–4 generacích nazpět, než sáhneš do matrik.
   prarodiče, pradědečci: **jména, rodná příjmení žen, roky a místa narození, sňatky, úmrtí (a kde jsou pohřbeni), řemesla, domy (čísla popisná!)**.
 - Požádej o dokumenty: rodné a oddací listy, domovské listy, parte, fotky (i náhrobků), rodinné kroniky, paměti, staré dopisy,
   výpisy z MyHeritage/Geni od příbuzných. Ať je dá do `dokumenty/`. Přečti je celé (PDF/fotky) a vytěž.
+  Delší naskenovaný tisk bez textové vrstvy (kronika, Heimatbuch, víc než ~10 stran) → nabídni OCR Tesseractem
+  (`reference/ocr.md` → Kdy nabídnout).
 - Doporuč zeptat se nejstarších žijících příbuzných – teď, dokud to jde. Nabídni seznam otázek.
 - **Příbuzenství ber doslova, jak ho rodina řekla** („pradědeček babičky“ ≠ „otec babičky“) – nikdy ho neopravuj podle
   toho, co se ti hodí do dat. Při nejasnosti se zeptej. Ztotožnění jen podle křestního jména veď jako `prob` s poznámkou.
@@ -184,6 +186,12 @@ Pravidla, která chrání kvalitu (naučená na skutečném projektu):
   `pracovni/sporna_cteni.json` (klíč zápisu, výřez, otázka, možnosti, tvůj návrh) a udělej z nich jednu stránku,
   kde uživatel u každého klikne na odpověď. Když to jde, použij artefakt s ukládáním odpovědí, jinak HTML soubor
   s tlačítkem „stáhnout odpovědi“. Odpovědi pak zapracuj a zapiš do deníku.
+
+### Hledání v OCR textech
+Jména v OCR textech (`pracovni/*.txt`) hledej `tools/ocr_hledej.py hledej <jméno>`, ne grepem: najde i ſ/ß/ü jinak
+zapsané, jinou velikost písmen, české tvary a slova rozdělená přes řádek. Pravidla záměn písmen projektu jsou
+v `data/ocr_zameny.json` (zapisuje jen `pridej`, po souhlasu uživatele). Při méně než 3 nálezech čekaného jména,
+nových OCR textech, před návrhem pravidel záměn a před sdělením počtu zmínek přečti `reference/ocr.md`.
 
 ### Šetrně k archivům – brzda `tools/slusne.py`
 Archivy blokují IP adresu po sérii rychlých dotazů (MZA i celou síť na hodiny, ZA Opava na 30 minut). Blokaci
@@ -358,6 +366,7 @@ Nedělej to pořád. Postup:
 | `data/research_log.md` | deník všech hledání |
 | `data/udaje_od_rodiny.md`, `data/archivni_dotazy.md` | co víme od rodiny; co jen v archivu |
 | `data/zajimavosti.md`, `data/pribeh.md`, `data/web.json`, `data/dokumenty.json`, `data/mista.json` | texty a nastavení webu, rodinné fotky, místa na mapě |
+| `data/ocr.json`, `data/ocr_zameny.json` | nastavení OCR (`ocr.py nastav`: model, staré znaky); záměny písmen v OCR textech projektu (`ocr_hledej.py`, zapisuje jen `pridej` po souhlasu) |
 | `vyrezy/`, `zdroje/` | výřezy zápisů a dokumentů (web / plné rozlišení), název = klíč + `.jpg` |
 | `dokumenty/`, `pracovni/` | originály od rodiny; pracovní soubory (nejdou na web) |
 | `knihy/` | celé ručně stažené knihy `<klíč>_<název>_manual/` (mimo git, nemazat při úklidu `pracovni/`; zařazuje `zarad.py`) |
@@ -384,6 +393,8 @@ Nedělej to pořád. Postup:
 | `matricula_dl.sh`, `matricula_batch.sh` | snímky z Matriculy (Rakousko…), URL se bere z prohlížeče |
 | `anno.py`, `anno_snap.py`, `kramerius.py` | noviny: ANNO (rakouské; `--ztraty` = seznamy ztrát 1914–1919), Kramerius (české) |
 | `kniha.py "<název knihy>" ["<autor>"]` | kniha, která není online (místní dějiny, Heimatbuch): české knihovny, které ji mají (Knihovny.cz, 30 s mezi dotazy), a naskenovaný obsah v DNB |
+| `ocr.py <vstup> / stav / stahni / nastav` | OCR vlastních skenů tisku (PDF, obrázek, složka obrázků) Tesseractem do `pracovni/ocr/` po stranách, dodělá chybějící; model (fraktura `german_print`) a staré znaky (ſ, ꝛ, aͤ) v `data/ocr.json`; model stahuje jen po souhlasu (`reference/ocr.md`) |
+| `ocr_hledej.py hledej / kandidati / pridej / odeber / pravidla` | jména v OCR textech `pracovni/` i zkomolená podle `data/ocr_zameny.json`; kandidáti s návrhem pravidla (`reference/ocr.md`) |
 | `ged_import.py strom.ged "Jméno" [--osoby | --ged-id [--zapsat]]` | předci z rodinného stromu (GEDCOM) + fronta zápisů; `--ged-id` vazba osob na strom (`ged`, `uid`) pro sloučení s MyHeritage |
 | `ged_export.py` | export rodokmenu do GEDCOM (ZIP s obrázky, `--slozka` rozbalený; do MyHeritage s obrázky jen přes Family Tree Builder; `--verze 7` GEDCOM 7.0 pro MacFamilyTree) – `data.md` |
 | `ftb_export.py strom.ftb out.ged ["Jméno" rok linie.md [Photos/]]` | záloha z MyHeritage (.ftb) → GEDCOM + přímá linie s původem údajů |

@@ -513,6 +513,11 @@
       "proc": "robots.txt nezakazuje nic; nástroj jen zjistí (HEAD), jestli DNB má PDF obsahu knihy, a dá odkaz (13. 12. 2026)",
       "jinak": "Obsah (PDF) otevře uživatel z odkazu, který vypíše kniha.py; podle stran z obsahu objedná kopii."
     },
+    "ub-backup.bib.uni-mannheim.de": {
+      "nazev": "Server UB Mannheim (modely Tesseractu)", "dotazy": true, "obrazky": false, "vyrez": "ne",
+      "proc": "jen stažení jednoho modelu OCR (ocr.py stahni, po souhlasu uživatele, kontrola sha256); robots.txt má jen „User-agent: *“ s „Disallow: /“, skupinu Claude-User nejmenuje – podle reference/podminky.md nástroj na konkrétní dotaz nezastaví; licence modelů neuvedená (13. 12. 2026)",
+      "jinak": "Model stáhne uživatel ručně z adresy, kterou vypíše ocr.py stahni, do složky z ocr.py stav; nebo model z GitHubu (deu_latf, Apache-2.0)."
+    },
     "wiki-de.genealogy.net": {
       "nazev": "GenWiki (Verein für Computergenealogie)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
       "proc": "ochrana Anubis (proof-of-work) – nástroj by ji musel obejít (10. 11. 2026)",

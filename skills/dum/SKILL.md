@@ -33,6 +33,7 @@ Co je jen o domě, je níže. Kde se obě pravidla liší, platí tento skill pr
 - `data.md` – formát dat, `web.md` – web, `pribehy.md` – zajímavosti a příběh, `soukromi.md` – soukromí
 - `matriky.md` – jak číst matriky (písmo, latina/němčina, lhůty), `portaly.md` – portály archivů a nástroje na snímky
 - `metodika.md` – spojování záznamů, ztotožnění, mrtvé body, prameny mimo ČR (čti jen potřebnou kapitolu)
+- `ocr.md` – OCR vlastních skenů tisku (Tesseract) a hledání jmen v OCR textech, i zkomolených
 
 ## Na začátku každé konverzace
 1. Jsi ve složce projektu (existuje `data/STAV.md`)? Přečti `data/STAV.md`, `data/plan_pramenu.md`, konec `data/research_log.md`
@@ -51,7 +52,8 @@ Co je jen o domě, je níže. Kde se obě pravidla liší, platí tento skill pr
 Cíl: vytěžit všechno, co uživatel má, než sáhneš do archivů.
 - **Materiály od uživatele** (PDF, mapy, odkazy, poznámky) zkopíruj do `dokumenty/` (soubory přes ~20 MB do `.gitignore`)
   a přečti je celé. Z knih najdi strany o obci a domě (hledej i německý název a staré tvary). U naskenovaných PDF bez
-  textu stránky převeď na obrázky a přečti je sám. Odkazy z poznámek otevři a vytěž.
+  textu stránky převeď na obrázky a přečti je sám; delší tisk (víc než ~10 stran) → nabídni OCR Tesseractem
+  (`reference/ocr.md` → Kdy nabídnout). Odkazy z poznámek otevři a vytěž.
 - **Ptej se postupně:** kdo dům vlastní a od kdy, od koho ho koupil, co vyprávěli předchozí majitelé a sousedé, staré
   fotky, kupní smlouvy, plány, u chalupy rozhodnutí o změně užívání (`reference/prameny.md` → Konfiskace
   a příděly), přestavby, požáry, jméno po domácku („U Nováků“).
@@ -142,7 +144,8 @@ fotky sousedů). **Nic nezveřejňuj bez výslovného souhlasu uživatele.**
 
 ## Mapa souborů a nástroje
 Soubory projektu a nástroje jsou stejné jako u rodokmenu (`skills/rodokmen/SKILL.md`, *Mapa souborů projektu* a *Nástroje*),
-navíc `data/domy.py` (`OBEC`, `OBEC_UDALOSTI`, domy `D`, `ISSUES`) a `data/plan_pramenu.md` (plán pramenů, Fáze 2). Soubory `data/pametnici.md` (co víme od lidí)
+navíc `data/domy.py` (`OBEC`, `OBEC_UDALOSTI`, domy `D`, `ISSUES`) a `data/plan_pramenu.md` (plán pramenů, Fáze 2). Jména v OCR textech hledej `tools/ocr_hledej.py hledej <jméno>`, ne grepem
+(pravidla záměn písmen v `data/ocr_zameny.json`, `reference/ocr.md`). Soubory `data/pametnici.md` (co víme od lidí)
 a `data/mapy.json` (staré mapy) šablona zatím nemá, založ je podle potřeby. Nástroje jen pro dům: `cuzk_archiv.py`
 (Archiv ČÚZK: `listy` = které listy stabilního katastru dům pokrývají, `rady`, `mapa` včetně `mapa relief` = stínovaný terén z laserového skenování, `export`, `lms`), `mista.py ruian|okoli|parcely`,
 `pamatky.py uan "Obec čp"` (leží dům na území s archeologickými nálezy? Památkový katalog NPÚ sám nástroj neprohledá – robots.txt to Claude zakazuje, katalog prohledá uživatel v prohlížeči, `podminky.md`), `commons.py` (staré fotky z Wikimedia Commons s licencí; ve městě `--adresa "Ulice 11" --cp N` projde i kategorie ulic a domů), `geolab.py` (vojenská mapování z Geolabu),
