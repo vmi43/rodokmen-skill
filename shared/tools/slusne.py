@@ -44,6 +44,9 @@ LIMITY = {                           # konec názvu webu: (dotaz, obrázek)
     "portafontium.eu": (10.0, 10.0), # SOA Plzeň – robots.txt „Crawl-delay: 10“ (snímek IIIF je jeden požadavek)
     "kramerius.cbvk.cz": (10.0, 10.0),   # krajské Krameriusy (JVK, SVK Plzeň): po ~15 dotazech za 20 min 403 na hodinu
     "kramerius.svkpk.cz": (10.0, 10.0),
+    "kramerius.kvkli.cz": (3.0, 0.25),   # Krameria mimo ČDK (kramerius.py MIMO_CDK): 403 nehlášené, šetřit jako upstream ČDK
+    "kramerius.kkvysociny.cz": (3.0, 0.25),
+    "kramerius.msvk.cz": (3.0, 0.25),
     "images.soalitomerice.cz": (2.0, 0.5),   # SOA Litoměřice, obrázky: 27.–28. 11. 2026 HTTP 429 při rychlém stahování (z eb7e19c)
 }
 # Obrázkové servery, které počítají požadavky za delší okno: nejvýš N obrázků za S sekund, pak nástroj počká (nespadne).

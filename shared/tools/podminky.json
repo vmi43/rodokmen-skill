@@ -303,6 +303,68 @@
         }
       ]
     },
+    "kramerius.kvkli.cz": {
+      "nazev": "Kramerius Krajské vědecké knihovny v Liberci",
+      "dotazy": true,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "v ČDK není; robots.txt nemá (na /robots.txt vrací stránku aplikace); knihovní řád (od 1. 9. 2026) v čl. 10 zpřístupňuje digitalizovaná volná díla vzdáleně, čl. 8 odst. 2 dává získané informace jen pro osobní potřebu bez dalšího šíření a příloha 6 zakazuje robotické stahování jen u licencovaných zdrojů – nástroj hledá a čte text veřejných stránek pomalu; licence „public“ ještě neznamená volné dílo (13. 12. 2026)",
+      "jinak": "Uživatel volné dílo uloží v prohlížeči, ty ho přečteš. Hledej kramerius.py … --knihovna kvkli, autory ověř kramerius.py autori <uuid>.",
+      "vyjimky": [
+        {
+          "obsahuje": "kramerius, volné dílo",
+          "vyrez": "ano",
+          "proc": "veřejné dílo s ověřenými autory (70 let po smrti posledního)"
+        }
+      ]
+    },
+    "kramerius.cbvk.cz": {
+      "nazev": "Kramerius Jihočeské vědecké knihovny v Českých Budějovicích",
+      "dotazy": true,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "v ČDK není; robots.txt nemá (na /robots.txt vrací stránku aplikace); knihovní řád (od 12. 2. 2025, oddíl V.) chce u on-line služeb jen dodržet autorská práva; web www.cbvk.cz chrání před roboty Anubis, API Krameria ne – nástroj hledá a čte text veřejných stránek pomalu; licence „public“ ještě neznamená volné dílo (13. 12. 2026)",
+      "jinak": "Uživatel volné dílo uloží v prohlížeči, ty ho přečteš. Hledej kramerius.py … --knihovna cbvk, autory ověř kramerius.py autori <uuid>.",
+      "vyjimky": [
+        {
+          "obsahuje": "kramerius, volné dílo",
+          "vyrez": "ano",
+          "proc": "veřejné dílo s ověřenými autory (70 let po smrti posledního)"
+        }
+      ]
+    },
+    "www.cbvk.cz": {
+      "nazev": "Web Jihočeské vědecké knihovny (katalog, dokumenty)",
+      "dotazy": false,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "web chrání ochrana proti robotům (Anubis): nástroj dostane místo stránky ochrannou stránku, prohlížeč uživatele projde (13. 12. 2026)",
+      "jinak": "Stránky čti v prohlížeči uživatele. PDF z webu (knihovní řád) uloží uživatel do pracovni/, ty ho přečteš. Digitální knihovnu hledej kramerius.py … --knihovna cbvk."
+    },
+    "kramerius.svkpk.cz": {
+      "nazev": "Kramerius Studijní a vědecké knihovny Plzeňského kraje",
+      "dotazy": true,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "v ČDK není; robots.txt nemá (na /robots.txt vrací stránku aplikace); knihovní řád (S-3/2026, od 16. 3. 2026, čl. 13 odst. 4 a 8) zakazuje systematicky stahovat celý obsah elektronických zdrojů nebo jeho podstatné části a získané dokumenty dovoluje jen nekomerčně bez dalšího šíření – nástroj proto jen hledá a čte text jednotlivých nalezených stránek, obrázky jen se souhlasem knihovny (13. 12. 2026)",
+      "jinak": "Hledej kramerius.py … --knihovna svkpk, text nalezené stránky kramerius.py text <pid>. Obrázek do výstupu jen se souhlasem knihovny; uživatel si stránku prohlédne v prohlížeči."
+    },
+    "kramerius.msvk.cz": {
+      "nazev": "Kramerius Moravskoslezské vědecké knihovny v Ostravě",
+      "dotazy": true,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "v ČDK není; robots.txt nemá (na /robots.txt vrací stránku aplikace); knihovní řád (od 7. 9. 2026, čl. 5.5.5) dovoluje elektronické zdroje jen nekomerčně a pro osobní potřebu, zakazuje stahovat celá čísla a systematicky kopírovat – nástroj proto jen hledá a čte text jednotlivých nalezených stránek, obrázky jen se souhlasem knihovny (13. 12. 2026)",
+      "jinak": "Hledej kramerius.py … --knihovna svkos, text nalezené stránky kramerius.py text <pid>. Obrázek do výstupu jen se souhlasem knihovny; uživatel si stránku prohlédne v prohlížeči."
+    },
+    "kramerius.kkvysociny.cz": {
+      "nazev": "Kramerius Krajské knihovny Vysočiny",
+      "dotazy": true,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "v ČDK není; robots.txt nemá (na /robots.txt vrací stránku aplikace); knihovní řád (od 1. 9. 2026, čl. 4.5) u elektronických zdrojů zakazuje soustavné (robotické) stahování celého obsahu nebo podstatných částí a dovoluje jen nekomerční užití – nástroj proto jen hledá a čte text jednotlivých nalezených stránek, obrázky jen se souhlasem knihovny (13. 12. 2026)",
+      "jinak": "Hledej kramerius.py … --knihovna kkvhb, text nalezené stránky kramerius.py text <pid>. Obrázek do výstupu jen se souhlasem knihovny; uživatel si stránku prohlédne v prohlížeči."
+    },
     "commons.wikimedia.org": {
       "nazev": "Wikimedia Commons",
       "dotazy": true,

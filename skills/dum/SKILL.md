@@ -76,7 +76,7 @@ Než začneš číst, zjisti a zapiš do `OBEC` a `STAV.md`:
 4. **Staré názvy** obce (německý, starší český). Hledej podle všech.
    **Místní dějiny s domy:** paměti, dějiny města nebo obce, vlastivěda, Heimatbuch. Bývá v nich soupis domů
    s držiteli po číslech, vytažený z gruntovních knih. Hledej podle názvu knihy, ne podle jmen v textu:
-   `kramerius.py 'root_title:*<kmen názvu obce>*' 20` (vrací stránky, název knihy je ve sloupci výpisu), literatura
+   `kramerius.py knihy <kmen názvu obce>` (kmen společný jménu i přídavnému jménu: Žamberk → `žamber`), literatura
    u obce na Wikipedii, německé vsi `heimatbuch.py`. Pak hledej v nalezené knize číslo domu, staré číslo domu a jména
    držitelů. Proč: hledání v plném textu podle jmen a čísel takovou knihu mine (chyby OCR, starší číslování domů).
    Přitom dá držitele za 100 let, i když gruntovní knihy online nejsou.

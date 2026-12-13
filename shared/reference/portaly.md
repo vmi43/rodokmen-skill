@@ -547,14 +547,15 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
   ALEX a annoshow jsou za Cloudflare – neobcházet.
 - Kramerius NK ČR (české noviny, ročenky, adresáře): `python3 -I tools/kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1900 TO 1910]'`.
   Jiná knihovna přes Českou digitální knihovnu: přidej `--knihovna vkol|mzk|cuni|vse`. OCR text veřejné stránky:
-  `kramerius.py text <pid> 'výraz'`. Než obrázek z Krameria půjde do výstupu: `kramerius.py autori <pid>` (licence
+  `kramerius.py text <pid> 'výraz'`. Které noviny obec zmiňují nejčastěji: `kramerius.py 'text_ocr:Obec' --tituly`.
+  Knihy s obcí v názvu (místní dějiny, paměti, vlastivědy): `kramerius.py knihy <kmen obce>` (Žamberk, „Paměti
+  žamberské“ → `žamber`). Které strany knihy jsou veřejné, po přihlášení (DNNT) a jen v knihovně: `kramerius.py stranky <uuid>`. Než obrázek z Krameria půjde do výstupu: `kramerius.py autori <pid>` (licence
   „public“ neznamená volné dílo, `reference/podminky.md`).
 - **Krajské Krameriusy** mívají víc volně přístupných regionálních titulů (krajské noviny, výroční zprávy škol)
-  a méně blokují než NK ČR – např. JVK České Budějovice (kramerius.cbvk.cz), SVK Plzeň (kramerius.svkpk.cz), MZK Brno.
-  API v7 bez přihlášení (přes `slusne.py curl`): hledání
-  `https://<server>/search/api/client/v7.0/search?q=text_ocr:"…"&fq=model:page`, text stránky
-  `…/api/client/v7.0/items/uuid:<pid>/ocr/text`, obrázek stránky `…/items/uuid:<pid>/image`, odkaz pro lidi
-  `https://<server>/uuid/<uuid>`. Fulltext neskloňuje – hledej i tvary v pádech („v Horní Lhotě“, „z Horní Lhoty“).
+  a méně blokují než NK ČR. Česká digitální knihovna je nemá všechny: přímo se ptá KVK Liberec `--knihovna kvkli`,
+  KK Vysočiny `kkvhb`, JVK České Budějovice `cbvk`, SVK Plzeň `svkpk` a MSVK Ostrava `svkos` (`vse` = ČDK i ony;
+  Reichenberger Zeitung: NK 40 ročníků, KVK Liberec 79). Když nástroj hlásí, že knihovny zůstaly NEPROHLEDANÉ,
+  nález tam není vyloučený: zopakuj později. Odkaz pro lidi `https://<server>/uuid/<uuid>`. Fulltext neskloňuje – hledej i tvary v pádech („v Horní Lhotě“, „z Horní Lhoty“).
   Tempo nejvýš 1 dotaz za 10 s a asi 10 za hodinu (po ~15 dotazech za 20 minut přišlo 403 na hodinu). 403 u titulu
   s licencí DNNT není blokace, jen nepřístupný dokument. Obrázek do výstupu jen po kontrole licence (`podminky.md`).
 - Vojenské schematismy: fulltext na archive.org (např. `militrschematis13kriegoog` = 1850).
