@@ -383,6 +383,7 @@ Nedělej to pořád. Postup:
 | `soal_zoomify.py <cesta nebo adresa> 0 out.jpg` | snímek SOA Litoměřice (knihu najdi v prohlížeči; pozor na blokování); ZA Opava jen v Claude in Chrome (`portaly.md`) |
 | `matricula_dl.sh`, `matricula_batch.sh` | snímky z Matriculy (Rakousko…), URL se bere z prohlížeče |
 | `anno.py`, `anno_snap.py`, `kramerius.py` | noviny: ANNO (rakouské; `--ztraty` = seznamy ztrát 1914–1919), Kramerius (české) |
+| `kniha.py "<název knihy>" ["<autor>"]` | kniha, která není online (místní dějiny, Heimatbuch): české knihovny, které ji mají (Knihovny.cz, 30 s mezi dotazy), a naskenovaný obsah v DNB |
 | `ged_import.py strom.ged "Jméno" [--osoby | --ged-id [--zapsat]]` | předci z rodinného stromu (GEDCOM) + fronta zápisů; `--ged-id` vazba osob na strom (`ged`, `uid`) pro sloučení s MyHeritage |
 | `ged_export.py` | export rodokmenu do GEDCOM (ZIP s obrázky, `--slozka` rozbalený; do MyHeritage s obrázky jen přes Family Tree Builder; `--verze 7` GEDCOM 7.0 pro MacFamilyTree) – `data.md` |
 | `ftb_export.py strom.ftb out.ged ["Jméno" rok linie.md [Photos/]]` | záloha z MyHeritage (.ftb) → GEDCOM + přímá linie s původem údajů |

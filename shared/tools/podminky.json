@@ -503,6 +503,16 @@
       "proc": "SRU „kostenfrei und ohne Registrierung“, metadata CC0; robots.txt zakazuje jen /fize-service; jen popisy knih (10. 11. 2026)",
       "jinak": "Heimatbücher obce vypíše heimatbuch.py. Knihu půjčí uživatel (MVS, Sudetendeutsche Bibliothek); fotky z knihy jen se souhlasem vydavatele."
     },
+    "www.knihovny.cz": {
+      "nazev": "Knihovny.cz (souborný katalog českých knihoven, API)", "dotazy": true, "obrazky": false, "vyrez": "ne",
+      "proc": "API portál sám nabízí („Nástroje a materiály“, bez registrace), robots.txt API nezakazuje a chce Crawl-delay 30 (slusne.py); jen popisy knih a knihovny, kde jsou (13. 12. 2026)",
+      "jinak": "Kde půjčit knihu vypíše kniha.py. Knihu půjčí uživatel (knihovna z výpisu nebo MVS); z knihy údaje s citací, fotky a delší text jen se souhlasem autora či vydavatele."
+    },
+    "d-nb.info": {
+      "nazev": "Deutsche Nationalbibliothek, záznamy a naskenované obsahy knih", "dotazy": true, "obrazky": false, "vyrez": "ne",
+      "proc": "robots.txt nezakazuje nic; nástroj jen zjistí (HEAD), jestli DNB má PDF obsahu knihy, a dá odkaz (13. 12. 2026)",
+      "jinak": "Obsah (PDF) otevře uživatel z odkazu, který vypíše kniha.py; podle stran z obsahu objedná kopii."
+    },
     "wiki-de.genealogy.net": {
       "nazev": "GenWiki (Verein für Computergenealogie)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
       "proc": "ochrana Anubis (proof-of-work) – nástroj by ji musel obejít (10. 11. 2026)",

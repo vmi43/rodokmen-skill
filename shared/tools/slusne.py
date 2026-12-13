@@ -14,7 +14,7 @@ Archivy blokují IP adresu po sérii rychlých dotazů (MZA, ZA Opava…). Nást
                                                                       403/429/503) – zastaví i skripty a nástroje
 
 Pravidla (pro každý web zvlášť, společně pro všechny procesy i projekty na počítači – mají jednu IP adresu):
-  - dotazy (stránky, hledání, API) nejvýš 1 za 2 s (ZA Opava a digi.nacr.cz 1 za 4 s, Porta fontium 1 za 10 s i snímky),
+  - dotazy (stránky, hledání, API) nejvýš 1 za 2 s (ZA Opava a digi.nacr.cz 1 za 4 s, Porta fontium 1 za 10 s i snímky, Knihovny.cz 1 za 30 s),
     obrázky a dlaždice nejvýš 10 za s (SOA Litoměřice 2 za s a nejvýš 150 za 10 min, pak nástroj sám počká);
     omezuje se frekvence, ne souběh (vlákna stahování dlaždic nevadí),
   - po odpovědi 429/503 (u dotazu i 403), po stránce „zablokováno“ nebo po 3 nepovedených spojeních za sebou
@@ -48,6 +48,7 @@ LIMITY = {                           # konec názvu webu: (dotaz, obrázek)
     "kramerius.kkvysociny.cz": (3.0, 0.25),
     "kramerius.msvk.cz": (3.0, 0.25),
     "images.soalitomerice.cz": (2.0, 0.5),   # SOA Litoměřice, obrázky: 27.–28. 11. 2026 HTTP 429 při rychlém stahování (z eb7e19c)
+    "knihovny.cz": (30.0, 30.0),     # Knihovny.cz (kniha.py) – robots.txt „Crawl-delay: 30“ (ověřeno 13. 12. 2026)
 }
 # Obrázkové servery, které počítají požadavky za delší okno: nejvýš N obrázků za S sekund, pak nástroj počká (nespadne).
 # SOA Litoměřice: opatrný odhad upstreamu dejiny-domu-skill z 28. 11. 2026 (429 asi po 300 dlaždicích za 15 min,
