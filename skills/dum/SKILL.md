@@ -111,6 +111,12 @@ Rozdíly pro dům:
 - **Celé domácnosti:** ze sčítání zapiš všechny obyvatele domu, i čeleď a výměnkáře. Jsou to taky dějiny domu.
 - **Čti celý zápis včetně okrajů:** v gruntovních knihách jsou dodatky o splátkách a dalším prodeji.
 - **Okolní domy jen tolik, kolik je potřeba** (hlavní dům je cíl). Dějiny celé vsi rozšiřuj po domluvě s uživatelem.
+- **Podoba domu v čase:** všechny ročníky map a leteckých snímků nad domem, ne jen první a poslední
+  (`reference/prameny.md`, řádek letecké snímky; od 1998 `tools/ortofota.py serie`). Změnu domu (přestavba, přístavba,
+  zbořená stodola) dej do rozmezí mezi posledním rokem se starým tvarem a prvním s novým. Proč: dva ročníky dají jen
+  „někdy po 50. letech“, celá řada snímků zúží změnu na několik let a uživatel se ptá právě na ni. Za změnu ber jen to,
+  co se na mapě nebo snímku liší i proti sousedním stavbám a potvrdí ho další ročník. Proč: tvar mění i světlo, stín,
+  rozlišení a kreslič (úzký světlý pruh bývá jen osvětlená polovina střechy).
 - **Sporné věci** (dvě čtení, dvě možná čísla) ukaž uživateli s výřezem. Do jeho rozhodnutí `prob`.
 - **Porta fontium** (SOA Plzeň): jen osobní bádání, nástroj jede s brzdou 10 s podle `robots.txt`; obrázek na veřejný
   web chce souhlas archivu (`docs/decisions.md` repozitáře skillu).
@@ -147,7 +153,8 @@ Soubory projektu a nástroje jsou stejné jako u rodokmenu (`skills/rodokmen/SKI
 navíc `data/domy.py` (`OBEC`, `OBEC_UDALOSTI`, domy `D`, `ISSUES`) a `data/plan_pramenu.md` (plán pramenů, Fáze 2). Jména v OCR textech hledej `tools/ocr_hledej.py hledej <jméno>`, ne grepem
 (pravidla záměn písmen v `data/ocr_zameny.json`, `reference/ocr.md`). Soubory `data/pametnici.md` (co víme od lidí)
 a `data/mapy.json` (staré mapy) šablona zatím nemá, založ je podle potřeby. Nástroje jen pro dům: `cuzk_archiv.py`
-(Archiv ČÚZK: `listy` = které listy stabilního katastru dům pokrývají, `rady`, `mapa` včetně `mapa relief` = stínovaný terén z laserového skenování, `export`, `lms`), `mista.py ruian|okoli|parcely`,
+(Archiv ČÚZK: `listy` = které listy stabilního katastru dům pokrývají, `rady`, `mapa` včetně `mapa relief` = stínovaný terén z laserového skenování, `export`, `lms`), `mista.py ruian|okoli|parcely`, `ortofota.py serie "Osada čp" 100 --zapsat dum` (letecké snímky nad domem po letech od 1998, ČÚZK
+a ročníky krajů jen ke čtení; `vrstvy` vypíše ročníky),
 `pamatky.py uan "Obec čp"` (leží dům na území s archeologickými nálezy? Památkový katalog NPÚ sám nástroj neprohledá – robots.txt to Claude zakazuje, katalog prohledá uživatel v prohlížeči, `podminky.md`), `commons.py` (staré fotky z Wikimedia Commons s licencí; ve městě `--adresa "Ulice 11" --cp N` projde i kategorie ulic a domů), `geolab.py` (vojenská mapování z Geolabu),
 `elipsa.py` (označení domu na mapě), `podminky.py <adresa>` (co smí nástroj stáhnout a který obrázek smí na web; hlídá to i `slusne.py`) a `zdravi.py` (kontrola nástrojů
 proti živým portálům; `--rychle`, `--jen cuzk,ruian`). Návody `reference/prameny.md` (kde co hledat podle doby), `reference/texty.md`
