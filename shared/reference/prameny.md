@@ -1,6 +1,6 @@
 # Prameny k dějinám domu a obce
 
-> Původ: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/reference/prameny.md), commit bda6028; odstavec o prázdných spojených vrstvách (bílý obrázek) a věta o `elipsa.py` z e1cd204; sekce o číslech domů, indikační skice, Heimatbücher a Brno z 5c1715b (právní tvrzení ověřena podle poznámky v sekci *Čísla domů*), jinak beze změn. **Nástroje, které tu zatím nejsou:** `akon.py`, `brno_scitani.py`, `commons.py`, `ddb.py`, `dnnt.py`, `esbirky.py`, `europeana.py`, `geolab.py`, `industrial.py`, `ipr_praha.py`, `mis.py`, `narp.py`, `ortofota.py`, `pamatky.py`, `rejstrik.py`, `seidel.py`, `translokace.py`, `valecne_hroby.py`, `veduty.py`, `zanikleobce.py`. U nich postupuj ručně na webu portálu (adresy jsou v tabulce) a nález zapiš běžným způsobem; až se nástroj přidá, odkaz začne platit.
+> Původ: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/reference/prameny.md), commit bda6028; odstavec o prázdných spojených vrstvách (bílý obrázek) a věta o `elipsa.py` z e1cd204 (volby `--parcela`, `--uvnitr` a `--venku` z eb7e19c); sekce o číslech domů, indikační skice, Heimatbücher a Brno z 5c1715b (právní tvrzení ověřena podle poznámky v sekci *Čísla domů*), jinak beze změn. **Nástroje, které tu zatím nejsou:** `akon.py`, `brno_scitani.py`, `commons.py`, `ddb.py`, `dnnt.py`, `esbirky.py`, `europeana.py`, `geolab.py`, `industrial.py`, `ipr_praha.py`, `mis.py`, `narp.py`, `ortofota.py`, `pamatky.py`, `rejstrik.py`, `seidel.py`, `translokace.py`, `valecne_hroby.py`, `veduty.py`, `zanikleobce.py`. U nich postupuj ručně na webu portálu (adresy jsou v tabulce) a nález zapiš běžným způsobem; až se nástroj přidá, odkaz začne platit.
 
 Postup: **od dneška zpátky**. Každý pramen vám dá číslo domu, jméno držitele a odkaz na starší pramen.
 Matriky (jak je číst, lhůty, písmo) → `matriky.md`. Portály a nástroje na stahování snímků → `portaly.md`.
@@ -283,8 +283,11 @@ zopakují sami; výřez, který server odmítne pro velikost (u skici šířka 3
   vrstvy `originalni_mapy` a `cisarske_otisky` malé obce ani města (Olomouc) často nepokrývají: bílý obrázek nástroj
   neuloží, vypíše listy a postup `rastry` → `prehled` → `export`. Vrstva `pk` malé obce zpravidla pokrývá, zkus ji první.
   Dům na mapě pro čtenáře označ elipsou, a to na všech mapách stejně: `elipsa.py <čistá mapa.jpg> <klíč> cx,cy,a,b,úhel`
-  (pixely mapy, elipsa přes celou parcelu, čistou mapu nech v `pracovni/mapy/`), příkaz s čísly do `poznamka` v `mapy.json`,
-  do popisu mapy „Dům je v modré elipse.“
+  (pixely mapy, elipsa přes celou parcelu, čistou mapu nech v `pracovni/mapy/`), příkaz s čísly do `poznamka` v `mapy.json`.
+  U map z `mapa` (S-JTSK, `vyrez` v `mapy.json`) místo čísel `--parcela "st. 12"`: tvar dnešní parcely
+  vezme z katastru (WFS ČÚZK), od oka odhadnutá elipsa končí ve dvoře nebo zasáhne souseda. Na ostatních mapách
+  zadej rohy domu a sousedních budov (`--uvnitr`, `--venku`) a elipsu spočítá nástroj. Do popisu mapy
+  „Dům je v modré elipse.“
 - **Reliéf terénu z laserového skenování** (DMR 5G, ČÚZK 2009–2013): `mapa relief "Osada čp" výstup.jpg 250` –
   stínovaný terén bez stromů a domů, stejný výřez a čísla domů jako u PK. Ukáže, co na mapách ani ortofotu není:
   základy zbořených stavení, zaniklé úvozové cesty, meze a plužiny, hráze vypuštěných rybníků, haldy, i pod lesem.
