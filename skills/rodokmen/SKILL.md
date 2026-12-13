@@ -389,6 +389,7 @@ Nedělej to pořád. Postup:
 | `ebadatelna.py link / a-link`, `snimek / a-snimek` | trvalý odkaz; náhled a výřez ze snímku uloženého z prohlížeče – stahovat nástroj nesmí (archiv od 2. 11. 2026 zakazuje), postup v `portaly.md` |
 | `cache.py stav / najdi <adresa> / uloz <soubor.json> / z-chromu …`, `--nahled x.jpg` | sdílená mezipaměť obrázků (ukládá ji brzda sama); uložení snímku eBadatelny z prohlížeče, rovnou s náhledem 1600 px; `z-chromu` složí snímek ZA Opava nebo AHMP z mezipaměti Chromu bez dotazu na archiv (`portaly.md`) |
 | `policie_prihlasky.py Příjmení [Jméno] [od] [do]`, `karta <pořadí> out.jpg …` | pražské policejní přihlášky 1850–1914 (rodiny s dětmi a adresami), stažení karty |
+| `obeti.py hledat --prijmeni P [--jmeno J] [--rok R]`, `detail <odkaz>`, `ulice "Ulice" --cislo N` | Databáze obětí holocaust.cz (deportovaní Židé a Romové z Let: transporty, osud, adresa). Podmínky potvrdí uživatel sám v terminálu (`python3 -I tools/obeti.py souhlas`), **Claude nikdy**; do výstupu jen fakta s citací, dokumenty jen odkazem (`portaly.md`) |
 | `soal_zoomify.py <cesta nebo adresa> 0 out.jpg` | snímek SOA Litoměřice (knihu najdi v prohlížeči; pozor na blokování); ZA Opava jen v Claude in Chrome (`portaly.md`) |
 | `matricula_dl.sh`, `matricula_batch.sh` | snímky z Matriculy (Rakousko…), URL se bere z prohlížeče |
 | `anno.py`, `anno_snap.py`, `kramerius.py` | noviny: ANNO (rakouské; `--ztraty` = seznamy ztrát 1914–1919), Kramerius (české) |

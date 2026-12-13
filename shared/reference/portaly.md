@@ -836,6 +836,22 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
   CAPTCHou a je to údaj o žijícím člověku – nezjišťuj ho.
 
 ## Oběti 2. světové války
+- **Databáze obětí (holocaust.cz, Institut Terezínské iniciativy) – `tools/obeti.py`:** Židé deportovaní z českých
+  zemí (a Romové z tábora v Letech): narození, transporty, osud a u mnoha „Adresa/místo registrace v Protektorátu“
+  s číslem domu. **Přesné adresy jsou hlavně u Prahy**, jinde často jen obec.
+  - **Souhlas:** databáze obsahuje citlivé údaje a při vstupu chce potvrzení podmínek. Potvrdí je uživatel sám
+    v běžném terminálu v kořeni projektu (`python3 -I tools/obeti.py souhlas`; `!` v Claude Code nemá vstup z klávesnice;
+    platí 30 dní). Claude ho nespouští ani nepotvrzuje. Bez něj nástroj skončí s kódem 4: řekni uživateli, ať ho spustí.
+  - Osoba (rodokmen, obyvatel domu ze sčítání): `obeti.py hledat --prijmeni Nováková [--jmeno J] [--bydliste Obec]
+    [--rok 1890]` (příjmení i v ženském tvaru), pak `obeti.py detail <odkaz>`.
+  - Dům: `obeti.py ulice "Dlouhá" --cislo 7 --cislo 612` hledá podle názvu ulice (celá slova, bez čísla – s číslem
+    portál nenajde nic, část slova taky ne), pak čte detail každé oběti a seskupí je podle adresy. Hledej i **starý
+    název ulice a stará čísla** (rohový dům má dvě adresy, ulice se přejmenovávaly a přečíslovávaly). Bez `--cislo`
+    vypíše celou ulici: sousední domy se hodí jako kontext. Detail = 1 dotaz na osobu, dlouhá ulice → `--max`.
+  - Do výstupu jen fakta (jméno, narození, adresa, transport, osud) s citací „Databáze obětí, Institut Terezínské
+    iniciativy (holocaust.cz)“ a odkazem na oběť. Dokumenty a fotky ne: patří Národnímu archivu nebo dárcům.
+    Prázdný výsledek neznamená, že tam nikdo nežil (databáze má jen oběti, adresa u části chybí). Na web jako
+    ostatní citlivé údaje (`soukromi.md`).
 - **Arolsen Archives** (collections.arolsen-archives.org): dokumenty o vězních, nuceně nasazených a vysídlených. Vyhledávání
   v prohlížeči, vstupní prohlášení musí odsouhlasit uživatel.
 - **Mauthausen – Raum der Namen** (raumdernamen.mauthausen-memorial.org): vězni zemřelí v Mauthausenu, s datem a místem

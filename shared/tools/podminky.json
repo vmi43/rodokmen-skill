@@ -543,6 +543,11 @@
       "proc": "výsledky hledání vykresluje JavaScript, nástroj by je nepřečetl; robots.txt zakazuje jen stahování ZIP (10. 11. 2026)",
       "jinak": "Hledá uživatel v prohlížeči (Teschen, Troppau, polský název). Obrázek do výstupu podle licence u objektu."
     },
+    "www.holocaust.cz": {
+      "nazev": "Databáze obětí (holocaust.cz, Institut Terezínské iniciativy)", "dotazy": true, "obrazky": false, "vyrez": "ne",
+      "proc": "citlivé údaje, vstup se souhlasem uživatele (obeti.py souhlas, znění ověřeno 13. 12. 2026); robots.txt /databaze-obeti/ nezakazuje; jména, adresy a osudy s citací ano, dokumenty patří Národnímu archivu nebo dárcům (publikace jen s jejich souhlasem); web podle upstreamu pod CC BY-NC (na webu neověřeno)",
+      "jinak": "Dokument jen odkazem na detail oběti; otevře ho uživatel. Souhlas s podmínkami zapíše uživatel sám v terminálu, Claude ho nepotvrzuje."
+    },
     "ondrnovy.github.io": {
       "nazev": "Mapa matrik (komunitní)", "dotazy": true, "obrazky": false, "vyrez": "ne",
       "proc": "veřejná data na GitHub Pages bez snímků a jmen (orientační body knih), cizí projekt bez záruky provozu (13. 11. 2026)",
