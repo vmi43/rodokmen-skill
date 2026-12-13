@@ -9,13 +9,15 @@ Jen čtení: nic se neodesílá a nic z projektu neodchází. Mapa (ondrnovy/map
 cizí otevřené projekty bez záruky provozu; nejsou-li dosažitelné, nástroj to řekne a postup jde dál. Zápis z indexu je
 vodítko, ne doklad (většinu přečetl jazykový model): do dat patří jen to, co přečteš sám na snímku.
 Dotazy jdou přes brzdu (tools/slusne.py) a ukládají se na den do ~/.cache/rodokmen_sdileni/.
-Podporované archivy: SOA Plzeň (Porta fontium) a SOA Praha (eBadatelna) pro mapu, k tomu AHMP pro index.
+Podporované archivy: mapa SOA Plzeň, Praha, Zámrsk, Třeboň, Litoměřice, ZA Opava, MZA a AHMP; index SOA Plzeň,
+Praha a AHMP.
 
 Původ: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/tools/sdileni.py, commit 5c1715b; původně ondrnovy,
 sarsonj/rodokmen-skill#185, MIT). Úprava: jen čtení (odesílání, souhlas a fronta bodů se nepřebraly, viz decisions.md),
-brzda se volá podle našeho slusne.pockej(url).
+brzda se volá podle našeho slusne.pockej(url). Z eb7e19c čtecí část: archivy mapy navíc (tabulka ARCHIVY),
+kniha AHMP v mapě pod celým xid, v indexu pod prvními 8 znaky (kniha_indexu).
 """
-import http.client, json, os, re, sys, time, unicodedata, urllib.error, urllib.request
+import collections, http.client, json, os, re, sys, time, unicodedata, urllib.error, urllib.request
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import slusne  # noqa: E402 – brzda (tools/slusne.py)
 
 MAPA = "https://ondrnovy.github.io/mapa-matrik/v1"
@@ -80,16 +82,41 @@ def slug(text):
 
 # ---------- kniha v projektu -> mapa a index ----------
 
+# Archivy mapy (tabulka ARCHIVY_MAPY sběrné schránky): portál a adresy svazku -> id knihy. Archiv indexu jen u těch,
+# které index matrik zná (ARCHIVY_INDEXU schránky). Kniha AHMP je v mapě pod celým xid velkými, v indexu pod prvními 8 znaky malými.
+Archiv = collections.namedtuple("Archiv", "portal index vzory")
+ARCHIVY = {k: Archiv(*v) for k, v in {
+    "soa-plzen": ("portafontium", "portafontium", (r"portafontium\.eu/register/soap-pn/([a-z0-9-]+)",
+                                                   r"portafontium\.eu/iipimage/\d+/([a-z0-9-]+)_\d")),
+    "soa-praha": ("ebadatelna", "soapraha", (r"ebadatelna\.soapraha\.cz/(?:d/|pages/MatrikaPage/matrikaId/)(\d+)",)),
+    "soa-zamrsk": ("aron", None, (r"aron\.vychodoceskearchivy\.cz/apu/([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})",)),
+    "soa-trebon": ("digi-ceskearchivy", None, (r"digi\.ceskearchivy\.cz/(\d+)(?:[/?#]|$)", r"digi\.ceskearchivy\.cz/DA\?.*?\bid=(\d+)")),
+    "soa-litomerice": ("digi-soalitomerice", None, (r"digi\.soalitomerice\.cz/.*?[?&]xid=([0-9a-fA-F]{8}-?(?:[0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12})",)),
+    "za-opava": ("digi-archives", None, (r"digi\.archives\.cz/.*?[?&]xid=([0-9a-fA-F]{8}-?(?:[0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12})",)),
+    "mza-brno": ("actapublica", None, (r"mza\.cz/actapublica/matrika/detail/(\d+)",)),
+    "ahmp": ("pragapublica", "ahmp", (r"ahmp\.cz/.*?(?:xid=|permalink/)([0-9a-fA-F]{32})",)),
+}.items()}
+
+
 def kniha_z_url(url):
-    """(archiv mapy, archiv indexu, kniha) z adresy svazku; None pro archivy, které zatím nepodporujeme."""
-    url = url or ""
-    if m := re.search(r"portafontium\.eu/register/soap-pn/([a-z0-9-]+)", url) or re.search(r"portafontium\.eu/iipimage/\d+/([a-z0-9-]+)_\d", url):
-        return "soa-plzen", "portafontium", m.group(1)
-    if m := re.search(r"ebadatelna\.soapraha\.cz/(?:d/|pages/MatrikaPage/matrikaId/)(\d+)", url):
-        return "soa-praha", "soapraha", m.group(1)
-    if m := re.search(r"ahmp\.cz/.*?xid=([0-9A-Fa-f]{8})", url):
-        return None, "ahmp", m.group(1).lower()
+    """(archiv mapy, archiv indexu nebo None, kniha v mapě) z adresy svazku; None pro archivy, které zatím nepodporujeme."""
+    for kod, archiv in ARCHIVY.items():
+        for vzor in archiv.vzory:
+            if m := re.search(vzor, url or ""):
+                return kod, archiv.index, m.group(1).upper() if kod == "ahmp" else uuid_s_pomlckami(m.group(1).lower())
     return None
+
+
+def kniha_indexu(k):
+    """Id knihy v indexu matrik z (archiv mapy, archiv indexu, kniha v mapě): u AHMP prvních 8 znaků xid malými."""
+    return k[2][:8].lower() if k[0] == "ahmp" else k[2]
+
+
+def uuid_s_pomlckami(kniha):
+    """Xid digitálních badatelen (Opava, Litoměřice) je v adresách s pomlčkami i bez; mapa má knihy pod tvarem s nimi."""
+    if re.fullmatch(r"[0-9a-f]{32}", kniha):
+        return "-".join((kniha[:8], kniha[8:12], kniha[12:16], kniha[16:20], kniha[20:]))
+    return kniha
 
 
 def svazky():
@@ -175,8 +202,8 @@ def najdi(obec, rok=None, druh=None):
             print(f"  → začni na sn. {o[0]} ({o[1]})")
         for n in vol.get("notes") or []:
             print(f"  pozn.: {n}")
-        archiv_idx = {"soa-plzen": "portafontium", "soa-praha": "soapraha"}.get(ref["archive"])
-        k = idx.get(f"{archiv_idx}/{ref['portal_id']}")
+        archiv_idx = ARCHIVY[ref["archive"]].index if ref["archive"] in ARCHIVY else None
+        k = archiv_idx and idx.get(f"{archiv_idx}/{kniha_indexu((ref['archive'], archiv_idx, ref['portal_id']))}")
         if k:
             print(f"  v indexu matrik: {k.get('precteno', '?')} přečtených zápisů{', OCR ' + str(k['ocr_stran']) + ' stran' if k.get('ocr_stran') else ''} "
                   f"(sdileni.py kniha {vol.get('url') or ref['portal_id']})")
@@ -199,7 +226,10 @@ def kniha(klic_nebo_url):
             print(f"  sn. {b['scan']}: {co}")
     else:
         print("Mapa matrik knihu zatím nemá.")
-    radky = precteno_knihy(archiv_idx, kn)
+    if not archiv_idx:
+        print("Index matrik tenhle archiv zatím nemá.")
+        return 0
+    radky = precteno_knihy(archiv_idx, kniha_indexu(k))
     print(f"Index matrik: {len(radky)} přečtených zápisů" + (":" if radky else "."))
     for r in radky:
         print(f"  sn. {r.get('snimek')}: {r.get('typ')} {r.get('datum')} {r.get('obec')} – {r.get('osoby')}")

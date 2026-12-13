@@ -29,7 +29,7 @@ Vypíše všechny orientační body knihy z mapy a zápisy, které už někdo p�
 - **Odhad snímku může být o pár snímků vedle.** Je to start, ne cíl.
 - **Mapa ani index nejsou záruka.** Nemá-li mapa obec nebo kniha chybí, nebo služba neodpovídá, nástroj to řekne a postup jde dál obvyklou cestou (`portaly.md`).
 - **Nic se neodesílá.** Nástroj jen čte; z projektu neodchází žádný údaj, snímek ani jméno. Dotazy jdou přes brzdu (`slusne.py`) a ukládají se na den do `~/.cache/rodokmen_sdileni/`.
-- **Podporované archivy:** SOA Plzeň (Porta fontium) a SOA Praha (eBadatelna) pro mapu, k tomu AHMP pro index. U ostatních nástroj napíše, že je nepodporuje.
+- **Podporované archivy:** mapa SOA Plzeň (Porta fontium), SOA Praha (eBadatelna), SOA Zámrsk (ARON), SOA Třeboň, SOA Litoměřice, ZA Opava, MZA (Acta Publica) a AHMP; index SOA Plzeň, SOA Praha a AHMP. U knihy z archivu, který index nemá, nástroj napíše „Index matrik tenhle archiv zatím nemá“; u ostatních, že je nepodporuje.
 
 ## Odesílání vlastních přepisů do indexu (`prispevek.py`)
 
