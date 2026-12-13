@@ -166,6 +166,13 @@ def rozmery_obrazku(cesta):
         return None
 
 
+def rozmery_snimku(vyrezy, img):
+    """{"w", "h"} výřezu pro prohlížeč fotografií (poměr rámečku na mobilu, components/Fotky.astro); {}, když to JPEG není.
+    Původ: export_web.rozmery_snimku z dejiny-domu-skill (eb7e19c), u nás sdílená pro export_web.py i domy_web.py."""
+    r = rozmery_obrazku(os.path.join(vyrezy, img + ".jpg"))
+    return dict(w=r[0], h=r[1]) if r else {}
+
+
 def vyrez_sjtsk(bbox):
     """Pole `vyrez` mapy stažené z mapového serveru v S-JTSK (bbox v metrech)."""
     return {"crs": "EPSG:5514", "bbox": [round(v, 1) for v in bbox]}

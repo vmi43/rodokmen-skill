@@ -201,5 +201,24 @@ pripad("fotka bez údajů o snímku má v docs jen img a popisek jako dřív",
        and set(doc(next(iter(s["houses"].values()))["docs"], "foto_hola")) == {"img", "caption"},
        export(obrazky=["foto_udaje", "foto_hola"], dokumenty=UDAJE))
 
+# Rozměry výřezu (w, h) pro prohlížeč fotografií (components/Fotky.astro): u skutečného JPEG v přehledu, u domu
+# i u osoby; u souboru, který JPEG není, se vynechají.
+JPEG_400x300 = b"\xff\xd8\xff\xc0\x00\x11\x08\x01\x2c\x01\x90\x03" + b"\x01\x11\x00" * 3 + b"\xff\xd9"
+
+
+def export_rozmery():
+    v = export(obrazky=["foto_hola"], dokumenty=UDAJE)   # foto_hola má JPEG bez rozměrů (atrapa)
+    zapis(os.path.join(v[3], "vyrezy", "foto_udaje.jpg"), JPEG_400x300, "wb")
+    p = subprocess.run([*PY, "tools/export_web.py"], cwd=v[3], capture_output=True, text=True, encoding="utf-8")
+    return p.returncode, p.stdout + p.stderr, json.load(open(os.path.join(v[3], "web", "src", "data", "site.json"), encoding="utf-8")), v[3]
+
+
+pripad("rozměry výřezu jdou k fotce v přehledu, u domu i u osoby; bez rozměrů se vynechají",
+       lambda rc, o, s, t: rc == 0
+       and all((doc(x, "foto_udaje").get("w"), doc(x, "foto_udaje").get("h")) == (400, 300)
+               for x in (s["docs"], next(iter(s["houses"].values()))["docs"], next(iter(s["people"].values()))["docs"]))
+       and "w" not in doc(s["docs"], "foto_hola"),
+       export_rozmery())
+
 print(f"\n{sum(VYSLEDKY)} z {len(VYSLEDKY)} v pořádku")
 sys.exit(0 if all(VYSLEDKY) else 1)

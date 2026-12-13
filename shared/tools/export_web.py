@@ -329,7 +329,8 @@ def main():
             child=slugs.get(k // 2) if k > 1 else None, spouse=slugs.get(k ^ 1) if k > 1 else None,
             family=None, ownFamily=None, path=path,
             side=[dict(name=s["n"], text=s.get("t", ""), records=[r for r in s.get("r", []) if r in recs]) for s in SIDE if s["k"] == k],
-            docs=[dict(img=d["img"], caption=d.get("popis", ""), **platnost.udaje_snimku(d)[0]) for d in docs_cfg if k in d.get("osoby", [])],
+            docs=[dict(img=d["img"], caption=d.get("popis", ""), **platnost.udaje_snimku(d)[0], **platnost.rozmery_snimku(VYREZY, d["img"]))
+                  for d in docs_cfg if k in d.get("osoby", [])],
             children=[slugs[c] for c in [k // 2] + [a // 2 for a in aliases_of.get(k, [])] if k > 1 and c in slugs],
             also=[dict(k=a, rel=relation(a), line=line_of(a), child=slugs.get(a // 2)) for a in aliases_of.get(k, [])],
         )
@@ -463,7 +464,7 @@ def main():
                         if isinstance(i, str) or (isinstance(i, (tuple, list)) and len(i) == 2)],   # jiné hlásí kontrola.py
                 stats=stats, hypotheses=hypotheses,
                 docs=[dict(img=d["img"], caption=d.get("popis", ""), people=[slugs[k] for k in d.get("osoby", []) if k in slugs],
-                          **platnost.udaje_snimku(d)[0])
+                          **platnost.udaje_snimku(d)[0], **platnost.rozmery_snimku(VYREZY, d["img"]))
                       for d in docs_cfg if os.path.exists(os.path.join(VYREZY, d["img"] + ".jpg"))])
     if house_part:   # dějiny domu a obce: klíče village, houses, maps… (stránky domu se zapínají podle nich, viz lib/data.js)
         for k in ("recordHouses", "villageRecords"):
