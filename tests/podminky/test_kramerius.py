@@ -235,7 +235,7 @@ class JinaKnihovnaTest(unittest.TestCase):
         self.assertEqual(kramerius.trvaly_odkaz(kramerius.CDK, "uuid:x"), "https://www.ceskadigitalniknihovna.cz/uuid/uuid:x")
 
 
-    def test_stranky_neodkazuje_na_dnnt_py(self):   # dnnt.py u nás není (skupina 5)
+    def test_stranky_odkazuje_na_dnnt_py(self):   # odkaz jen na nástroj, který existuje (dnnt.py převzat ve skupině 5)
         kniha = "uuid:00000000-0000-0000-0000-00000000000b"
         pocty = {"response": {"numFound": 2}, "facet_counts": {"facet_queries": {kramerius.VEREJNE: 0, kramerius.DNNT: 2}}}
         self.nahrad([(kramerius.CDK, pocty)])
@@ -244,7 +244,8 @@ class JinaKnihovnaTest(unittest.TestCase):
         self.addCleanup(setattr, kramerius, "najdi_pid", puvodni)
         _, out, _ = self.spust(kramerius.stranky, kniha)
         self.assertIn("po přihlášení na ndk.cz (DNNT) 2", out)
-        self.assertNotIn("dnnt.py", out)
+        self.assertIn("čtecí list z dnnt.py", out)
+        self.assertTrue(os.path.exists(os.path.join(os.path.dirname(kramerius.__file__), "dnnt.py")))
         self.assertIn("--knihovna mzk", out)
 
     def test_main_knihy_s_poctem(self):

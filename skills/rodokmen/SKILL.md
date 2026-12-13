@@ -393,6 +393,7 @@ Nedělej to pořád. Postup:
 | `soal_zoomify.py <cesta nebo adresa> 0 out.jpg` | snímek SOA Litoměřice (knihu najdi v prohlížeči; pozor na blokování); ZA Opava jen v Claude in Chrome (`portaly.md`) |
 | `matricula_dl.sh`, `matricula_batch.sh` | snímky z Matriculy (Rakousko…), URL se bere z prohlížeče |
 | `anno.py`, `anno_snap.py`, `kramerius.py` | noviny: ANNO (rakouské; `--ztraty` = seznamy ztrát 1914–1919), Kramerius (české) |
+| `dnnt.py hledej / kontext / ocr / adresa` | tisk 20. století z Krameria NK (adresáře, ročenky, noviny): úryvky z neveřejných stran, OCR veřejných (i veřejných jen v jiné knihovně), hledání adresy. Neveřejné (DNNT) čte uživatel sám podle čtecího listu (`reference/portaly.md` → DNNT) |
 | `kniha.py "<název knihy>" ["<autor>"]` | kniha, která není online (místní dějiny, Heimatbuch): české knihovny, které ji mají (Knihovny.cz, 30 s mezi dotazy), a naskenovaný obsah v DNB |
 | `ocr.py <vstup> / stav / stahni / nastav` | OCR vlastních skenů tisku (PDF, obrázek, složka obrázků) Tesseractem do `pracovni/ocr/` po stranách, dodělá chybějící; model (fraktura `german_print`) a staré znaky (ſ, ꝛ, aͤ) v `data/ocr.json`; model stahuje jen po souhlasu (`reference/ocr.md`) |
 | `ocr_hledej.py hledej / kandidati / pridej / odeber / pravidla` | jména v OCR textech `pracovni/` i zkomolená podle `data/ocr_zameny.json`; kandidáti s návrhem pravidla (`reference/ocr.md`) |

@@ -34,7 +34,7 @@ Použití:
 Původ: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/tools/kramerius.py), commit e1cd204; nahrazuje náš dřívější
 jednoduchý kramerius.py (hledání v NK, výstup „found N“ beze změny); úpravy: slusne.py se u nás zapíná importem; `text` po NK zkouší i ČDK.
 Z eb7e19c celé: opravy (97c6c36, 1914b44, ad26a5e, přístup podle licence, štítek „covid“), Krameria mimo ČDK,
---tituly, knihy a stranky; bez nápovědy ke zkomoleninám z OCR a bez odkazu na dnnt.py (u nás zatím nejsou).
+--tituly, knihy a stranky; bez nápovědy ke zkomoleninám z OCR; odkaz na dnnt.py doplněn po jeho převzetí.
 """
 import os, re, sys, json, time, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
@@ -317,7 +317,7 @@ def stranky(pid, s_pid=False):
     print(f"stran {celkem}: veřejných {verejne}, po přihlášení na ndk.cz (DNNT) {dnnt}, jen v knihovně {celkem - verejne - dnnt}")
     if verejne < celkem:
         kod = next((k for k, (a, _) in MIMO_CDK.items() if a == api), (x.get("cdk.collection") or ["vse"])[0])
-        print(f"Neveřejné strany se slovem (čísla stran uživateli do knihovny, DNNT si přečte po přihlášení na ndk.cz): kramerius.py "
+        print(f"Neveřejné strany se slovem (čísla stran uživateli do knihovny; DNNT čtecí list z dnnt.py): kramerius.py "
               f"'root.pid:\"{koren}\" AND text_ocr:Slovo' 50 --knihovna {kod}")
     if not verejne:
         return

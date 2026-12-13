@@ -1,4 +1,4 @@
-<!-- Původ: skills/dejiny-domu/reference/ocr.md z vzoha/dejiny-domu-skill (commit eb7e19c); bez odkazů na dnnt.py, který tu zatím není. -->
+<!-- Původ: skills/dejiny-domu/reference/ocr.md z vzoha/dejiny-domu-skill (commit eb7e19c); odkazy na dnnt.py doplněné po jeho převzetí, u nás navíc ocr.py a kramerius.py text. -->
 # Hledání v OCR textech (zkomolená jména)
 
 OCR staré sazby (hlavně fraktury) komolí jména: „Gansbauden“ je v textu jako „Sansbauben“, „Gan&bauden“,
@@ -7,7 +7,7 @@ projekt sám zapíše jako **pravidla** do `data/ocr_zameny.json`: každý tisk 
 jinak zapsaný (ſ, ß, Mueller, rozložené ě) najde nástroj sám – to jsou **výchozí rovnocennosti** (níže), ne pravidla.
 
 ## Kde jsou texty
-Bez `--` hledá ve všech `*.txt` v `pracovni/` (i v podsložkách, např. `pracovni/ocr/<dokument>`). Jinak za `--` soubory
+Bez `--` hledá ve všech `*.txt` v `pracovni/` (i v podsložkách, např. `pracovni/ocr/<dokument>`, `pracovni/dnnt/ocr`). Jinak za `--` soubory
 a složky. Soubory se čtou po řádcích (i stovky MB), kódování UTF-8 (jinak upozornění na stderr).
 
 ## Příkazy
@@ -101,7 +101,7 @@ slovo (a ověř ho ve skenu). Rozdíl jen ve velikosti písmen mezi kandidáty n
 ## Kdy hledání zkomolenin nabídnout
 `hledej` a `kandidati` jen čtou – když je potřebuješ, spusť je. Zápis pravidla sám nabídni (nejvýš jednou za
 konverzaci na jedno slovo; po odmítnutí znovu až s novými texty), když:
-- přibyly OCR texty (nový svazek, `ocr.py`, `kramerius.py text`);
+- přibyly OCR texty (nový svazek, `ocr.py`, `kramerius.py text`, `dnnt.py ocr`);
 - `hledej` na jméno, které v textech čekáš, vrátí méně než 3 nálezy;
 - našel jsi zkomoleninu, kterou nástroj minul.
 Nikdy ne po každém hledání. Stejně (nejvýš jednou za konverzaci, zapsat jen po souhlasu) nabídni:
@@ -165,7 +165,7 @@ Z PDF, obrázku nebo složky obrázků udělá text po stranách do `pracovni/oc
 ## Kdy nabídnout
 Musí platit všechno:
 - (a) sken **tištěného** textu (kniha, noviny, adresář, kronika tiskem), ne rukopis (Kurrent Tesseract nepřečte);
-- (b) dokument nemá textovou vrstvu a hotové OCR není ani v `kramerius.py text`;
+- (b) dokument nemá textovou vrstvu a hotové OCR není ani v `kramerius.py text` nebo `dnnt.py ocr`;
 - (c) víc než ~10 stran, nebo se hledají jména napříč stranami.
 
 Postup:

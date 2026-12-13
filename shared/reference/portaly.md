@@ -1,6 +1,6 @@
 # Portály archivů a jak z nich dostat snímky
 
-> Sekce Street View, NCAP a Fortepan: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/reference/portaly.md), commit 32bef07, beze změn. Sekce Encyklopedie dějin měst, Místní fotoarchivy, Slavné vily, Heimatbücher, Bundesarchiv a Bildarchiv Austria/Polona/SBC: ze stejného souboru, commit 5c1715b, beze změn textu (odkazují i na nástroje, které tu zatím nejsou, např. `akon.py`; postupuj ručně). Ostatní domovní portály (veduty, Ostrava, Europeana…) tu zatím nejsou, jejich přehled drží `prameny.md`.
+> Sekce Street View, NCAP a Fortepan: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/reference/portaly.md), commit 32bef07, beze změn. Sekce Encyklopedie dějin měst, Místní fotoarchivy, Slavné vily, Heimatbücher, Bundesarchiv a Bildarchiv Austria/Polona/SBC: ze stejného souboru, commit 5c1715b, beze změn textu (odkazují i na nástroje, které tu zatím nejsou, např. `akon.py`; postupuj ručně). Ostatní domovní portály (veduty, Ostrava, Europeana…) tu zatím nejsou, jejich přehled drží `prameny.md`. Sekce DNNT: ze stejného souboru, commit eb7e19c; podmínky NDK a seznam knihoven ověřeny znovu 14. 12. 2026, tvrzení o registraci v jednotlivých knihovnách vynechána, přidán příklad hledání předka.
 
 Matriky jsou online u osmi státních archivů – podle toho, **kde předci žili** (dnešní kraje zhruba odpovídají):
 
@@ -537,6 +537,37 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
 - Evidence hrobových míst: správa hřbitova (kdo je v hrobě uložen, kdo platí nájem – často žijící potomek);
   řada měst má online vyhledávání hrobů. Mezinárodně BillionGraves a Find a Grave.
 
+## DNNT – díla nedostupná na trhu (ndk.cz): tisk 20. století z domova – `tools/dnnt.py`
+Adresáře, ročenky, odborné časopisy a noviny zhruba 1900–2000 jsou v Krameriu NK „private“. Většina z nich má ale
+`dnnt: true` – čtenář zapojené knihovny je přečte z domova po přihlášení na **ndk.cz**. Pro dějiny městských domů je to
+hlavní zdroj; rodokmenu dají adresáře a ročenky povolání a bydliště předků ve 20. století.
+- **Podmínky NDK** (Všeobecné podmínky NDK-DNNT ze 4. 7. 2025, `https://ndk.cz/img/podminky-zpristupneni.pdf`, ověřeno
+  14. 12. 2026): jen osobní čtení registrovaného čtenáře zapojené knihovny, z území ČR; stahovat, ukládat, kopírovat
+  a šířit je zakázáno, za „robotizované“ vytěžování může NK přístup odepřít (`podminky.md`). Nástroj proto jen hledá
+  a dává úryvky; neveřejné stránky čte uživatel sám.
+- **Postup s nástrojem:** `dnnt.py hledej 'text_ocr:"Dlouhá 14"' --ulozit dl14` → `dnnt.py kontext <pid> 'slova'`
+  (úryvky bez přihlášení) → `dnnt.py ocr pracovni/dnnt/dl14.tsv` (veřejné stránky) → `dnnt.py adresa pracovni/dnnt/ocr
+  "Dlouhá" 14 16` (najde i „Dlou-há“). Celý adresář nebo obor nejdřív `hledej` s `--titul`. U předka hledej jménem
+  s obcí: `dnnt.py hledej 'text_ocr:(Obec OR Obci) AND text_ocr:(Novák OR Nováková)'`.
+- **Veřejně jinde:** `hledej` zkusí neveřejné stránky NK najít v České digitální knihovně (Krameria ostatních knihoven).
+  Kde je stejný titul, rok a strana veřejně (třeba v MZK nebo VKOL), přečte ji `ocr` sám; přidá i veřejné nálezy, které NK nemá.
+- **Čtecí list:** zbylé neveřejné stránky dá `hledej --ulozit dl14` do `pracovni/dnnt/dl14.html`. Pošli ho uživateli:
+  u každé stránky odkaz na ndk.cz, úryvek a políčko, kam vlastními slovy zapíše fakta. Tlačítkem stáhne `dl14_poznamky.tsv`,
+  uloží ho do `pracovni/dnnt/` a ty ho přečteš. Poznámka uživatele je `lit` s citací stránky, ne `doc`. Snímky obrazovky
+  ani zkopírovaný text z DNNT nechtěj, podmínky kopírování zakazují.
+- **Bez přihlášení** je vyhledávání veřejné i pro DNNT stránky (úryvky, test výskytu slova na stránce). OCR text
+  neveřejných stran bez přihlášení vrátí 403. Úryvek z vyhledávání je `lit` (čteno z OCR), ne `doc`, a nemusí být
+  souvislý text: umí slepit věty ze dvou různých článků téže stránky – souvislost ověř v celém OCR nebo na skenu.
+- **Přístup:** uživatel musí být čtenářem zapojené knihovny. Seznam knihoven: `https://ndk.cz/knihinst.json` (311 knihoven;
+  sloupce knihovna, způsob přihlášení – eduID / identity NDK, odkaz na vzdálenou registraci, terminálový přístup, kraj,
+  obec; 14. 12. 2026). Odkaz na vzdálenou registraci tam mají např. NK ČR a MZK Brno; ostatní knihovny mohou chtít
+  návštěvu. Ceny a možnosti ověř na webu knihovny.
+- Metadata a nadřazené číslo: `/search/api/v5.0/item/<pid>`.
+- Trvalý odkaz do `zaznamy.json`: `https://ndk.cz/uuid/<pid>`. Přepis ze skenu = `doc`; jen z OCR textu = `lit`.
+- Užitečné tituly: Adresář Republiky československé pro průmysl, živnosti… (1927–1938, podle oborů), Adresář hl. m. Prahy
+  1936, Orientační kniha Velké Prahy 1936/1937 (čp. → adresy), Stavitelské listy (stavební povolení), Právo lidu,
+  Národní listy, Lidové noviny, ročenky spolků, Dílo družstevní svépomoci (1933).
+
 ## Noviny a ročenky – `tools/anno.py`, `tools/anno_snap.py`, `tools/kramerius.py`
 **Kdy se vyplatí:** státní a vrchnostenští úředníci, soudci, učitelé, faráři, důstojníci, vojenští lékaři, notáři,
 poštmistři, starostové, podnikatelé – noviny otiskovaly jmenování, přeložení, vyznamenání, penze, konkurzy, oznámení
@@ -551,6 +582,7 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
   Knihy s obcí v názvu (místní dějiny, paměti, vlastivědy): `kramerius.py knihy <kmen obce>` (Žamberk, „Paměti
   žamberské“ → `žamber`). Které strany knihy jsou veřejné, po přihlášení (DNNT) a jen v knihovně: `kramerius.py stranky <uuid>`. Než obrázek z Krameria půjde do výstupu: `kramerius.py autori <pid>` (licence
   „public“ neznamená volné dílo, `reference/podminky.md`).
+  Neveřejné stránky 20. století čti přes DNNT (výše).
 - **Krajské Krameriusy** mívají víc volně přístupných regionálních titulů (krajské noviny, výroční zprávy škol)
   a méně blokují než NK ČR. Česká digitální knihovna je nemá všechny: přímo se ptá KVK Liberec `--knihovna kvkli`,
   KK Vysočiny `kkvhb`, JVK České Budějovice `cbvk`, SVK Plzeň `svkpk` a MSVK Ostrava `svkos` (`vse` = ČDK i ony;
