@@ -94,5 +94,8 @@ z upstreamu tu nejsou.
 **Příběh bez webu.** `python3 -I tools/pribeh_stranka.py` (se slugem `pribeh_<slug>.md`) udělá z příběhu jednu stránku
 `vystup/pribeh.html` s vloženými obrázky: pošle se mailem, otevře v mobilu, vytiskne. `--slozka` dá lehčí stránku
 s obrázky zvlášť (`vystup/pribeh/`). Obrázky bere z `vyrezy/` (`/img/klic.jpg` jako na webu) a u obrázku bez souhlasu
-archivu varuje: taková stránka je jen pro rodinu. `vystup/` nejde do gitu. Poznámky pod čarou (`[^1]`) stránka umí, na webu
-příběhu ověřené nejsou (upstream na ně přidává závislost), proto je v příběhu pro web zatím nepoužívej.
+archivu varuje: taková stránka je jen pro rodinu. `vystup/` nejde do gitu. Poznámky pod čarou (`[^1]`) umí stejně jako web.
+
+**Prameny v textu.** Poznámku napiš jako `[^1]` za větou a `[^1]: …` pod textem; web z nich udělá čísla a na konci stránky
+sbalený seznam „Prameny“. Odkaz na zápis nebo cizí web hned za koncem věty („… vyhořela. [Zápis](/zdroj/klic/)“) převede web
+na poznámku sám, v příbězích i zajímavostech. Odkaz uvnitř věty („podle [zápisu](…) z roku 1750“) zůstane v textu.

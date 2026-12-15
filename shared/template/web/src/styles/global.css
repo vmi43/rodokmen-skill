@@ -101,6 +101,19 @@ th { font-weight: 600; color: #5a4632; background: #f6f0e6; }
 .line-card { border-top: 6px solid var(--c); }
 .prose { max-width: 46rem; }
 .prose p { margin: 0.6rem 0; }
+/* poznámky pod čarou (původ: dejiny-domu-skill, eb7e19c) */
+.prose sup { line-height: 0; }   /* číslo poznámky jinak zvětší výšku řádku */
+.prose [data-footnote-ref] { text-decoration: none; padding: 0 0.1em; scroll-margin-top: 25vh; }
+.prose .footnotes li:target, .prose p:has([data-footnote-ref]:target) { background: var(--accent-soft); border-radius: 6px; box-shadow: 0 0 0 0.3rem var(--accent-soft); }
+.prose .footnotes { margin-top: 2.5rem; padding-top: 0.6rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+.prose .footnotes h2 { font-size: 1.1rem; margin: 0 0 0.5rem; border: 0; }
+.prose .footnotes:has(.prameny) h2 { display: none; }   /* nadpis nahrazuje „Prameny (N)“ */
+.prose .prameny summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 0.92rem; }
+.prose .footnotes p { margin: 0.2rem 0; }
+.prose .data-footnote-backref { display: inline-block; text-decoration: none; font-size: 0; line-height: 1; padding: 0.3rem 0.45rem; margin: -0.3rem -0.2rem; border-radius: 4px; }   /* „↩“ kreslí Chrome jako emoji, proto vlastní šipka */
+.prose .data-footnote-backref:hover { background: var(--accent-soft); }
+.prose .data-footnote-backref::before { content: '↑'; font-size: 1.15rem; font-weight: 600; }
+.prose .data-footnote-backref sup { font-size: 0.7rem; }
 .docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
 .docs figure { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem; }
 .docs figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }

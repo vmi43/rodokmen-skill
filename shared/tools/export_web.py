@@ -92,6 +92,42 @@ def strip_comments(md):
     return re.sub(r"<!--.*?-->\n?", "", md, flags=re.S)
 
 
+# Původ: prameny_do_poznamek z dejiny-domu-skill (eb7e19c); podmínka na text za odkazem je naše (viz docs/decisions.md).
+ODKAZ_NA_PRAMEN = re.compile(r"(?<!!)\[([^\]\n]+)\]\(((?:https?://|/zdroj/)[^)\s]+)\)")
+KONEC_VETY = re.compile(r"[.!?…“”\")\]][*_]*$")
+POKRACUJE = re.compile(r"\s*(?:[.,;:!?)–-]|[^\W\d_A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽÄÖÜĽĹŔÔ]|\d)")
+
+
+def prameny_do_poznamek(md):
+    """Odkaz na pramen (/zdroj/… nebo cizí web) za větou → číslo poznámky; prameny web sbalí na konec stránky.
+
+    Jen odkaz za koncem věty nebo za jiným pramenem („… sousedů. [Zpravodaj](…)“, oddělovač „ · “ zmizí), za kterým
+    věta nepokračuje („např. [zápis](…) z roku“ je součást textu a zůstane). Řádky poznámek ([^x]: …), nadpisy
+    a tabulky se nemění.
+    """
+    fm = re.match(r"---\n.*?\n---\n", md, re.S)
+    hlava, telo = (fm.group(0), md[fm.end():]) if fm else ("", md)
+    poznamky = []
+
+    def radek(line, dalsi):
+        if re.match(r"\s*(#|\[\^|\|)", line):
+            return line
+        hotovo, pos = "", 0
+        for m in ODKAZ_NA_PRAMEN.finditer(line):
+            pred = (hotovo + line[pos:m.start()]).rstrip(" ·")
+            if not KONEC_VETY.search(pred) or POKRACUJE.match(line[m.end():].strip() or dalsi):
+                continue
+            poznamky.append(f"[^pramen-{len(poznamky) + 1}]: [{m.group(1)}]({m.group(2)})")
+            hotovo, pos = pred + f"[^pramen-{len(poznamky)}]", m.end()
+        return hotovo + line[pos:]
+
+    radky = telo.split("\n")
+    telo = "\n".join(radek(a, b) for a, b in zip(radky, radky[1:] + [""]))   # věta může pokračovat na dalším řádku
+    if not poznamky:
+        return md
+    return hlava + telo.rstrip("\n") + "\n\n" + "\n".join(poznamky) + "\n"
+
+
 def slugify(text):
     t = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
@@ -477,9 +513,10 @@ def main():
     for src, dst in (("archivni_dotazy.md", "dotazy.md"), ("research_log.md", "denik.md"), ("zajimavosti.md", "zajimavosti.md")):
         path = os.path.join(DATA, src)
         text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
-        write(os.path.join(gen_dir, dst), strip_comments(re.sub(r"^# .*\n", "", text, count=1)))
+        text = strip_comments(re.sub(r"^# .*\n", "", text, count=1))
+        write(os.path.join(gen_dir, dst), prameny_do_poznamek(text) if src == "zajimavosti.md" else text)
     story = os.path.join(DATA, "pribeh.md")
-    write(os.path.join(gen_dir, "pribeh.md"), strip_comments(open(story, encoding="utf-8-sig").read()) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
+    write(os.path.join(gen_dir, "pribeh.md"), prameny_do_poznamek(strip_comments(open(story, encoding="utf-8-sig").read())) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
 
     stories_dir = os.path.join(gen_dir, "pribehy")
     os.makedirs(stories_dir, exist_ok=True)
@@ -487,7 +524,7 @@ def main():
         if old.endswith(".md") and old[:-3] not in {st["slug"] for st in extra_stories}:
             os.remove(os.path.join(stories_dir, old))
     for st in extra_stories:
-        write(os.path.join(stories_dir, st["slug"] + ".md"), st["text"])
+        write(os.path.join(stories_dir, st["slug"] + ".md"), prameny_do_poznamek(st["text"]))
 
     if not have_people:   # bez rodokmenu: prázdný vějíř, aby stránky, které ho načítají, šly sestavit (v nabídce nejsou)
         write(os.path.join(gen_dir, "fan.svg"), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>\n')

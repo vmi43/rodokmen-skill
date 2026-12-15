@@ -16,7 +16,7 @@ Na stránce: obrázek se kliknutím zvětší (šipky, Esc, na mobilu tažení p
 tmavý režim podle systému, tisk bez ovládání. Bez sítě, systémové patkové písmo (adresa čtenáře nejde nikomu).
 Obrázky zmenší ImageMagick (bez něj vloží originály).
 Výstup je soukromá kopie (vystup/ nejde do gitu). Než ji dáš veřejně na web, platí reference/soukromi.md a podminky.md.
-Poznámky pod čarou na webu příběhu ověřené nejsou (upstream na ně přidává závislost) – v příběhu pro web je zatím nepoužívej.
+Poznámky pod čarou umí i web (reference/pribehy.md, „Prameny v textu“).
 
 Původ: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/tools/pribeh_stranka.py), commit eb7e19c; úpravy:
 nápověda bez nabídky Artifactu, nástroj slouží rodokmenu i domu.
