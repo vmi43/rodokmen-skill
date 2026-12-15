@@ -619,6 +619,9 @@ def main():
     for d in (x for x in (jload("dokumenty.json", []) if platnost else []) if isinstance(x, dict)):   # odkazy v údajích o snímku (reference/data.md)
         for c in platnost.udaje_snimku(d)[1]:
             warn.append(f"dokument {d.get('img')}: {c} – export ho vynechá (oprav na https://…)")
+    if platnost:   # skupiny a dvojice galerie (reference/data.md, web.md → galerie.skupiny)
+        warn += platnost.chyby_galerie([x for x in jload("dokumenty.json", []) if isinstance(x, dict)],
+                                       (cfg.get("galerie") or {}).get("skupiny", []) if isinstance(cfg.get("galerie"), dict) else [])
     if platnost and platnost.bez_brany(cfg.get("prihlaseni")):
         nerozhodnute = [str(d.get("img")) for d in jload("dokumenty.json", [])
                         if isinstance(d, dict) and "verejne" not in d and not d.get("skryt")]

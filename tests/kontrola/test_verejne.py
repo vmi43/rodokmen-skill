@@ -21,13 +21,13 @@ def zapis(cesta, text):
         f.write(text)
 
 
-def kontrola(dokumenty, prihlaseni):
+def kontrola(dokumenty, prihlaseni, web_navic=None):
     """Postaví projekt s fotkami a nastavením přihlášení a vrátí (návratový kód, výstup kontrola.py)."""
     tmp = tempfile.mkdtemp(prefix="kontrola_verejne_")
     try:
         zapis(os.path.join(tmp, "data", "osoby.py"), "P = {1: dict(n='Jan Novák', st='fam')}\n")
         zapis(os.path.join(tmp, "data", "dokumenty.json"), json.dumps(dokumenty, ensure_ascii=False))
-        zapis(os.path.join(tmp, "data", "web.json"), json.dumps({"nazev": "Test", "prihlaseni": prihlaseni}))
+        zapis(os.path.join(tmp, "data", "web.json"), json.dumps({"nazev": "Test", "prihlaseni": prihlaseni, **(web_navic or {})}))
         for d in dokumenty:
             zapis(os.path.join(tmp, "vyrezy", d["img"] + ".jpg"), "x")
         os.makedirs(os.path.join(tmp, "tools"))
@@ -66,6 +66,13 @@ rc, out = kontrola([{"img": "f_u", "popis": "u", "url": "javascript:alert(1)", "
                     {"img": "f_v", "popis": "v", "url": "https://x.cz/a", "licence_url": "/licence/"}], {"odpoved": "lipa"})
 pripad("špatný odkaz v údajích o snímku vypíše, dobrý ne", rc == 0 and "dokument f_u: url: odkaz 'javascript:alert(1)'" in out
        and "f_v:" not in out and "licence_url:" not in out, out)
+
+# Galerie: par na fotku mimo dokumenty.json a skupina mimo web.json → galerie.skupiny jsou upozornění (platnost.chyby_galerie).
+rc, out = kontrola([{"img": "f_t", "popis": "t", "par": "f_d", "skupina": "tehdy"}, {"img": "f_d", "popis": "d"},
+                    {"img": "f_p", "popis": "p", "par": "f_nic", "skupina": "jina"}], {"odpoved": "lipa"},
+                   {"galerie": {"skupiny": [{"id": "tehdy", "nazev": "Tehdy a dnes"}]}})
+pripad("galerie: par mimo seznam a neznámou skupinu vypíše, platnou dvojici ne", rc == 0
+       and "dokument f_p: par „f_nic“" in out and "dokument f_p: skupina „jina“" in out and "f_t:" not in out, out)
 
 print(f"{sum(VYSLEDKY)} z {len(VYSLEDKY)} v pořádku")
 sys.exit(0 if all(VYSLEDKY) else 1)

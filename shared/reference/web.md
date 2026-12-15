@@ -61,6 +61,11 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   kde jsou domy rovnocenné, `"hlavni_dum": false` – žádný dům se nezvýrazní.
 - `pribeh`: `menu` a `tlacitko` pojmenuj podle hlavního rodu („Příběh Novákových“), `rod` = číslo rodu (8–15).
   Bez vyplněného `uvod` ukáže úvodní stránka aspoň název a `lead` příběhu. Viz `pribehy.md`.
+- `galerie.skupiny`: názvy, úvodní věta a pořadí skupin fotek (`skupina` v `dokumenty.json`, viz `data.md`), např.
+  `"galerie": {"skupiny": [{"id": "tehdy", "nazev": "Tehdy a dnes", "uvod": "Stará fotka a dnešní ze stejného místa."}]}`.
+  Platí na stránce domu, osoby i příběhů; každá skupina dostane nadpis, fotky bez skupiny jdou na konec. Bez skupin
+  a dvojic zůstane jedna mřížka jako dřív. Prohlížeč na celou obrazovku jde po fotkách v pořadí galerie, dvojici ukáže
+  jako dva snímky se štítkem tehdy/dnes.
 - `menu.popisky`: jiný popisek stávající položky menu podle adresy stránky, např.
   `"menu": {"popisky": {"/zapisy/": "Prameny", "/obec/": "Osada"}}`. Adresa přesně jako v menu (s lomítky na obou
   koncích); má přednost i před `pribeh.menu`. Novou položku menu tím nepřidáš, prázdný popisek se nepoužije.

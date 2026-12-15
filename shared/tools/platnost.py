@@ -103,6 +103,47 @@ def udaje_snimku(d):
     return udaje, chyby
 
 
+def galerie_snimku(d):
+    """Pole galerie fotky pro components/Fotky.astro, jen vyplněná (bez nich je export stejný jako dřív):
+    `skupina` → group, `poradi` → order (číslo), `par` → pair (img druhé fotky dvojice „tehdy – dnes“),
+    `"format": "sirka"` → wide. Původ: export_web.py z dejiny-domu-skill (eb7e19c), tam pro všechny fotky vždy."""
+    if not isinstance(d, dict):
+        return {}
+    g = {}
+    if str(d.get("skupina") or "").strip():
+        g["group"] = str(d["skupina"]).strip()
+    if isinstance(d.get("poradi"), (int, float)) and not isinstance(d["poradi"], bool):
+        g["order"] = d["poradi"]
+    if str(d.get("par") or "").strip():
+        g["pair"] = str(d["par"]).strip()
+    if d.get("format") == "sirka":
+        g["wide"] = True
+    return g
+
+
+def chyby_galerie(dokumenty, skupiny):
+    """Upozornění k polím galerie v dokumenty.json: `par` na fotku, která v seznamu není, nebo sama na sebe;
+    `skupina`, která není v `web.json` → `galerie.skupiny` (web by ukázal id jako nadpis); `poradi`, které není číslo;
+    `format` jiný než `sirka`."""
+    imgs = {str(d.get("img")) for d in dokumenty if isinstance(d, dict) and d.get("img")}
+    ids = {str(s.get("id")) for s in skupiny if isinstance(s, dict)} if isinstance(skupiny, list) else set()
+    chyby = []
+    for d in (x for x in dokumenty if isinstance(x, dict)):
+        img, par = str(d.get("img")), str(d.get("par") or "").strip()
+        if par and par == img:
+            chyby.append(f"dokument {img}: par ukazuje sám na sebe – má být img druhé fotky dvojice")
+        elif par and par not in imgs:
+            chyby.append(f"dokument {img}: par „{par}“ není v dokumenty.json – dvojice „tehdy – dnes“ se neukáže")
+        sk = str(d.get("skupina") or "").strip()
+        if sk and ids and sk not in ids:
+            chyby.append(f"dokument {img}: skupina „{sk}“ není ve web.json → galerie.skupiny – web ji nadepíše „{sk}“")
+        if "poradi" in d and (isinstance(d["poradi"], bool) or not isinstance(d["poradi"], (int, float))):
+            chyby.append(f"dokument {img}: poradi {d['poradi']!r} má být číslo bez uvozovek – pořadí se nepoužije")
+        if "format" in d and d["format"] != "sirka":
+            chyby.append(f"dokument {img}: format {d['format']!r} – platí jen \"sirka\" (dvojice na šířku)")
+    return chyby
+
+
 def chyba_polohy(x):
     """lat a lon buď obě chybí, nebo jsou obě čísla v rozsahu. Jen jedna nebo text rozbije export a mapy."""
     lat, lon = x.get("lat"), x.get("lon")

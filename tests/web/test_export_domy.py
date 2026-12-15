@@ -220,5 +220,19 @@ pripad("rozměry výřezu jdou k fotce v přehledu, u domu i u osoby; bez rozmě
        and "w" not in doc(s["docs"], "foto_hola"),
        export_rozmery())
 
+# Galerie (components/Fotky.astro): skupina, poradi, par a format jdou k fotce v přehledu, u domu i u osoby jako
+# group, order, pair, wide (platnost.galerie_snimku); text v poradi a jiný format se nepřenesou.
+GALERIE = [{"img": "foto_tehdy", "popis": "Dům 1935", "domy": ["1"], "osoby": [1], "skupina": " tehdy ", "poradi": 2,
+            "par": "foto_dnes", "format": "sirka"},
+           {"img": "foto_dnes", "popis": "Dům 2026", "poradi": "1", "format": "vyska"}]
+
+pripad("pole galerie jdou k fotce v přehledu, u domu i u osoby; neplatné poradi a format se vynechají",
+       lambda rc, o, s, t: rc == 0
+       and all({k: doc(x, "foto_tehdy").get(k) for k in ("group", "order", "pair", "wide")}
+               == {"group": "tehdy", "order": 2, "pair": "foto_dnes", "wide": True}
+               for x in (s["docs"], next(iter(s["houses"].values()))["docs"], next(iter(s["people"].values()))["docs"]))
+       and not {"group", "order", "pair", "wide"} & set(doc(s["docs"], "foto_dnes")),
+       export(obrazky=["foto_tehdy", "foto_dnes"], dokumenty=GALERIE))
+
 print(f"\n{sum(VYSLEDKY)} z {len(VYSLEDKY)} v pořádku")
 sys.exit(0 if all(VYSLEDKY) else 1)

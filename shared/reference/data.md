@@ -108,6 +108,12 @@ jen ji výraz `re` nechytí ve skloňovaném tvaru („v Přesece“ × `Přesek
 `[{"img": "foto_svatba_1919", "popis": "Svatba Jana a Josefy, Holice 1919.", "osoby": [8, 9]}]`
 Obrázek ulož přes `vyrez.py dokumenty/<sken>.jpg foto_svatba_1919` (vznikne `vyrezy/` i `zdroje/`).
 - `domy` – čísla domů, u kterých se fotka ukáže (dějiny domu).
+- Galerie (nepovinné; bez nich je to jedna mřížka): `skupina` – id skupiny z `web.json` → `galerie.skupiny`
+  (např. `tehdy`, `rekonstrukce`), fotky bez skupiny jdou na konec („Další fotografie“); `poradi` – číslo pro pořadí
+  (menší dřív, bez něj na konec); `par` – `img` druhé fotky do dvojice „tehdy – dnes“ (stará fotka nebo kresba + dnešní
+  snímek ze stejného místa, třeba z `ortofota.py` nebo vlastní), ukážou se vedle sebe se štítky. Dnešní fotka nemusí
+  mít `osoby` ani `domy` – najde se podle `img`. `"format": "sirka"` u dvojice na šířku (jinak na výšku).
+  `kontrola.py` hlásí `par` na neexistující fotku a skupinu, která ve `web.json` chybí.
 - Údaje pod snímkem (web je ukáže šedě pod popiskem, prázdné vynechá): `autor` – kdo snímek pořídil nebo nakreslil;
   `rok` – kdy, i přibližně („1935“, „asi 1925“, „před 1945“); `zdroj` – odkud je („album rodiny Novákových“,
   „pohlednice, sbírka obce“); `url` – odkaz na původní zdroj; `licence` – za jakých podmínek smí na web („CC BY 4.0“,
