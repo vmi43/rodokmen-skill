@@ -902,7 +902,7 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Proč:** příběh šel dosud ukázat jen na sestaveném webu; kdo web nemá nebo ho nechce zveřejnit, neměl jak ho poslat rodině.
 - **Převzato:** `shared/tools/pribeh_stranka.py` z `eb7e19c` celý (jedna HTML stránka s vloženými obrázky, `--slozka` s obrázky zvlášť, poznámky pod čarou, varování u obrázků bez souhlasu archivu přes `podminky.posoud_obrazek`) a test `tests/podminky/test_pribeh_stranka.py` (cesty upraveny, testovací JPEG z Pillow místo upstreamového `test_nastroje`).
 - **Rozsah (uživatel zvolil):** pro oba skilly, ne jen pro dům jako upstream – rozložení `data/pribeh*.md` a `vyrezy/` je společné. Zmínka v `skills/rodokmen/SKILL.md` (Fáze 3, tabulka nástrojů, mapa souborů), `skills/dum/SKILL.md` (Fáze 5) a `reference/pribehy.md`; `vystup/` v `.gitignore` šablony (nástroj navíc zakládá `vystup/.gitignore` sám, takže stačí i starším projektům).
-- **Naše úpravy proti upstreamu:** nápověda bez nabídky soukromého Artifactu (podle rozboru 2026-12-10); věta, že poznámky pod čarou na webu příběhu ověřené nejsou (upstream na ně přidává závislost `@astrojs/markdown-satteri`, skupina 6) – Astro web se v sandboxu nesestaví, takže to nejde ověřit.
+- **Naše úpravy proti upstreamu:** nápověda bez nabídky soukromého Artifactu (podle rozboru 2026-12-10); věta, že poznámky pod čarou na webu příběhu ověřené nejsou (upstream na ně přidává závislost `@astrojs/markdown-satteri`, skupina 6) – Astro web se v sandboxu nesestaví, takže to nejde ověřit. **Překonáno 2026-12-15:** poznámky web umí a sestavení v sandboxu jde (oddíl „… skupina 6: poznámky pod čarou“).
 - **Ověřeno:** `tests/podminky/test_pribeh_stranka.py` 12/12 (s ImageMagickem na tomto Macu; větev bez ImageMagicku testem nepokrytá), ostatní `tests/podminky/*.py` bez pádu, `tests/aktualizace/test_aktualizace.py shared` 23/23. Opačný směr: proti `HEAD` bez nástroje test selže už na importu.
 
 ## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 5: `kniha.py` (2026-12-13)
@@ -977,3 +977,14 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Nepřevzato:** `group_buttons` (tlačítka skupin v zajímavostech) a styly zrušující kartičky odkazů – náš web je nemá.
 - **Zvážené a zavržené:** jen ručně psané poznámky (doporučení Clauda, hotové texty beze změny).
 - **Ověřeno:** nový `tests/web/test_poznamky.py` 15/15, proti `HEAD` 0/15. Ukázkový projekt (`novy_projekt.py --ukazka --dum`) sestavený Astrem v sandboxu (591 stránek, `npm ci` s `registry.npmjs.org`), v prohlížeči rozbalení, zvýraznění a čárka mezi čísly. Dřívější poznámka, že se web v sandboxu nesestaví, tedy neplatí; mimo sandbox je potřeba jen lokální server. **Neověřeno:** mobil, tisk (sbalený seznam se nevytiskne).
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 6: `menu.navic` s polem `za` (2026-12-15)
+
+**Rozhodnuto 2026-12-15.**
+
+- **Proč:** odkaz na vlastní stránku webu (např. „Sousedé“) šel do menu přidat jen úpravou `Base.astro`, tedy souboru šablony, která se pak při aktualizaci projektu slaďuje s novou verzí.
+- **Převzato:** `menu.navic` ve `web.json` (`url`, `nazev`) a `platnost.chyba_adresy_menu` (adresa jen na stránku tohoto webu). Popsáno ve `web.md`.
+- **Naše úprava proti upstreamu (uživatel zvolil):** místo čísla skupiny `skupina` 1–3 pole `za` = adresa položky, za kterou se odkaz zařadí; bez něj, nebo když ta položka v menu není, konec první skupiny. Upstream má vždy tři skupiny, u nás jich je podle projektu dvě až čtyři, takže číslo by po přidání domu k rodokmenu ukazovalo jinam. Logika je v `src/lib/menu.js` (`sNavic`), kontrola tvaru v `platnost.chyby_menu`, společná pro `kontrola.py` i export. Export na rozdíl od upstreamu skončí chybou i u chybějícího názvu a špatného tvaru `menu`, ne jen u špatné adresy – jinak by položka na webu tiše chyběla.
+- **Vědomě bez kontroly:** že `za` v menu opravdu je a že stránka na `url` existuje. Seznam adres menu je jen v `Base.astro` a druhá kopie v Pythonu by se rozešla (stejně jako u `menu.popisky`).
+- **Zvážené a zavržené:** zápis shodný s upstreamem (číslo skupiny); nepřebírat.
+- **Ověřeno:** `tests/web/test_menu_popisky.py` 21/21 (proti `HEAD` 9/21), `test_export_domy.py` 30/30 (proti `HEAD` 29/30), `tests/kontrola/test_verejne.py` 8/8 (proti `HEAD` 7/8), `tests/podminky/test_platnost_odkazy.py` projde; ostatní `tests/web`, `tests/kontrola`, `tests/podminky` a `tests/aktualizace` projdou (`test_cloudflare.py` a `test_overit.py` mimo sandbox). Ukázkový web s vlastní stránkou sestavený Astrem (591 stránek): odkazy jsou v menu a stránka se v něm označí jako aktuální. **Neověřeno:** vzhled v prohlížeči a na mobilu.

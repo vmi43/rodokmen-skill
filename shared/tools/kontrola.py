@@ -606,6 +606,8 @@ def main():
         import platnost
     except ImportError:   # kontrola zkopírovaná samostatně (testy) – bez platnost.py tuto kontrolu přeskoč
         platnost = None
+    if platnost:   # vlastní položky menu (web.md → menu.navic); export je odmítne
+        err += [f"web.json: {c}" for c in platnost.chyby_menu(cfg.get("menu"))]
     podle_url = {}
     for k, sv in svazky.items():
         url = str((sv or {}).get("url") or "") if isinstance(sv, dict) else ""

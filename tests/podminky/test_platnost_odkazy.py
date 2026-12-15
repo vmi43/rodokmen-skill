@@ -3,7 +3,7 @@
 Z kořene repozitáře:  python3 -I tests/podminky/test_platnost_odkazy.py
 (Windows: python -I -X utf8 …)
 Původ: upravený tests/test_platnost_odkazy.py z vzoha/dejiny-domu-skill (commit eb7e19c, upstream #62 bod 1);
-bez testu chyba_adresy_menu (menu.navic nepřebíráme), přidaný test host_z.
+přidaný test host_z a chyby_menu (naše pole `za`).
 
 Tvary, které prohlížeč čte jako cizí server, upstream změřil v Chrome 158 (a.href v dokumentu s <base>): „/\\x“, „\\/x“,
 „\\\\x“ a „/<tab|LF|CR>/x“ vedou na x; ostatní řídicí a mezerové znaky uvnitř cesty zůstanou na vlastním webu."""
@@ -11,7 +11,7 @@ import os, sys, unittest
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "shared", "tools")
 sys.path.insert(0, TOOLS)
-from platnost import chyba_odkazu  # noqa: E402
+from platnost import chyba_adresy_menu, chyba_odkazu, chyby_menu  # noqa: E402
 from podminky import host_z, pravidlo  # noqa: E402
 
 CIZI = ("//cizi.example/x", " //cizi.example/x", "/\\cizi.example/x", "\\/cizi.example/x", "\\\\cizi.example/x",
@@ -41,6 +41,28 @@ class Odkazy(unittest.TestCase):
     def test_prazdny_odkaz_neni_chyba(self):
         for u in (None, "", "   ", "\t"):
             self.assertIsNone(chyba_odkazu(u), repr(u))
+
+
+class Menu(unittest.TestCase):
+
+    def test_adresa_menu_jen_stranka_webu(self):
+        for u in CIZI + SKRIPT + ("https://example.org/", "#kotva", "", None, "sousede/"):
+            self.assertIsNotNone(chyba_adresy_menu(u), repr(u))
+        for u in ("/sousede/", " /sousede/ ", "/zajimavosti/#kaple"):
+            self.assertIsNone(chyba_adresy_menu(u), repr(u))
+
+    def test_platne_menu_bez_chyb(self):
+        for m in (None, {}, {"popisky": {"/zapisy/": "Prameny"}}, {"navic": []},
+                  {"navic": [{"url": "/a/", "nazev": "A"}, {"url": "/b/", "nazev": "B", "za": "/obec/"}]}):
+            self.assertEqual(chyby_menu(m), [], repr(m))
+
+    def test_chybny_tvar_rekne_co(self):
+        for m, cast in (("x", "menu musí být objekt"), ({"navic": {}}, "musí být seznam"), ({"navic": ["/a/"]}, "1. položka"),
+                        ({"navic": [{"url": "/a/"}]}, "/a/: chybí nazev"), ({"navic": [{"nazev": "A"}]}, "A: adresa"),
+                        ({"navic": [{"url": "//cizi.example/", "nazev": "A"}]}, "cizí server"),
+                        ({"navic": [{"url": "/a/", "nazev": "A", "za": "obec"}]}, "A: za: adresa")):
+            self.assertEqual(len(chyby_menu(m)), 1, repr(m))
+            self.assertIn(cast, chyby_menu(m)[0])
 
 
 class Hostitel(unittest.TestCase):

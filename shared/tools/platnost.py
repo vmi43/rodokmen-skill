@@ -5,7 +5,7 @@ Jen funkce, nic nespouští. Každá vrací text chyby, nebo None, když je hodn
 Původ: převzato z tools/platnost.py projektu dejiny-domu-skill (https://github.com/vzoha/dejiny-domu-skill),
 commit bda6028bae08307727a4449931497c9f163ea691. Vynecháno: kontroly kalendářních dat (`nemozna_data`,
 `obracene_rozpeti`, `obraceny_interval`; kontrola.py má vlastní). Z eb7e19c: `tvar_odkazu` a cizí server
-v `chyba_odkazu` (upstream #62; bez `chyba_adresy_menu`, menu.navic nepřebíráme); `udaje_snimku` z export_web.py.
+v `chyba_odkazu` (upstream #62), `chyba_adresy_menu`; `udaje_snimku` z export_web.py. `chyby_menu` je naše (pole `za`).
 """
 
 import math, os, re, unicodedata
@@ -82,6 +82,43 @@ def chyba_odkazu(url):
             return f"odkaz {u[:60]!r} vede na cizí server (prohlížeč ho čte jako {tvar[:60]!r}) – napiš celou adresu https://…"
         return f"odkaz {u[:60]!r} nevede na http(s)://, na stránku webu (/…) ani na kotvu (#…)"
     return None
+
+
+def chyba_adresy_menu(url):
+    """Položka menu.navic vede jen na stránku tohoto webu: /… (ne //…, ne http(s)://, ne #)."""
+    tvar = tvar_odkazu(url)
+    if tvar.startswith("//"):
+        return f"adresa {str(url).strip()[:60]!r} vede na cizí server – položka menu vede jen na stránku tohoto webu (/…)"
+    if not tvar.startswith("/"):
+        return "adresa musí začínat / (stránka tohoto webu)"
+    return None
+
+
+def chyby_menu(menu):
+    """Chyby v menu.navic z web.json: seznam {url, nazev, za}; `za` je adresa položky, za kterou se odkaz zařadí
+    (nepovinná). Jestli `za` v menu je, se tu nepozná – adresy menu drží jen Base.astro (src/lib/menu.js → sNavic)."""
+    if menu is None:
+        return []
+    if not isinstance(menu, dict):
+        return ["menu musí být objekt, např. {\"navic\": [...]}"]
+    navic = menu.get("navic")
+    if navic is None:
+        return []
+    if not isinstance(navic, list):
+        return ["menu.navic musí být seznam položek {url, nazev, za}"]
+    chyby = []
+    for i, p in enumerate(navic, 1):
+        if not isinstance(p, dict):
+            chyby.append(f"menu.navic {i}. položka musí být objekt {{url, nazev, za}}")
+            continue
+        kde = f"menu.navic {p.get('nazev') or p.get('url') or f'{i}. položka'}"
+        if not isinstance(p.get("nazev"), str) or not p["nazev"].strip():
+            chyby.append(f"{kde}: chybí nazev")
+        if c := chyba_adresy_menu(p.get("url")):
+            chyby.append(f"{kde}: {c}")
+        if p.get("za") is not None and (c := chyba_adresy_menu(p["za"])):
+            chyby.append(f"{kde}: za: {c}")
+    return chyby
 
 
 # Údaje o snímku z dokumenty.json → klíč pro web (site.json docs[]). Původ: export_web.py z vzoha/dejiny-domu-skill

@@ -293,6 +293,9 @@ def main():
         sys.exit("V data/osoby.py chybí výchozí osoba (číslo 1).")
     SAME = ns["SAME"]                       # alias Kekulé → kanonické Kekulé (předek v rodokmenu vícekrát)
     cfg = jload("web.json", {})
+    chyby = platnost.chyby_menu(cfg.get("menu"))   # šablona dá url položky menu rovnou do href
+    if chyby:
+        sys.exit("CHYBA: položky menu v data/web.json:\n  " + "\n  ".join(chyby) + "\nOprav je (reference/web.md) a export pusť znovu.")
     login = cfg.get("prihlaseni") or {}
     if "--nasazeni" in sys.argv and not norm_answer(str(login.get("odpoved", ""))) and not login.get("otevreny"):
         if str(login.get("odpoved", "")).strip():

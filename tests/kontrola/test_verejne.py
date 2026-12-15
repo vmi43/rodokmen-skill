@@ -74,5 +74,11 @@ rc, out = kontrola([{"img": "f_t", "popis": "t", "par": "f_d", "skupina": "tehdy
 pripad("galerie: par mimo seznam a neznámou skupinu vypíše, platnou dvojici ne", rc == 0
        and "dokument f_p: par „f_nic“" in out and "dokument f_p: skupina „jina“" in out and "f_t:" not in out, out)
 
+# Vlastní položky menu (platnost.chyby_menu): špatná adresa je chyba, správná projde.
+rc, out = kontrola([], {"odpoved": "lipa"}, {"menu": {"navic": [{"url": "https://x.cz/", "nazev": "Cizí"}]}})
+pripad("menu.navic s adresou mimo web je chyba", rc != 0 and "web.json: menu.navic Cizí: adresa musí začínat /" in out, out)
+rc, out = kontrola([], {"odpoved": "lipa"}, {"menu": {"navic": [{"url": "/sousede/", "nazev": "Sousedé", "za": "/obec/"}]}})
+pripad("menu.navic se stránkou webu projde", rc == 0 and "menu.navic" not in out, out)
+
 print(f"{sum(VYSLEDKY)} z {len(VYSLEDKY)} v pořádku")
 sys.exit(0 if all(VYSLEDKY) else 1)

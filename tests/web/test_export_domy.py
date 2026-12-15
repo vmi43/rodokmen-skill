@@ -234,5 +234,15 @@ pripad("pole galerie jdou k fotce v přehledu, u domu i u osoby; neplatné porad
        and not {"group", "order", "pair", "wide"} & set(doc(s["docs"], "foto_dnes")),
        export(obrazky=["foto_tehdy", "foto_dnes"], dokumenty=GALERIE))
 
+# Vlastní položky menu (web.json → menu.navic): platné jdou do configu webu, adresa mimo web export zastaví.
+LOGIN = {"nazev": "Test", "prihlaseni": {"odpoved": "ano"}}
+NAVIC = [{"url": "/sousede/", "nazev": "Sousedé", "za": "/obec/"}]
+pripad("menu.navic se stránkou webu jde do configu webu",
+       lambda rc, o, s, t: rc == 0 and s["config"]["menu"]["navic"] == NAVIC,
+       export(web={**LOGIN, "menu": {"navic": NAVIC}}))
+pripad("menu.navic s javascript: export zastaví a řekne proč",
+       lambda rc, o, s, t: rc != 0 and s is None and "menu.navic Zlá: adresa musí začínat /" in o,
+       export(web={**LOGIN, "menu": {"navic": [{"url": "javascript:alert(1)", "nazev": "Zlá"}]}}))
+
 print(f"\n{sum(VYSLEDKY)} z {len(VYSLEDKY)} v pořádku")
 sys.exit(0 if all(VYSLEDKY) else 1)

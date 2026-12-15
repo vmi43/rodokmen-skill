@@ -68,7 +68,12 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   jako dva snímky se štítkem tehdy/dnes.
 - `menu.popisky`: jiný popisek stávající položky menu podle adresy stránky, např.
   `"menu": {"popisky": {"/zapisy/": "Prameny", "/obec/": "Osada"}}`. Adresa přesně jako v menu (s lomítky na obou
-  koncích); má přednost i před `pribeh.menu`. Novou položku menu tím nepřidáš, prázdný popisek se nepoužije.
+  koncích); má přednost i před `pribeh.menu`. Novou položku menu tím nepřidáš (na to je `menu.navic`), prázdný popisek se nepoužije.
+- `menu.navic`: odkaz na vlastní stránku (`web/src/pages/<název>.astro`) v menu bez úpravy `Base.astro`, např.
+  `"menu": {"navic": [{"url": "/sousede/", "nazev": "Sousedé", "za": "/obec/"}]}`. `za` je adresa položky menu, za kterou
+  se odkaz zařadí (přesně jako v menu); bez `za`, nebo když ta položka v menu není, jde na konec první skupiny. Víc
+  odkazů za stejnou položkou zůstane v pořadí zápisu. Adresa jen `/…` (stránka tohoto webu); jinou a položku bez názvu
+  hlásí `kontrola.py` a export skončí chybou. Stránku samotnou `menu.navic` nevytvoří – bez ní odkaz vede na 404.
 - Šablona `web.json` je prázdná – název nastav hned, jak znáš příjmení výchozí osoby (`kontrola.py` hlásí zbytky ukázky).
 - `nastroje_historie`: seznam jmen nástrojů (`["trebon.py"]`), která v `todo.md` a `STAV.md` zůstávají jako historie; `kontrola.py` je nehlásí jako chybějící.
 - `citlive_schvaleno`: seznam úryvků textu, které uživatel na webu schválil (např. `["oběsil se ve stodole"]`) –
