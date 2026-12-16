@@ -1077,3 +1077,12 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Pomocníci na Opus:** platí naše zúžení na čtení kurentu.
 - **Odesílání ze `sdileni.py`:** u nás ho dělá `prispevek.py`, a to jen do indexu.
 - **Bez zapsaného důvodu** (rozbor je jen vyjmenoval): User-Agent podle agenta, `commit_msg.py`, kořenové soubory upstreamu, rozcestník skupin zajímavostí a upstreamová `mapa.astro`.
+
+## Přebírání `sarsonj/rodokmen-skill` 0.12.1 → 0.12.3 (2026-12-17)
+
+Uživatel rozhodl převzít oba commity (`a92283a` 0.12.2, `9d3ef0d` 0.12.3), srovnáno přes `git diff 57b6964 9d3ef0d`. Převzaté je všechno kromě čísla verze, `README.md` a `CHANGELOG.md` upstreamu.
+
+- **Nečitelný zápis (0.12.2):** oddíl „Když se zápis nedaří přečíst“ je v `matriky.md`, v `rodokmen/SKILL.md` a `dum/SKILL.md` je jen odkaz. Bod o kontrastu odkazuje na naše „Vybledlé písmo“ (máme navíc `--vylepsit`), aby pravidlo nestálo dvakrát. Údaj „z poloviny na dvě třetiny“ (Kolinec 1779) je měření upstreamu, sami jsme ho neověřili, a návod to říká.
+- **Úřední knihy Porta fontium (0.12.3):** `adresa()` v `portafontium.py` je proti upstreamu rozšířená o stránky domů ze sčítání (`/iipimage/<id>`), které upstream nemá. Podle počtu lomítek by `portafontium.eu/iipimage/<id>` spadlo mezi úřední knihy, proto se první část adresy kontroluje. `svazek` zapisuje přes náš `zapis.py`. Brzda 10 s se nemění, platí pro celý portál.
+- **`sdileni.py` a `prispevek.py` se nemění:** adresu svazku `/amtsbuch/…` nepoznají jako matriku, takže gruntovní kniha do mapy ani indexu matrik nejde. To je záměr.
+- **Skill `dum`:** gruntovní knihy jsou hlavně jeho pramen, proto odkaz na nástroj v `prameny.md` („Gruntovní knihy – jak na ně“, bod 2).

@@ -153,10 +153,9 @@ Kód, testy a návody jsou hotové (`fd82276`) a přimergované (PR #22, merge `
 - **neověřeno:** stránka vějíře s výběrem „Uprostřed“ na mobilní šířce (lišta se zalamuje, výběr má `max-width: 52vw`); v prohlížeči ověřeno jen na počítači na ukázkovém projektu, před sloučením s 0.10.4;
 - **neověřeno na živém projektu:** `npm run data` vyrobí `web/public/vejir/2–7.svg` a výběr funguje i za přihlášením (nginx / Cloudflare / Netlify).
 
-## Převzít `sarsonj/rodokmen-skill` 0.12.2 a 0.12.3 (rozhodl uživatel 2026-12-17)
+## `sarsonj/rodokmen-skill` 0.12.2 a 0.12.3: vydat a ověřit (převzato 2026-12-17, větev `feat/upstream-0.12.3`)
 
-Navazuje na převzetí do 0.12.1 (`57b6964`). Dva commity, 10 souborů, +190/−17: `git diff 57b6964 9d3ef0d` (upstream má soubory ve `skills/rodokmen/`, u nás jsou `tools/` a `reference/` v `shared/`).
-- **0.12.2 (`a92283a`):** když se zápis nedaří přečíst, Claude zjistí příčinu (rozlišení, kontrast, písmo, kontext), zkusí ji odstranit a napíše uživateli proč a co pomůže. Porovnat s naším `SKILL.md` a `matriky.md`, ať nevznikne dvojí pravidlo.
-- **0.12.3 (`9d3ef0d`):** gruntovní knihy a urbáře Porta fontium (`/amtsbuch/`) v `portafontium.py` (info, snimek, link, svazek), návod na husté písmo (pruhy 3–4 řádků v šedé s kontrastem), test `tests/portafontium/test_amtsbuch.py`. Zachovat naši brzdu 10 s a zvážit odkaz ze skillu `dum`.
-
-Jen přečtené popisy commitů a seznam souborů, rozdíly samotné zatím nikdo neprošel.
+Kód, test a návody jsou hotové; rozhodnutí v `decisions.md`, „Přebírání `sarsonj/rodokmen-skill` 0.12.1 → 0.12.3“; CHANGELOG „Nevydáno“. Zbývá:
+- sloučit do `main` a vydat s příští verzí (`docs/vydani.md`), spolu s vějířem výš;
+- živě ověřeno 2026-12-17 jen na jedné knize (Kolinec K 5: `info`, `snimek … nahled`, `svazek`); jiný archiv nebo fond při první příležitosti;
+- **neověřeno:** že čtení po pruzích v šedé s kontrastem pomůže i na jiné gruntovní knize než Kolinec 1779 (údaj z upstreamu).

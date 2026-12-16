@@ -11,6 +11,11 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
 **Novinky**
 - Na stránce s vějířem jde vybrat, kdo je uprostřed: výchozí osoba, rodiče nebo prarodiče. Jejich vějíře se vyrobí při `npm run data` a načtou se až po výběru.
 - Vějíř předků jako plakát i pro jiného předka než výchozí osobu: `fan_chart.py vystupy/ --stred 4` dá doprostřed třeba dědečka (číslo 4) a uloží `rodokmen_vejir_4.*` vedle hlavního plakátu.
+- Gruntovní (pozemkové) knihy a urbáře SOA Plzeň a okresních archivů kraje (Klatovy, Domažlice, Tachov…) na Porta fontium stahuje Claude nástrojem `portafontium.py` v plném rozlišení stejně jako matriky. Stačí adresa knihy z prohlížeče. (Převzato z `sarsonj/rodokmen-skill` 0.12.3.)
+
+**Návody**
+- Když se zápis nedaří přečíst, Claude nejdřív zjistí příčinu (rozlišení, kontrast, písmo, chybějící kontext) a zkusí ji odstranit. Když to nejde, napíše, co přečetl, proč zbytek ne a co pomůže. (Převzato z `sarsonj/rodokmen-skill` 0.12.2.)
+- Husté písmo gruntovních knih 18. století čte z úzkých pruhů po 3–4 řádcích v šedé se zvýšeným kontrastem.
 
 ## 0.10.4 – 16. 12. 2026
 

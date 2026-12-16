@@ -171,6 +171,9 @@ Pravidla, která chrání kvalitu (naučená na skutečném projektu):
   Nikdy `sed -i` ani skript, který soubor přepíše celý – rozbije formát a v historii je pak změněný celý soubor.
 - **`doc` jen to, co jsi četl přímo na snímku.** Shoda jména a doby bez přímého dokladu = `prob` + poznámka proč.
 - **Nic nedomýšlej.** Nejisté čtení „(?)“, rozpory zapiš do `ISSUES`. Písaři se pletli (jména sourozenců, věk, Anna/Františka).
+- **Když čtení nejde** (hodně „[…]“, nečteš jména a obce) – i u jediného obrázku od uživatele – zjisti příčinu
+  (rozlišení, kontrast, písmo, kontext), zkus ji odstranit a uživateli napiš proč a co pomůže
+  (`matriky.md` → Když se zápis nedaří přečíst).
 - **Čti celý zápis včetně okrajů** – pozdější poznámky o úmrtí, sňatku, legitimaci bývají nejcennější.
 - **Rodina přes čísla domů**: stejné číslo popisné a řemeslo přes generace je silná stopa; v knize hledej celé domácnosti.
 - **Ztotožnění míst ověř** podle panství/kraje v zápisu (německé „Langenau“ je v Čechách několikrát – rozhodne „bey Hohenelbe“ = u Vrchlabí).
@@ -387,7 +390,7 @@ Nedělej to pořád. Postup:
 | `prispevek.py navrh` / `souhlas ano [jméno]` / `odeslat <otisk>` | z `data/indexy/` vybere, co smí do komunitního indexu matrik (jen N, O, Z starší lhůt, s `cetl`), a po výslovném souhlasu uživatele to pošle přes sběrnou schránku Mapy matrik; `navrh` nic neposílá, `odeslat` jen dávku, kterou uživatel viděl (`sdileni.md`, „Odesílání“) |
 | `pomucka.py rozbor <pdf>`, `pomucka.py hledej <obec> [N\|O\|Z] [rok] [--vse]` | rozebere Archivní pomůcku NAD 190 (východočeské matriky, PDF stažené ručně; potřebuje `qpdf` a `pdftotext`) a najde knihy s odkazy na ARON a ZIP (`portaly.md`) |
 | `sdileni.py najdi "Obec" [rok] [N\|O\|Z]`, `sdileni.py kniha <svazek>` | před otevřením knihy se podívá do komunitní Mapy matrik a indexu matrik: odhad snímku, poznámky ke knize, už přečtené zápisy (jen čtení, nic neodesílá; zápis z indexu je vodítko, ne doklad; `sdileni.md`) |
-| `portafontium.py obec / fara / info / snimek / link / svazek` | matriky SOA Plzeň (západní Čechy, Porta fontium) bez prohlížeče (`obec` = knihy obce podle far) |
+| `portafontium.py obec / fara / info / snimek / link / svazek` | matriky a gruntovní knihy SOA Plzeň (západní Čechy, Porta fontium) bez prohlížeče (`obec` = knihy obce podle far) |
 | `ebadatelna.py link / a-link`, `snimek / a-snimek` | trvalý odkaz; náhled a výřez ze snímku uloženého z prohlížeče – stahovat nástroj nesmí (archiv od 2. 11. 2026 zakazuje), postup v `portaly.md` |
 | `cache.py stav / najdi <adresa> / uloz <soubor.json> / z-chromu …`, `--nahled x.jpg` | sdílená mezipaměť obrázků (ukládá ji brzda sama); uložení snímku eBadatelny z prohlížeče, rovnou s náhledem 1600 px; `z-chromu` složí snímek ZA Opava nebo AHMP z mezipaměti Chromu bez dotazu na archiv (`portaly.md`) |
 | `policie_prihlasky.py Příjmení [Jméno] [od] [do]`, `karta <pořadí> out.jpg …` | pražské policejní přihlášky 1850–1914 (rodiny s dětmi a adresami), stažení karty |
