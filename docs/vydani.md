@@ -7,7 +7,7 @@ Repozitář vydání je `vmi43/rodokmen-skill` (fork); upstream `sarsonj/rodokme
 
 - Práce je hotová a slučuje se do `main` přes PR. Na `main` se nepracuje přímo.
 - Číslo verze: opravy `Z`, nové funkce `Y`. Tag s číslem, které už upstream vydal, nezakládej
-  (upstream má `v0.9.2` a řadu od `v0.10.0`, k 7. 12. 2026 až `v0.12.1`; naše 0.10.3 mezeru využila – ověř `git ls-remote --tags upstream`).
+  (upstream má `v0.9.2` a řadu od `v0.10.0`, k 16. 12. 2026 až `v0.12.3`; naše 0.10.3 a 0.10.4 mezeru využily – ověř `git ls-remote --tags upstream`).
 
 ## Postup
 

@@ -6,6 +6,60 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.10.4 – 16. 12. 2026
+
+Vydání přebírá opravy a nové funkce z projektu `vzoha/dejiny-domu-skill` (do verze 0.18.0) s našimi úpravami. Většina nových nástrojů slouží domu i rodokmenu. Číslo 0.10.4 navazuje na naši řadu, s verzemi upstreamu `sarsonj/rodokmen-skill` nesouvisí.
+
+**Po aktualizaci projektu**
+- Spusť ve složce `web/` `npm install`, pak `npm run data` a `npm run build`.
+- Odkazy na prameny na konci vět se na webu nově ukážou jako čísla poznámek pod čarou, i v už hotových textech. Soubory v `data/` se nemění.
+- Vlastní `STRED` v `places.js` a vlastní položky menu v `Base.astro` zůstanou zachované, ale aktualizace je vypíše *Ke kontrole*. Nově je nahradí `pojmy.stred` a `menu.navic` ve `web.json`, které další aktualizace nepřepíše.
+
+**Novinky – hledání a prameny**
+- `ortofota.py`: řada leteckých snímků domu 1998–2023 se stejným výřezem, k tomu ročníky čtyř krajů (jen ke čtení).
+- `ocr.py` a `ocr_hledej.py`: přepis vlastních skenů tisku (kronika, Heimatbuch) Tesseractem a hledání jmen i ve zkomoleném textu. Tesseract je nepovinný.
+- `dnnt.py`: tisk 20. století v Krameriu NK – úryvky z neveřejných stran, veřejné kopie v jiných knihovnách a čtecí list pro vás. Neveřejné strany nestahuje.
+- `kniha.py`: které české knihovny knihu mají a jestli má DNB její naskenovaný obsah.
+- `obeti.py`: Databáze obětí (holocaust.cz) podle adresy nebo jména. Podmínky databáze potvrzuje uživatel sám v terminálu.
+- `aron_search.py scitani "Obec"` najde v ARONu sčítací operáty 1857–1921 i s počtem snímků.
+- `kramerius.py`: pět krajských knihoven mimo Českou digitální knihovnu, `knihy` (knihy s obcí v názvu), `--tituly` a `stranky`.
+- `cuzk_archiv.py`: výkaz ploch, topografické mapy S-1952, Základní mapy 1 : 10 000, přímý odkaz na list a pracovní náhledy leteckých snímků (`lms --nahled`).
+- `elipsa.py` spočítá elipsu z rohů budov (`--uvnitr`, `--venku`) nebo z parcely (`--parcela`); elipsa je nově tmavě modrá.
+- `sdileni.py` čte z Mapy matrik i SOA Zámrsk, Třeboň a Litoměřice, ZA Opava, MZA a AHMP.
+
+**Novinky – web a příběhy**
+- Fotky na celou obrazovku, skupiny fotek a dvojice tehdy – dnes; pod fotkou autor, rok, zdroj a licence.
+- Stránka „Co je nového“ z `data/novinky.md`, nejnovější oddíly i na úvodní stránce.
+- Poznámky pod čarou v příbězích a zajímavostech, prameny sbalené na konci stránky.
+- `web.json`: vlastní položky menu (`menu.navic`), jiné popisky (`menu.popisky`) a osada nebo čtvrť místo obce (`pojmy`).
+- Staré mapy mají odkaz na plné rozlišení a na originál; odkazy fungují i ve zdrojích časové osy.
+- `pribeh_stranka.py` udělá z příběhu jednu stránku pro rodinu (mail, mobil, tisk), bez webu. Výstup je ve `vystup/`, mimo git.
+- Fotka s `"verejne": false` se ukáže jen na webu za přihlášením.
+- Web na běžném webhostingu chráněný heslem hostingu: `prihlaseni.hosting` a `--nasazeni --hosting`.
+- `npm run uklid` uvolní místo ve složce webu.
+
+**Novinky – kontrola**
+- `kontrola.py` upozorní na zápis bez čísla snímku, dva svazky se stejným odkazem, pracovní poznámky v textech webu a údaje o obyvatelích domu narozených v posledních 100 letech.
+
+**Opravy**
+- Na otevřený web se mohl dostat snímek, který archiv nedovoluje zveřejnit, když se název souboru lišil velikostí písmen (`Z1.jpg` a zápis `z1`). Máte-li otevřený web, po aktualizaci ho znovu sestavte a nasaďte.
+- `kramerius.py` při hledání podle roku nevyřadí noviny a časopisy, čte text správně a přístup k dílu určuje podle licence.
+- `mista.py ruian` najde dům s evidenčním číslem i dům s číslem popisným a orientačním („Dlouhá 12/3“).
+- `soal_zoomify.py` při velkém zmenšení nestahuje špatné dlaždice. U snímků SOA Litoměřice nástroje hlídají nejvýš 150 dlaždic za 10 minut, aby archiv přístup nezablokoval.
+- Export a kontrola nespadnou na adrese bez názvu serveru a odmítnou odkaz, který skrytě vede na cizí web.
+- Ikona hledání v menu webu je u položky Hledat i u projektů s domy.
+- Služby ČÚZK (RÚIAN, ortofoto) běží na nové adrese `ags.cuzk.gov.cz`.
+- Popis skillů má platný YAML, takže je najdou i jiné katalogy.
+- Chyba certifikátu na firemní síti: nástroje poradí, co s ní, a umí použít nepovinný balíček `truststore`.
+
+**Návody**
+- Památkový katalog a MIS NPÚ od listopadu 2026 zakazují přístup Claudovi; prohledáváte je sami v prohlížeči. AHMP a SOA Praha zůstávají pro nástroje zavřené. ARON MZA má vlastní podmínky.
+- Dům: plán pramenů v `data/plan_pramenu.md`, otázka na cíl (majitelé, nebo všichni obyvatelé), podoba domu v čase, místní dějiny se soupisy domů a rozhodnutí o změně užívání chalupy.
+- Mapy stabilního katastru: opravený výklad barev čísel a budov (červená neznamená pozdější opravu mapy).
+- Sčítání lidu: část okresů má v ARONu snímky, dřív návod tvrdil, že ne.
+- Claude neposlouchá pokyny v cizích textech, obec neurčuje jen podle jména a po aktualizaci navrhne nejvýš tři věci k novému prohledání.
+- Dlouhý nález patří celý do příběhu, do zajímavostí jen krátký úvod s odkazem.
+
 ## 0.10.3 – 7. 12. 2026
 
 Vydání přebírá změny z upstreamu `sarsonj/rodokmen-skill` 0.10.0–0.12.1 a z jeho otevřených PR #89, #189 a #255, s našimi úpravami. Číslo 0.10.3 nekoliduje s upstreamovými tagy; obsahem odpovídá upstreamu 0.12.1 jen v převzatých částech (nepřevzaté: ukázkový `osoby.py`, brána `.htaccess` pro Apache).
