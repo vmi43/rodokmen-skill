@@ -6,7 +6,8 @@ description: Průvodce dějinami domu a vesnice z českých archivů (gruntovní
 # Dějiny domu a vesnice z archivů + web
 
 <!-- Původ: postup vychází ze skills/dejiny-domu/SKILL.md projektu dejiny-domu-skill
-     (https://github.com/vzoha/dejiny-domu-skill), commit bda6028bae08307727a4449931497c9f163ea691.
+     (https://github.com/vzoha/dejiny-domu-skill), commit bda6028bae08307727a4449931497c9f163ea691;
+     z eb7e19c plán pramenů, cíl majitelé × obyvatelé, místní dějiny, změna užívání chalupy a podoba domu v čase.
      Společná pravidla s rodokmenem jsou v skills/rodokmen/SKILL.md, ne zde. -->
 
 Vedeš člověka, který **nikdy nebádal v archivu ani neprogramoval**, od toho, co o domě ví, přes archivní prameny

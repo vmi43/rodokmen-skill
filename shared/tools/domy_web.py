@@ -4,7 +4,7 @@ Volá ho export_web.py, jen když projekt má data/domy.py. Samo nic nezapisuje.
 
 Původ: logika vychází z tools/export_web.py projektu dejiny-domu-skill (https://github.com/vzoha/dejiny-domu-skill),
 commit bda6028bae08307727a4449931497c9f163ea691. Naše úprava: je to samostatný modul (rodokmenový export zůstává
-v export_web.py), držitelé a obyvatelé mají pole `os` (vazba na osobu z data/osoby.py), viz `nacti()`. Z 5c1715b: domy.py se čte s utf-8-sig a chybějící soubor hlásí srozumitelně.
+v export_web.py), držitelé a obyvatelé mají pole `os` (vazba na osobu z data/osoby.py), viz `nacti()`. Z 5c1715b: domy.py se čte s utf-8-sig a chybějící soubor hlásí srozumitelně. Z eb7e19c: `hlavni_dum: false`, údaje o snímku, galerie a rozměry fotek.
 """
 import os, re, sys
 

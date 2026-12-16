@@ -1041,3 +1041,13 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Chyba 2:** dlouhá adresa v poznámce roztáhla stránku na mobilu z 375 na 750 px. Opraveno zalamováním (`overflow-wrap`) na celém `.prose`, ne jen v poznámkách, protože totéž udělá adresa přímo v textu.
 - **Ověřeno:** po opravě je pramen pod lištou vidět v obou šířkách a stránka má na mobilu 375 px. `tests/web/test_poznamky.py` 17/17 (dvě nové kontroly hlídají jen přítomnost pravidel v CSS). Všech 80 testovacích sad prošlo.
 - **Neověřeno:** tisk poznámek, jiný prohlížeč než vestavěný Chromium.
+
+## Číslo vydání po přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c: 0.10.4
+
+**Rozhodnuto 2026-12-16 (uživatel).** Vydání obsahuje skupiny 1–6, tedy hlavně nové funkce.
+
+- **Zvoleno 0.10.4:** navazuje na naši řadu (0.10.3). Tag není u upstreamu `sarsonj` (k 16. 12. 2026 má poslední `v0.12.3`) ani u nás.
+- **Zavrženo 0.13.0 (doporučoval Claude):** podle `docs/vydani.md` zvedají nové funkce prostřední číslo a 0.13.0 je první volné nad upstreamem. Stejná volba jako u 0.10.3.
+- **Vědomý důsledek:** číslo vypadá jako oprava, ačkoli přibyly nové funkce; CHANGELOG to říká obsahem. Pravidlo v `docs/vydani.md` se nemění, 0.10.4 je výjimka.
+- **Postup:** podle rozhodnutí z 2026-12-09 se nejdřív sloučí `fix/upstream-dum-opravy` vlastním PR, číslo verze a CHANGELOG jdou až na `chore/release-0.10.4` z `main`.
+- **Hlavičky „Původ“** doplněné o `eb7e19c` tam, kde se opravdu převzalo a chyběly: `podminky.md`, `podminky.json`, `prameny.md`, `domy_web.py`, `soal_zoomify.py`, `skills/dum/SKILL.md`, stránky `domy`, `obec`, `pribehy/[slug]` a `domy.css`. U `pamatky.py` a `heimatbuch.py` ne, kód z `eb7e19c` nemají.

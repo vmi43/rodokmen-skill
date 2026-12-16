@@ -19,6 +19,8 @@ Použití (z kořene projektu):
                 větší než počet úrovní knihy = nejmenší náhled (1 dlaždice)
 POZOR: aplikace digi.soalitomerice.cz po ~100 rychlých požadavcích zablokuje přístup na 30 minut. Prohlížečem jen
 najdi knihu a cestu k obrázkům, snímky pak stahuj tímto nástrojem po jednom.
+
+Původ výpočtu úrovní (`urovne`, `uroven`): vzoha/dejiny-domu-skill, commit eb7e19c.
 """
 import glob, math, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 import concurrent.futures as cf
