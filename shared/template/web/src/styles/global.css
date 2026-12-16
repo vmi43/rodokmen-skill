@@ -99,11 +99,12 @@ th { font-weight: 600; color: #5a4632; background: #f6f0e6; }
 .stats strong { display: block; font: 1.8rem var(--serif); color: #3b2e22; }
 
 .line-card { border-top: 6px solid var(--c); }
-.prose { max-width: 46rem; }
+.prose { max-width: 46rem; overflow-wrap: break-word; }   /* dlouhá adresa v textu jinak na mobilu roztáhne stránku */
 .prose p { margin: 0.6rem 0; }
 /* poznámky pod čarou (původ: dejiny-domu-skill, eb7e19c) */
 .prose sup { line-height: 0; }   /* číslo poznámky jinak zvětší výšku řádku */
 .prose [data-footnote-ref] { text-decoration: none; padding: 0 0.1em; scroll-margin-top: 25vh; }
+.prose .footnotes li { scroll-margin-top: 25vh; }   /* skok na pramen nesmí skončit pod přilepenou lištou */
 .prose .footnotes li:target, .prose p:has([data-footnote-ref]:target) { background: var(--accent-soft); border-radius: 6px; box-shadow: 0 0 0 0.3rem var(--accent-soft); }
 .prose .footnotes { margin-top: 2.5rem; padding-top: 0.6rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
 .prose .footnotes h2 { font-size: 1.1rem; margin: 0 0 0.5rem; border: 0; }

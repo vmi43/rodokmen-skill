@@ -1030,3 +1030,14 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Vlastní úpravy zůstaly všechny:** `STRED` a menu skončily *Ke kontrole* (web s nimi dál funguje), ostatní se sloučily nebo ponechaly. Po převzetí nové šablony, přesunu do `pojmy.stred` a `menu.navic` a `--vyreseno` se web sestaví a další aktualizace soubory nehlásí.
 - **Nalezená chyba a oprava:** `pribeh_stranka.py` tvrdí, že `vystup/` (soukromé kopie příběhů s obrázky) nejde do gitu, ale aktualizace uměla do staršího `.gitignore` doplnit jen `knihy/`. `novy_projekt.py` teď doplní obojí (`gitignore_slozky`), existující zápis nezdvojí. `tests/aktualizace/test_aktualizace.py` 24/24, proti `HEAD` 23/24.
 - **Neověřeno:** vzhled v prohlížeči, projekt jen s domy (`--jen-dum`), projekty starší než 0.10.3 a Windows.
+
+## Kontrola v prohlížeči před vydáním: dvě opravy poznámek pod čarou (2026-12-16)
+
+**Rozhodnuto 2026-12-16.**
+
+- **Postup:** zkušební projekt aktualizovaný z 0.10.3, doplněný o galerii (dvě skupiny, dvojice na výšku i s `format: "sirka"`, fotka bez skupiny), poznámky pod čarou v příběhu i v zajímavostech a `menu.navic`. Web sestavený Astrem, prohlédnutý v šířce 1280 a 375 px.
+- **V pořádku:** galerie i prohlížeč na celou obrazovku, položka `menu.navic` v menu na počítači i na mobilu, čárka mezi dvěma čísly poznámek za sebou.
+- **Chyba 1:** klik na číslo poznámky odskočil na pramen, ale ten skončil schovaný pod přilepenou horní lištou. `scroll-margin-top` měl jen návrat do textu; teď ho mají i položky seznamu pramenů.
+- **Chyba 2:** dlouhá adresa v poznámce roztáhla stránku na mobilu z 375 na 750 px. Opraveno zalamováním (`overflow-wrap`) na celém `.prose`, ne jen v poznámkách, protože totéž udělá adresa přímo v textu.
+- **Ověřeno:** po opravě je pramen pod lištou vidět v obou šířkách a stránka má na mobilu 375 px. `tests/web/test_poznamky.py` 17/17 (dvě nové kontroly hlídají jen přítomnost pravidel v CSS). Všech 80 testovacích sad prošlo.
+- **Neověřeno:** tisk poznámek, jiný prohlížeč než vestavěný Chromium.
