@@ -143,10 +143,12 @@ HISTORIE = re.compile(r"odstraněn|zrušen|nahrazen|nahradil|smazán", re.I)
 
 
 def chybejici_nastroje():
-    """Jména `něco.py` v textech projektu (data/STAV.md, todo.md, docs/todo.md), která nejsou v tools/ ani v data/ –
+    """Jména `něco.py` v textech projektu (data/STAV.md, todo.md, docs/todo.md), která nejsou v tools/, v data/ ani mezi pomocnými skripty v pracovni/ –
     po aktualizaci tam zůstávají přejmenované nástroje (omezovac.py → slusne.py). → [(soubor, jméno)]"""
     tools = os.path.join(ROOT, "tools")
     znama = {f for d in (tools, DATA) if os.path.isdir(d) for f in os.listdir(d)}
+    for vzor in ("*.py", "*/*.py", "*/*/*.py"):   # pomocný skript zmíněný v textu bez cesty (pracovni/pom_x/x_norm.py)
+        znama.update(os.path.basename(c) for c in glob.glob(os.path.join(ROOT, "pracovni", vzor)))
     znama.add("novy_projekt.py")   # je jen ve skillu, do projektu se nekopíruje (aktualizace se spouští ze skillu)
     try:   # historická jména, která uživatel v textu nechává: data/web.json → "nastroje_historie": ["trebon.py"]
         hist = json.load(open(os.path.join(DATA, "web.json"), encoding="utf-8-sig")).get("nastroje_historie")
@@ -165,6 +167,22 @@ def chybejici_nastroje():
             if jmeno not in znama:
                 nalezy.append((rel, jmeno))
     return nalezy
+
+
+STAV_MAX = 25_000   # bajtů; odhad z praxe: uklizený STAV.md měl 12 kB, neuklizený po sedmi týdnech 106 kB
+ZAZNAM_STAVU = re.compile(r"(?m)^[\s*#>-]*Stav (?:k )?(?:\d{4}-\d{2}-\d{2}|\d{1,2}\. ?\d{1,2}\. ?\d{4})")
+
+
+def kontrola_stavu():
+    """Upozornění: data/STAV.md se čte celý na začátku každé konverzace, starší stavy patří do data/STAV_archiv.md."""
+    cesta = os.path.join(DATA, "STAV.md")
+    if not os.path.exists(cesta):
+        return []
+    velikost = os.path.getsize(cesta)
+    stavu = len(ZAZNAM_STAVU.findall(open(cesta, encoding="utf-8-sig").read()))
+    duvody = ([f"má {velikost // 1000} kB"] if velikost > STAV_MAX else []) + ([f"má {stavu} záznamy „Stav <datum>“"] if stavu > 1 else [])
+    return [f"data/STAV.md {' a '.join(duvody)} – nech jen poslední stav, starší přesuň doslova do data/STAV_archiv.md "
+            "(reference/data.md, „Úklid STAV.md“)"] if duvody else []
 
 
 KNIHY = "knihy"   # celé knihy; stejný název drží zarad.py a novy_projekt.py
@@ -291,12 +309,13 @@ def main():
             err.append(f"index data/indexy/{ik}.pismena.json: klíč '{ik}' není v data/svazky.json")
         try:
             p = json.load(open(cesta, encoding="utf-8"))
-            if not isinstance(p, dict) or not all(isinstance(v, dict) and re.fullmatch(r"\d+-\d+", str(v.get("snimky", ""))) for v in p.values()):
+            if not isinstance(p, dict) or not all(isinstance(v, dict) and re.fullmatch(r"\d+-\d+(,\d+-\d+)*", str(v.get("snimky", ""))) for v in p.values()):
                 raise ValueError
         except ValueError:
-            err.append(f"index data/indexy/{ik}.pismena.json: není ve tvaru {{písmeno: {{snimky: od-do}}}} (zapisuj přes tools/indexy.py mapa)")
+            err.append(f"index data/indexy/{ik}.pismena.json: není ve tvaru {{písmeno: {{snimky: od-do[,od-do]}}}} (zapisuj přes tools/indexy.py mapa)")
     # celé knihy patří do knihy/ (mimo git, úklid pracovni/ se jí nedotkne); jen upozornění – snímky jdou stáhnout znovu
     warn += kontrola_knih(svazky)
+    warn += kontrola_stavu()
 
     cited_domy = set()
     if domy:
@@ -706,7 +725,7 @@ def main():
                         f"do <!-- … --> (v osoby.py a domy.py do komentáře #), reference/data.md")
 
     for rel, jmeno in chybejici_nastroje():
-        warn.append(f"{rel} zmiňuje {jmeno}, ale v tools/ ani data/ není (přejmenovaný nebo odstraněný nástroj? "
+        warn.append(f"{rel} zmiňuje {jmeno}, ale v tools/, data/ ani pracovni/ není (přejmenovaný nebo odstraněný nástroj? "
                     "oprav text, přeškrtni ho, nebo jméno zapiš do data/web.json „nastroje_historie“)")
 
     log = os.path.join(DATA, "research_log.md")

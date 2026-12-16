@@ -75,12 +75,15 @@ def polozky(text):
 
 
 def jako(text, s, e, v):
-    """Hodnota v JSON ve stejném stylu jako text[s:e] (na jednom řádku, nebo odsazená po jedné mezeře)."""
+    """Hodnota v JSON ve stejném stylu jako text[s:e] (na jednom řádku, nebo odsazená stejným krokem; bez vzoru po jedné mezeře)."""
     if "\n" not in text[s:e]:
         return json.dumps(v, ensure_ascii=False)
     odsazeni = text[text.rfind("\n", 0, s) + 1:s]
     odsazeni = odsazeni[:len(odsazeni) - len(odsazeni.lstrip())]
-    return json.dumps(v, ensure_ascii=False, indent=1).replace("\n", "\n" + odsazeni)
+    dalsi = text[text.index("\n", s) + 1:]   # první řádek uvnitř hodnoty: krok odsazení, jaký soubor už má
+    dalsi = dalsi[:len(dalsi) - len(dalsi.lstrip())]
+    krok = dalsi[len(odsazeni):] if dalsi.startswith(odsazeni) and "\n" not in dalsi else ""
+    return json.dumps(v, ensure_ascii=False, indent=krok or 1).replace("\n", "\n" + odsazeni)
 
 
 @contextlib.contextmanager
@@ -119,6 +122,8 @@ def zapis(nazev, klic, obj, sloucit=False, prepsat=False):
     """Přidá nebo nahradí položku `klic` v data/<nazev>.json; vrací True, když ji přidal."""
     if not isinstance(obj, dict) and nazev not in LIBOVOLNE:
         sys.exit("Vstup musí být jeden objekt JSON ({…}).")
+    if nazev in LIBOVOLNE and isinstance(obj, dict) and set(obj) == {klic}:
+        sys.exit(f"Vstup je {{\"{klic}\": …}}, ale má to být přímo hodnota pole „{klic}“ (bez obalu) – nic jsem nezapsal.")
     if sloucit and not isinstance(obj, dict):
         sys.exit("--sloucit jde jen s objektem JSON ({…}).")
     try:   # osamělá polovina páru UTF-16 (\ud800 ve vstupu) by spadla až při zápisu – odmítnout dřív, než se sáhne na data
@@ -144,6 +149,8 @@ def zapis(nazev, klic, obj, sloucit=False, prepsat=False):
         else:
             idx = next((n for n, (k, _, _) in enumerate(poz) if k == klic), None)
         stare = None if idx is None else (data[idx] if seznam else data[klic])
+        if sloucit and stare is not None and not isinstance(stare, dict):
+            sys.exit(f"data/{nazev}.json: „{klic}“ není objekt, --sloucit ho neumí doplnit – zapiš celou novou hodnotu bez --sloucit.")
         nove = {**stare, **obj} if sloucit and isinstance(stare, dict) else obj
         ztracena = sorted(set(stare) - set(nove)) if isinstance(stare, dict) and isinstance(nove, dict) and not prepsat else []
         if ztracena:   # tiché přepsání by smazalo pole (např. podrobný seznam obcí svazku)

@@ -111,6 +111,7 @@ Rozdíly pro dům:
 - **`doc` jen to, co jsi četl přímo na snímku.** Literatura je `lit` (i dobrá vlastivěda se plete). Shoda bez dokladu je `prob`.
 - **Celé domácnosti:** ze sčítání zapiš všechny obyvatele domu, i čeleď a výměnkáře. Jsou to taky dějiny domu.
 - **Čti celý zápis včetně okrajů:** v gruntovních knihách jsou dodatky o splátkách a dalším prodeji.
+  Když čtení nejde, postupuj podle `reference/matriky.md` → Když se zápis nedaří přečíst.
 - **Okolní domy jen tolik, kolik je potřeba** (hlavní dům je cíl). Dějiny celé vsi rozšiřuj po domluvě s uživatelem.
 - **Podoba domu v čase:** všechny ročníky map a leteckých snímků nad domem, ne jen první a poslední
   (`reference/prameny.md`, řádek letecké snímky; od 1998 `tools/ortofota.py serie`). Změnu domu (přestavba, přístavba,

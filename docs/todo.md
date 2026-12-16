@@ -97,7 +97,7 @@ Rozdělaná práce, která se dokončuje jako první. Leží ve worktree `.claud
 - **Ruční ověření skupiny 1:** `cache.py z-chromu` na skutečném snímku ZA Opava nebo AHMP v Claude in Chrome; Slovensko 90 let proti znění zákona 395/2002 Z. z. (`metodika.md`, převzato z upstreamu neověřené).
 - **Export GEDCOM u uživatele:** import ve Family Tree Builderu (`--slozka --cp-v-miste`), na webu MyHeritage (`--bez-obrazku`), sloučení `--rozdil` na jeho stromu a import do MacFamilyTree 11 (výchozí 5.5.1 i `--verze 7`); výsledek do `decisions.md`. Dělá uživatel, Claude jen připraví příkazy.
 - **Brána `.htaccess` pro Apache** (zbytek skupiny 4) jen na přání uživatele; test by se přepsal z Dockeru na Podman.
-- **Ukázka sčítání 1921** (`template/ukazka/` z #255 se zástupným obrázkem): převzít až po sloučení #255 v upstreamu (`git fetch upstream` s `allowed_domains` `github.com`; upstream `main` stál 2026-12-07 na `57b6964`, PR #89, #189, #255 nesloučené).
+- **Ukázka sčítání 1921** (`template/ukazka/` z #255 se zástupným obrázkem): převzít až po sloučení #255 v upstreamu (`git fetch upstream` s `allowed_domains` `github.com`; upstream `main` stál 2026-12-17 na `9d3ef0d` (0.12.3), PR #89, #189, #255 dál nesloučené).
 
 **Vyvrácené a uzavřené.** Domněnka z 2026-11-27, že `installed_plugins.json` po `/reload-plugins` zůstává na staré verzi: po vydání 0.10.3 a `/reload-plugins` ukazuje 0.10.3, kontrola v `docs/vydani.md`, *Ověření*, je správná (`decisions.md`, „Číslo vydání po přebírání…“). Návrhy z popisu PR #189 (data v2 v JSON, průzkumník rodokmenu, ochrana vlastních úprav při aktualizaci) nejsou kód – nepřebírají se. `template/ukazka/osoby.py` z upstreamu se nepřebírá. V zsh se `$B:skills/…` čte jako modifikátor `:s` – v `git show` psát `"${B}:cesta"`.
 
@@ -146,9 +146,24 @@ Kód (`indexy.py mapa`/`prepsano`, evidence `<klíč>.pismena.json`, kontrola v 
 - **neověřeno na živém projektu:** že Claude podle `SKILL.md` před knihou najde rejstřík, zmapuje písmena a přepíše jen písmeno hledaného příjmení, a že se před kolem zeptá na stav limitů; při první zkoušce zapsat do `decisions.md` cenu mapy a jednoho písmene;
 - **známé omezení:** `mapa` drží jeden rozsah snímků na písmeno; u ročních rejstříků (písmeno po celé knize) doplnit víc rozsahů, až to bude na skutečné knize potřeba.
 
-## Vějíř s rodičem nebo prarodičem uprostřed: vydat a ověřit (provedeno 2026-11-28, do `main` přes `feat/fan-chart-center`)
+## Vějíř s rodičem nebo prarodičem uprostřed: vydat a ověřit (provedeno 2026-11-28, v `main` od 2026-12-16)
 
-Kód, testy a návody jsou hotové (`fd82276`); rozhodnutí v `decisions.md`, „Vějíř s jiným předkem uprostřed“; CHANGELOG „Nevydáno“. Zbývá:
+Kód, testy a návody jsou hotové (`fd82276`) a přimergované (PR #22, merge `256854b`); rozhodnutí v `decisions.md`, „Vějíř s jiným předkem uprostřed“; CHANGELOG „Nevydáno“. Zbývá:
 - vydat s příští verzí (`docs/vydani.md`);
 - **neověřeno:** stránka vějíře s výběrem „Uprostřed“ na mobilní šířce (lišta se zalamuje, výběr má `max-width: 52vw`); v prohlížeči ověřeno jen na počítači na ukázkovém projektu, před sloučením s 0.10.4;
 - **neověřeno na živém projektu:** `npm run data` vyrobí `web/public/vejir/2–7.svg` a výběr funguje i za přihlášením (nginx / Cloudflare / Netlify).
+
+## `sarsonj/rodokmen-skill` 0.12.2 a 0.12.3: vydat a ověřit (převzato 2026-12-17, větev `feat/upstream-0.12.3`)
+
+Kód, test a návody jsou hotové; rozhodnutí v `decisions.md`, „Přebírání `sarsonj/rodokmen-skill` 0.12.1 → 0.12.3“; CHANGELOG „Nevydáno“. Zbývá:
+- sloučit do `main` (`/merge`; uživatel 2026-12-17 odložil, větev je jen lokální, nepushnutá, a nese i `61134b9` z `docs/after-fan-chart`) a vydat s příští verzí (`docs/vydani.md`), spolu s vějířem výš;
+- **chyba v `sdileni.py`:** `kniha_z_url` bere odkaz na snímek úřední knihy (`/iipimage/30470023/soap-kt_00802-am-kolinec_k05_0100`) i domu ze sčítání (`/iipimage/34427062/soap-kt_01159_census-…`) jako matriku „soap-kt“; má vrátit `None`. Vzor `iipimage` v `ARCHIVY` bere část názvu před prvním `_<číslice>`. U sčítání to bylo už před 0.12.3. Adresy svazků (`/amtsbuch/…`, `/iipimage/<id>`) vracejí `None` správně, takže `prispevek.py` zasažený není. Opravit s testem v `tests/podminky/test_sdileni.py`;
+- živě ověřeno 2026-12-17 jen na jedné knize (Kolinec K 5: `info`, `snimek … nahled`, `svazek`); jiný archiv nebo fond při první příležitosti;
+- **neověřeno:** že čtení po pruzích v šedé s kontrastem pomůže i na jiné gruntovní knize než Kolinec 1779 (údaj z upstreamu).
+
+## Poznámky z uživatelova projektu 2026-11-28 až 12-16: vydat a ověřit (zapracováno 2026-12-17, větev `feat/upstream-0.12.3`)
+
+Kód, testy a návody jsou hotové; rozhodnutí v `decisions.md`, sekce téhož jména; CHANGELOG „Nevydáno“. Zbývá:
+- vydat s příští verzí spolu s bloky výš;
+- po vydání aktualizovat uživatelův projekt: má vlastní `tools/prehled_svazku.py`, aktualizace ho nahlásí ke sloučení – převzít naši verzi a farnosti (Ronov vč. Biskupic) zapsat do pole `farnost`;
+- **neověřeno:** `zarad.py --proved` na skutečné nové knize (název a rozvržení jen nad kopií dat, bez zápisu); úspora z výjimky „jen přepis rejstříků“.

@@ -97,5 +97,7 @@ Repozitář vydání je `vmi43/rodokmen-skill` (fork); upstream `sarsonj/rodokme
 - **Přimergovaný PR ještě není vydání.** U 0.9.6 se po mergi zapomněly kroky 8–10 (doplněno až 27. 11.). Před další verzí zkontroluj `gh release list --repo vmi43/rodokmen-skill`, jestli má předchozí verze tag i vydání.
 - **`gh release create --target` chce celý hash commitu.** Se zkráceným hashem vrátí HTTP 422 „tag_name is not a valid tag“; použij `--target $(git rev-parse <hash>)`, nebo `main`.
 - **`git branch -d` v sandboxu** větev smaže, ale nemůže zapsat do `.git/config` (`could not lock config file`) a nechá tam sekci `[branch "…"]`. Neškodí; uklidí ji `git config --remove-section branch.<větev>` mimo sandbox.
-- **Smazání vzdálené větve v auto mode** (`git push origin --delete …`) klasifikátor oprávnění zamítá jako destruktivní (0.10.3); spustí ho uživatel sám.
+- **Smazání vzdálené větve v auto mode** (`git push origin --delete …`) klasifikátor oprávnění někdy zamítne jako destruktivní (0.10.3); 2026-12-16 po výslovném pokynu uživatele prošlo. Zamítne-li ho, spustí ho uživatel sám.
+- **Zapomenutá větev.** Před vydáním pusť `git branch --no-merged origin/main`: hotová, ale nepushnutá větev se jinak do vydání nedostane a nikde v `main` o ní není zmínka (`feat/vejir-stred`, minula 0.10.3 i 0.10.4).
+- **Testy s argumentem.** Část testů mimo `tests/podminky/` chce cestu: `tests/kontrola/` `shared/tools/kontrola.py`, testy v `anno`, `mapa`, `portafontium`, `vyrez`, `zapis` a `tests/aron/test_odkazy.py` `shared/tools`. Bez ní padají na `IndexError` nebo chybějícím modulu, což není chyba kódu.
 - **Merge, který vypadá přerušený.** Zrušený příkaz `gh pr merge` mohl proběhnout. Před opakováním zkontroluj stav PR.

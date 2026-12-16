@@ -172,6 +172,19 @@ class TestZapis(Projekt):
         self.assertEqual(web["nazev"], "Dějiny Horní Lhoty")
         self.assertIn("prihlaseni", web)   # ostatní nastavení zůstalo
 
+    def test_web_obaleny_vstup_a_sloucit_seznamu_odmitne(self):
+        puvodni = '{\n  "nazev": "X",\n  "citlive_schvaleno": [\n    "a",\n    "b"\n  ]\n}\n'
+        with open(self.path("data", "web.json"), "w", encoding="utf-8", newline="") as f:
+            f.write(puvodni)
+        p = self.zapis("web", "citlive_schvaleno", {"citlive_schvaleno": ["a", "b", "c"]}, "--sloucit")
+        self.assertNotEqual(p.returncode, 0); self.assertIn("bez obalu", p.stderr)
+        p = self.zapis("web", "citlive_schvaleno", {"jine": 1}, "--sloucit")
+        self.assertNotEqual(p.returncode, 0); self.assertIn("není objekt", p.stderr)
+        self.assertEqual(self.text("data", "web.json"), puvodni)
+        p = self.zapis("web", "citlive_schvaleno", ["a", "b", "c"])
+        self.assertEqual(p.returncode, 0, p.stderr)   # odsazení souboru (po dvou) zůstane, změní se jen přidaný řádek
+        self.assertEqual(self.text("data", "web.json"), puvodni.replace('"b"\n', '"b",\n    "c"\n'))
+
     def test_jinde_nez_web_musi_byt_objekt(self):
         p = self.nastroj("zapis.py", "svazky", "x", "-", vstup='"text"')
         self.assertNotEqual(p.returncode, 0)

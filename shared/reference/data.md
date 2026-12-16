@@ -71,6 +71,8 @@ P = {
 `{"1a0b2337": {"archiv": "SOA Zámrsk – Sbírka matrik…", "portal": "ARON", "svazek": "N Holice 1880–1900, sign. …",
 "popis": "obce", "url": "odkaz na svazek", "upload": "auto"}}` – u ARON zapisuje `aron_img.py <apu> svazek`.
 `upload`: `"auto"` = stáhl nástroj, `"manual"` = stáhl uživatel ručně (složka `knihy/<klíč>_<název>_manual/`, viz `portaly.md`, „Ručně stažené knihy“).
+Nepovinné `farnost`: pod kterou farností se kniha ukáže v přehledu `data/stazene_svazky.md` (osada pod cizí farou); jinak se
+bere z názvu svazku.
 
 ## `prepisy.json`
 `{"<klic>": {"orig": "[Datum] 14. února 1890\n[Dům] 112\n[Otec] …", "cs": "Český překlad celou větou…"}}`
@@ -143,6 +145,15 @@ Viz `web.md`.
   Cesty projektu (`data/`, `zdroje/`, `~/`), názvy souborů `.py` a `.json` a „na web ne…“ v textech webu, faktech osob
   a poznámkách domů hlásí `kontrola.py` jako pracovní poznámku – čtenáři nic neřeknou.
 - `archivni_dotazy.md`, `udaje_od_rodiny.md` – volný text.
+
+### Úklid STAV.md
+`STAV.md` se čte celý na začátku každé konverzace, takže každý starý stav v něm zdražuje všechny další. V jednom projektu za
+sedm týdnů narostl na 106 kB, z toho 93 kB byly překonané záznamy „Stav <datum>“; uklizený měl 12 kB. `kontrola.py` upozorní
+nad 25 kB nebo při víc než jednom takovém záznamu. Postup (řekni uživateli, co uděláš, a měj čistý `git status`):
+1. Přečti staré záznamy a vytáhni, co jinde není: úkoly do `todo.md`, trvalá rozhodnutí a zákazy („nehledat, dokud uživatel
+   neřekne“) do „Pravidel“, otázky na rodinu do `todo.md`. Tyhle věci ve starých stavech zapadají.
+2. Ověř, že deník má všechna čísla, na která se staré záznamy odkazují.
+3. Staré záznamy přesuň doslova na začátek `data/STAV_archiv.md` a ověř, že každý původní řádek je v jednom z obou souborů.
 
 ## Import rodinného stromu (Fáze 1)
 - **GEDCOM** (`.ged`, export z MyHeritage/Geni/FamilySearch): `python3 -I tools/ged_import.py dokumenty/strom.ged "Jméno Příjmení"`

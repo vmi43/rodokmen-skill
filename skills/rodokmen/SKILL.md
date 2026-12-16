@@ -35,14 +35,16 @@ Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `re
 
 ## Na začátku každé konverzace
 1. Jsi ve složce projektu? (`data/STAV.md` existuje.) → Přečti `data/STAV.md`, konec `data/research_log.md`
-   a pokračuj podle sekce „Rozpracováno“. Krátce uživateli shrň, kde jste skončili.
+   a pokračuj podle sekce „Rozpracováno“. Krátce uživateli shrň, kde jste skončili. `data/STAV_archiv.md` nečti,
+   jen v něm hledej, když něco dohledáváš.
    **Verze:** spusť `python3 -I SHARED_DIR/tools/verze.py <složka projektu>` a řiď se posledním řádkem:
    - `NOVA_VERZE_SKILLU` → jednou větou řekni, že vyšla nová verze, a poraď, jak aktualizovat skill (vypíše jak);
      projekt aktualizuj až z nového skillu (po restartu), nikdy ne z klonu GitHubu. `PROJEKT_NOVEJSI` → jen poraď
      aktualizovat skill. `SKILL_NEZJISTEN` → spusť kontrolu znovu ze `SHARED_DIR`.
    - `AKTUALIZUJ_PROJEKT` → nabídni `python3 -I SHARED_DIR/tools/novy_projekt.py <složka projektu>` (data zůstanou,
      vlastní úpravy webu a `tools/` se sloučí s novou šablonou; projekt bez `web/` aktualizuj s `--bez-webu`), pak ve
-     `web/` `npm install`. Po souhlasu ji udělej a výpis projdi s uživatelem: u souborů ke kontrole a zálohovaných úprav
+     `web/` `npm install` a `npm run data`: ohlásí odkazy v textech, které po aktualizaci přestaly platit (změnila se adresa
+     osoby), a ty oprav. Po souhlasu ji udělej a výpis projdi s uživatelem: u souborů ke kontrole a zálohovaných úprav
      porovnej, co změnila šablona a co uživatel, navrhni sloučení a po souhlasu ho udělej (postup `reference/web.md`).
      Po aktualizaci porovnej novinky (sekce `CHANGELOG.md` v kořeni pluginu novější než `.skill_verze`, kterou si
      přečti před aktualizací – ta ji přepíše) s deníkem a `STAV.md` a navrhni nanejvýš
@@ -159,7 +161,9 @@ Základní smyčka pro každou osobu:
    vyprávění), zapiš ho do výsledku v deníku se snímkem – je to jen stopa, ne doklad. Když se hledání zasekne,
    projdi deník právě kvůli takovým stopám.
    Totéž platí pro kmotry a svědky z přečteného zápisu: opakující se jméno zapiš do výsledku v deníku
-   a do `todo.md` jako stopu k ověření.
+   a jako stopu do `data/stopy.md` (kdo, kniha a snímek, číslo deníku, proč by mohl souviset). Do `todo.md` patří jen
+   stopa, která vede k přímému předkovi – jinak fronta úkolů roste s každým přečteným zápisem. `stopy.md` otevři, až se
+   linie zasekne.
 7. Spusť `python3 -I tools/kontrola.py` a oprav chyby.
 
 Pravidla, která chrání kvalitu (naučená na skutečném projektu):
@@ -171,6 +175,9 @@ Pravidla, která chrání kvalitu (naučená na skutečném projektu):
   Nikdy `sed -i` ani skript, který soubor přepíše celý – rozbije formát a v historii je pak změněný celý soubor.
 - **`doc` jen to, co jsi četl přímo na snímku.** Shoda jména a doby bez přímého dokladu = `prob` + poznámka proč.
 - **Nic nedomýšlej.** Nejisté čtení „(?)“, rozpory zapiš do `ISSUES`. Písaři se pletli (jména sourozenců, věk, Anna/Františka).
+- **Když čtení nejde** (hodně „[…]“, nečteš jména a obce) – i u jediného obrázku od uživatele – zjisti příčinu
+  (rozlišení, kontrast, písmo, kontext), zkus ji odstranit a uživateli napiš proč a co pomůže
+  (`matriky.md` → Když se zápis nedaří přečíst).
 - **Čti celý zápis včetně okrajů** – pozdější poznámky o úmrtí, sňatku, legitimaci bývají nejcennější.
 - **Rodina přes čísla domů**: stejné číslo popisné a řemeslo přes generace je silná stopa; v knize hledej celé domácnosti.
 - **Ztotožnění míst ověř** podle panství/kraje v zápisu (německé „Langenau“ je v Čechách několikrát – rozhodne „bey Hohenelbe“ = u Vrchlabí).
@@ -231,7 +238,8 @@ pro každý web (dotaz 1 za 2 s, obrázky 10 za s) pro všechny procesy na poč�
 ### Pomocníci (subagenti) – šetrně
 Na velké kolo (např. „projdi 5 svazků a najdi všechny Nováky“) můžeš pustit 2–4 pomocníky paralelně.
 Každému dej přesné zadání (svazek, snímky, koho hledat, formát výsledku: klíč, snímek, souřadnice zápisu, přepis)
-a pravidla výše. Pomocník píše jen do `pracovni/pom_<větev>/`, **do `data/` nikdy**. Zapisuješ ty.
+a pravidla výše. Pomocník píše jen do `pracovni/pom_<větev>/`, **do `data/` nikdy**. Platí to i pro jeho pomocné skripty:
+scratchpad mají souběžní pomocníci společný a přepisují si v něm soubory (jeden pak spustil cizí `gen.py`). Zapisuješ ty.
 Ať zmíní i zjevně související výskyty (viz krok 6 výše). Rejstřík ať čte po sloupcích (`mapa_knihy.py … --sloupce`, `reference/matriky.md` → Čtení písma) – jeho „v rejstříku není“ bez toho neber jako výsledek. Výstupy pomocníků v `pracovni/` nemaž, dokud nejsou vytěžené.
 **Záporný výsledek pomocníka („prošel jsem snímky 20–60, není tam“) přijmi jen s dokladem** – chybné „není“ schová předka
 natrvalo. Doklad je řádek v `postup.md` u každého snímku (viz níž), čtený ve zvětšení; navazující úseky ať se o snímek
@@ -288,7 +296,9 @@ zkušenost zatím není.
 ### Kdy přestat
 Linie končí, když matriky mlčí (nemanželské dítě bez otce, shořelé knihy, chybějící svazky) nebo když jsi
 v 17. století. Zapiš to do `ISSUES`/`archivni_dotazy.md` a jdi na jinou větev. Průběžně aktualizuj `data/STAV.md`
-(„Rozpracováno“), aby šlo kdykoli navázat.
+(„Rozpracováno“), aby šlo kdykoli navázat. **`STAV.md` drží jen poslední stav**, protože se čte celý na začátku každé
+konverzace: předchozí stav přesuň doslova na začátek `data/STAV_archiv.md`. Co má platit dál, patří do „Pravidel“, úkoly
+do `todo.md`, nálezy do deníku. Když `kontrola.py` hlásí přerostlý `STAV.md`, uklidíš ho podle `reference/data.md` (Úklid STAV.md).
 
 ## Fáze 3 – Zajímavosti a Příběh hlavního rodu
 Podrobně `reference/pribehy.md`. Tohle je to, co rodina na webu čte nejradši, takže na to nezapomínej a nenechávej to na konec.
@@ -366,6 +376,9 @@ Nedělej to pořád. Postup:
 | `data/zaznamy.json`, `data/svazky.json` | zápisy z matrik a svazky, ze kterých jsou |
 | `data/prepisy.json`, `data/zvyrazneni.json` | přepisy s překlady, rámečky čteného místa |
 | `data/research_log.md` | deník všech hledání |
+| `data/stopy.md` | stopy bez vazby na přímého předka (kmotři, svědci, jmenovci) – otevřít, až se linie zasekne |
+| `data/STAV_archiv.md` | starší stavy ze `STAV.md`, doslova (na začátku nečíst; vznikne při prvním úklidu) |
+| `data/stazene_svazky.md` | přehled stažených knih pro uživatele (vyrábí `prehled_svazku.py`, ručně neupravovat) |
 | `data/udaje_od_rodiny.md`, `data/archivni_dotazy.md` | co víme od rodiny; co jen v archivu |
 | `data/zajimavosti.md`, `data/pribeh.md`, `data/web.json`, `data/dokumenty.json`, `data/mista.json` | texty a nastavení webu, rodinné fotky, místa na mapě |
 | `data/ocr.json`, `data/ocr_zameny.json` | nastavení OCR (`ocr.py nastav`: model, staré znaky); záměny písmen v OCR textech projektu (`ocr_hledej.py`, zapisuje jen `pridej` po souhlasu) |
@@ -382,12 +395,13 @@ Nedělej to pořád. Postup:
 |---|---|
 | `aron_search.py "Obec" [filtr] [max] [--sken]` | najde svazky matrik na ARON (SOA Zámrsk); `"Obec,Fara"` zúží stejnojmenné obce; `--sken` doplní počet snímků nebo „BEZ SNÍMKŮ“; `scitani "Obec"` najde sčítací operáty 1857–1921 |
 | `aron_img.py <apu> info / <snímek> 1 pracovni/x.jpg / rozsah <od-do> / link <n> / svazek`, `aron_img.py opravit-odkazy [--zapsat]` | stáhne snímek nebo rozsah po jednom (log OK/SELHALO), dá odkaz, zapíše svazek; opraví staré odkazy na první snímek |
-| `zarad.py [složka] [--proved]` | zařadí ručně stažené knihy (složka s `obsah.txt`): náhled, pak přejmenování, `svazky.json`, `obsah.md` (`portaly.md`) |
-| `indexy.py pridej <klíč svazku> <soubor.json>` / `hledej <příjmení> [--ves V]` / `stav` / `mapa <klíč> N=21-23` / `prepsano <klíč> N` | index knihy v `data/indexy/<klíč>.tsv` (rejstřík přepsaný po písmenech podle potřeby, evidence písmen v `<klíč>.pismena.json`; rychlý průchod knihou, kam se čeká návrat); vodítko, ne `doc`, zásah ověř na snímku (`matriky.md`, „Index knihy“) |
+| `zarad.py [složka] [--proved]` | zařadí ručně stažené knihy (složka s `obsah.txt`): náhled, pak přejmenování, `svazky.json`, `obsah.md` (`portaly.md`); pozná i knihu staženou podruhé |
+| `prehled_svazku.py` | přehled stažených knih po archivech a farnostech do `data/stazene_svazky.md` (pouští ho i `zarad.py`) |
+| `indexy.py pridej <klíč svazku> <soubor.json>` / `hledej <příjmení> [--ves V]` / `stav` / `mapa <klíč> N=21-23 K=23-32,72 H/Z=154` / `prepsano <klíč> N` | index knihy v `data/indexy/<klíč>.tsv` (rejstřík přepsaný po písmenech podle potřeby, evidence písmen v `<klíč>.pismena.json`; rychlý průchod knihou, kam se čeká návrat); vodítko, ne `doc`, zásah ověř na snímku (`matriky.md`, „Index knihy“) |
 | `prispevek.py navrh` / `souhlas ano [jméno]` / `odeslat <otisk>` | z `data/indexy/` vybere, co smí do komunitního indexu matrik (jen N, O, Z starší lhůt, s `cetl`), a po výslovném souhlasu uživatele to pošle přes sběrnou schránku Mapy matrik; `navrh` nic neposílá, `odeslat` jen dávku, kterou uživatel viděl (`sdileni.md`, „Odesílání“) |
 | `pomucka.py rozbor <pdf>`, `pomucka.py hledej <obec> [N\|O\|Z] [rok] [--vse]` | rozebere Archivní pomůcku NAD 190 (východočeské matriky, PDF stažené ručně; potřebuje `qpdf` a `pdftotext`) a najde knihy s odkazy na ARON a ZIP (`portaly.md`) |
 | `sdileni.py najdi "Obec" [rok] [N\|O\|Z]`, `sdileni.py kniha <svazek>` | před otevřením knihy se podívá do komunitní Mapy matrik a indexu matrik: odhad snímku, poznámky ke knize, už přečtené zápisy (jen čtení, nic neodesílá; zápis z indexu je vodítko, ne doklad; `sdileni.md`) |
-| `portafontium.py obec / fara / info / snimek / link / svazek` | matriky SOA Plzeň (západní Čechy, Porta fontium) bez prohlížeče (`obec` = knihy obce podle far) |
+| `portafontium.py obec / fara / info / snimek / link / svazek` | matriky a gruntovní knihy SOA Plzeň (západní Čechy, Porta fontium) bez prohlížeče (`obec` = knihy obce podle far) |
 | `ebadatelna.py link / a-link`, `snimek / a-snimek` | trvalý odkaz; náhled a výřez ze snímku uloženého z prohlížeče – stahovat nástroj nesmí (archiv od 2. 11. 2026 zakazuje), postup v `portaly.md` |
 | `cache.py stav / najdi <adresa> / uloz <soubor.json> / z-chromu …`, `--nahled x.jpg` | sdílená mezipaměť obrázků (ukládá ji brzda sama); uložení snímku eBadatelny z prohlížeče, rovnou s náhledem 1600 px; `z-chromu` složí snímek ZA Opava nebo AHMP z mezipaměti Chromu bez dotazu na archiv (`portaly.md`) |
 | `policie_prihlasky.py Příjmení [Jméno] [od] [do]`, `karta <pořadí> out.jpg …` | pražské policejní přihlášky 1850–1914 (rodiny s dětmi a adresami), stažení karty |

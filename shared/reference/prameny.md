@@ -211,6 +211,8 @@ majetek zkonfiskovaly a stát ho přidělil novým obyvatelům. Úřady se děli
    registra, kroniky. Portál smí uživatel jen prohlížet (`podminky.md`), ty radíš, kde hledat.
    MZA Brno (jižní Morava, Vysočina): gruntovní a pozemkové knihy jsou v **ARON MZA** (www.mza.cz/aron), ne v Acta
    Publica (ta má jen matriky). Postup v `portaly.md`, oddíl MZA.
+   SOA Plzeň (západní Čechy): Porta fontium → Úřední knihy; snímky stahuje `portafontium.py` (`portaly.md`, oddíl SOA
+   Plzeň). Husté písmo čti podle `matriky.md` → Když se zápis nedaří přečíst.
 3. Zápis o gruntu: „grunt N. N. … prodán … za … kop / zlatých“, splátky (vejrunky), výměnek pro rodiče, podíly
    sourozenců. Postupně ho čti od posledního držitele zpátky. U každé změny držitele vznikne řádek v `drzitele`.
 4. **Vrchnostenský dům** (myslivna, fara, dvůr, mlýn, hospoda, zámek) v poddanské gruntovní knize často není (kniha

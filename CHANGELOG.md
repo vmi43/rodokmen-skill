@@ -11,6 +11,25 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
 **Novinky**
 - Na stránce s vějířem jde vybrat, kdo je uprostřed: výchozí osoba, rodiče nebo prarodiče. Jejich vějíře se vyrobí při `npm run data` a načtou se až po výběru.
 - Vějíř předků jako plakát i pro jiného předka než výchozí osobu: `fan_chart.py vystupy/ --stred 4` dá doprostřed třeba dědečka (číslo 4) a uloží `rodokmen_vejir_4.*` vedle hlavního plakátu.
+- Gruntovní (pozemkové) knihy a urbáře SOA Plzeň a okresních archivů kraje (Klatovy, Domažlice, Tachov…) na Porta fontium stahuje Claude nástrojem `portafontium.py` v plném rozlišení stejně jako matriky. Stačí adresa knihy z prohlížeče. (Převzato z `sarsonj/rodokmen-skill` 0.12.3.)
+- Přehled stažených knih po archivech a farnostech v `data/stazene_svazky.md` (`prehled_svazku.py`); obnoví se po každém zařazení.
+- `zarad.py` pozná knihu staženou podruhé, složí název matriky z polí stránky archivu, upozorní na překlep v názvu, opíše rozvržení knihy do `obsah.md` a řádek v `ke_stazeni.md` najde i podle názvu.
+- `indexy.py mapa` umí víc rozsahů na písmeno (`K=23-32,72`) a oddíly rejstříku (`H/N=93-94`); nejisté datum `pridej` zkrátí místo odmítnutí celé dávky.
+- `kontrola.py` upozorní na přerostlý `STAV.md`.
+
+**Opravy**
+- `indexy.py pridej` už nezahodí druhého stejnojmenného člověka na téže straně rejstříku.
+- `zarad.py` u české verze stránky eBadatelny nezapisoval obce knihy.
+- `zapis.py web` odmítne hodnotu omylem obalenou do objektu a při změně seznamu zachová odsazení souboru.
+- `mista.py` u víceslovné obce najde i skloňované tvary („z Dlouhé Lhoty“).
+- `kontrola.py` nehlásí jako chybějící nástroj pomocný skript, který leží v `pracovni/`.
+
+**Návody**
+- Když se zápis nedaří přečíst, Claude nejdřív zjistí příčinu (rozlišení, kontrast, písmo, chybějící kontext) a zkusí ji odstranit. Když to nejde, napíše, co přečetl, proč zbytek ne a co pomůže. (Převzato z `sarsonj/rodokmen-skill` 0.12.2.)
+- Husté písmo gruntovních knih 18. století čte z úzkých pruhů po 3–4 řádcích v šedé se zvýšeným kontrastem.
+- Index knihy: jak párovat posunuté sloupce rejstříku (podle pořadí, jen když sedí počty), kam rejstřík odkazuje (značka knihy = „Původní název“), písmeno pokračující na konci rejstříku, co dělat, když rejstřík zápis vynechá, levnější čtení po půlkách dvoustrany a opravené odhady ceny.
+- Civilní matriky okresních úřadů („OÚ“) v eBadatelně: co v nich je a co ne.
+- `STAV.md` drží jen poslední stav, starší jdou do `data/STAV_archiv.md` (návod na úklid v `data.md`). Stopy bez vazby na přímého předka mají vlastní `data/stopy.md`, fronta v `todo.md` tak neroste. Při čistém přepisu rejstříků Claude skill nenačítá, šetří to kontext (šablona `CLAUDE.md`, jen nové projekty).
 
 ## 0.10.4 – 16. 12. 2026
 

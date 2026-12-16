@@ -12,15 +12,18 @@ Co udělá (postup v reference/portaly.md, „Ručně stažené knihy“):
     `archivalie_<id>`, zůstane tak), ARON prvních 8 znaků apu (složka `aron_<apu8>_…`);
   - složka → `knihy/<klíč>_<název>_manual/` (i ze staré cesty pracovni/; knihy/ je mimo git a úklid pracovni/ se jí
     nedotkne), snímky → `s<n>.jpg` podle pořadí (čísla z názvů souborů jen třídí);
-  - `obsah.md` (koncept z obsah.txt; doplň, co kniha obsahuje), záznam ve svazky.json s `"upload": "manual"` (přes zapis.py);
-  - hlásí rozpory: počet snímků × údaj v obsah.txt, název × záznam ve svazky.json, jiný klíč v názvu složky;
+  - `obsah.md` (koncept z obsah.txt i s rozvržením knihy z „Obecného popisu“; doplň, co chybí), záznam ve svazky.json s `"upload": "manual"` (přes zapis.py);
+    u nové matriky z eBadatelny název složí z polí stránky: „Žleby 16, N 1839–1872, původní název D“;
+  - stejnou knihu staženou podruhé pozná: porovná snímky s tou v knihy/ a řekne, jestli jsou bajtově shodné;
+  - hlásí rozpory: název × původce (překlep v prvním řádku obsah.txt), počet snímků × údaj v obsah.txt, název × záznam ve svazky.json, jiný klíč v názvu složky;
   - vypíše strojové kopie téhož svazku (nemaže je; je-li kopie jen snímky a `stahovani.log` a počty sedí, vypíše hotový
     příkaz `rm -r`, který pustí uživatel) a místa v textech projektu, kde zůstaly staré cesty (přepiš přes /replace).
   - je-li v projektu `data/ke_stazeni.md` (seznam knih, které stahuje uživatel), odškrtne po zařazení řádek té knihy
-    (najde ho podle čísla knihy v odkazu na matriku nebo ZIP; řádek s `[ ]` v prvním sloupci dostane `[x]`).
+    (najde ho podle čísla knihy v odkazu na matriku nebo ZIP, jinak podle názvu knihy a odkaz doplní; `[ ]` → `[x]`);
+  - po zařazení obnoví přehled stažených knih data/stazene_svazky.md (tools/prehled_svazku.py).
 Nic nemaže. Strojové kopie smaž ručně až po shodě počtů a po diffu toho, co zmizelo.
 """
-import glob, json, os, re, subprocess, sys, unicodedata
+import glob, hashlib, json, os, re, shlex, subprocess, sys, unicodedata
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
@@ -80,6 +83,74 @@ def roky(txt):
     return r.replace(" - ", "–") if r else ""
 
 
+def druhy(txt):
+    """„N, O, Z 1784–1799, rejstřík 1784–1799“ z polí „Narození / index“ … (první řádek zápisy, druhý rejstřík)."""
+    radky = [r.strip() for r in txt.splitlines()]
+    out = []
+    for posun, uvod in ((1, ""), (2, "rejstřík ")):
+        podle_let = {}
+        for zkratka, popisky in (("N", ("narození / index", "births / index")), ("O", ("oddaní / index", "marriages / index")),
+                                 ("Z", ("zemřelí / index", "deaths / index"))):
+            i = next((i for i, r in enumerate(radky) if r.lower() in popisky), None)
+            leta = radky[i + posun] if i is not None and i + posun < len(radky) else ""
+            if re.match(r"\d{4}", leta):
+                podle_let.setdefault(leta.replace(" - ", "–"), []).append(zkratka)
+        casti = [f"{', '.join(z)} {leta}" for leta, z in podle_let.items()]
+        if casti:
+            out.append(uvod + ", ".join(casti))
+    return ", ".join(out)
+
+
+def nazev_matriky(txt, prvni):
+    """(název svazku, poznámka) matriky z eBadatelny. První řádek obsah.txt bývá bez diakritiky a s překlepem,
+    jméno farnosti je správně v poli „Původce“; číslo knihy je jen v prvním řádku."""
+    misto = re.sub(r"\s*\(.*$", "", pole(txt, "Původce", "Provenance")).strip()
+    jmeno, poznamka = prvni, ""
+    if misto:
+        sm, sp = slug(misto), slug(prvni)
+        if sp == sm or sp.startswith(sm + "_"):
+            jmeno = " ".join([misto] + re.split(r"[\s_-]+", prvni.strip())[len(sm.split("_")):])
+        else:
+            poznamka = (f"název „{prvni}“ neodpovídá původci „{misto}“ (překlep?): je-li to tak, oprav první řádek obsah.txt "
+                        "před --proved, jinak překlep zůstane v názvu složky")
+    puvodni = pole(txt, "Původní název", "Original name")
+    return ", ".join(x for x in (jmeno, druhy(txt) or roky(txt), f"původní název {puvodni}" if puvodni else "") if x), poznamka
+
+
+def rozvrzeni(txt):
+    """Text „Obecného popisu matriky“ z eBadatelny (roky a vsi → snímky a strany), prázdný, když tam není."""
+    m = re.search(r"(?sm)^(?:Obecný popis matriky|General description of the register)[ \t]*\n(.*?)"
+                  r"(?=^(?:Informace o nematričních zápisech|Information about non register records|Detail původce|Lokality|Localities)\b|\Z)", txt)
+    t = m[1].strip() if m else ""
+    return "" if t.strip("- \n") == "" else t
+
+
+def otisk(cesta):
+    with open(cesta, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def uz_stazena(zdroj, obr, predpona):
+    """Věta o knize, která už v knihy/ je (None, když není): shodná kopie, nebo v čem se liší."""
+    for d in sorted(glob.glob(os.path.join(KNIHY, predpona + "_*_manual")) + glob.glob(os.path.join(KNIHY, predpona + "_manual"))):
+        if os.path.abspath(d) == os.path.abspath(zdroj):
+            continue
+        kde, mam = os.path.relpath(d, ROOT), obrazky(d)[0]
+        if len(mam) != len(obr):
+            return f"kniha už je stažená v {kde}, ale má {len(mam)} snímků a nová složka {len(obr)}: porovnej je, než jednu z nich smažeš"
+        jine = [n for n, (a, b) in enumerate(zip(obr, mam), 1)
+                if os.path.getsize(os.path.join(zdroj, a)) != os.path.getsize(os.path.join(d, b))
+                or otisk(os.path.join(zdroj, a)) != otisk(os.path.join(d, b))]
+        if jine:
+            return (f"kniha už je stažená v {kde}; liší se {len(jine)} z {len(obr)} snímků (např. č. {', '.join(map(str, jine[:5]))}): "
+                    "porovnej rozlišení a nech lepší verzi")
+        navic = sorted(set(os.listdir(zdroj)) - set(obr) - {"obsah.txt", ".DS_Store"})
+        return (f"duplikát: kniha už je v {kde} a všech {len(obr)} snímků je bajtově shodných; "
+                + (f"nová složka má navíc {', '.join(navic[:5])}, prohlédni je před smazáním" if navic else
+                   f"novou složku může uživatel smazat: rm -r {shlex.quote(os.path.relpath(zdroj, ROOT))}"))
+    return None
+
+
 def nazev_aron(txt):
     m = re.search(r"(?m)^Státní oblastní archiv[^:\n]*:\s*(.+)$", txt)
     return re.sub(r"^Sbírka matrik Východočeského kraje,\s*", "", m[1].strip()) if m else ""
@@ -125,7 +196,10 @@ def plan(slozka, svazky):
     m = re.search(r"(?:ebad_a?_?|archivalie_|aron_)(\d+|[0-9a-f]{8})", jmeno)
     if m and m[1] != ident:
         p["problemy"].append(f"název složky obsahuje jiný klíč ({m[1]}) než odkaz v obsah.txt ({ident})")
-    if os.path.exists(p["slozka_nova"]):
+    duplikat = uz_stazena(slozka, obr, predpona)
+    if duplikat:
+        p["problemy"].append(duplikat)
+    elif os.path.exists(p["slozka_nova"]):
         p["problemy"].append(f"cílová složka už existuje: {p['slozka_nova']}")
     zaznam = dict(stary)
     zaznam.update(portal=portal, snimku=len(obr), upload="manual")
@@ -149,9 +223,11 @@ def plan(slozka, svazky):
                                                       "sign. " + pole(txt, "Signature") if pole(txt, "Signature") else "") if x)
         else:
             zaznam["archiv"] = "SOA Praha – Sbírka matrik"
-            zaznam["svazek"] = ", ".join(x for x in (prvni, roky(txt)) if x)
+            zaznam["svazek"], poznamka = nazev_matriky(txt, prvni)
+            if poznamka:
+                p["poznamky"].append(poznamka)
         if portal == "eBadatelna":
-            lok = re.search(r"(?s)\nLocalities\n(.*?)\n(?:\n|https://)", txt)
+            lok = re.search(r"(?s)\n(?:Localities|Lokality)\n(.*?)\n(?:\n|https://)", txt)
             if lok:
                 zaznam["popis"] = ", ".join(l.split(" / ")[0].strip() for l in lok[1].splitlines() if l.strip())[:300]
     p["zaznam"] = zaznam
@@ -194,9 +270,39 @@ def kopie_a_odkazy(p):
 
 def obsah_md(p):
     z = p["zaznam"]
+    popis = rozvrzeni(p["txt"])
     return (f"# {z.get('svazek', p['jmeno'])}\n\nKlíč: `{p['klic']}`; {z.get('archiv', '')} ({z['portal']}); "
             f"{z['snimku']} snímků; stažení ručně.\n\nOdkaz: {z.get('url', '–')}\n\n"
-            "Co kniha obsahuje (rejstříky a na kterých snímcích, rozsah let, farnost): **doplnit z `obsah.txt`**.\n")
+            "Co kniha obsahuje (rejstříky a na kterých snímcích, rozsah let, farnost): **doplnit z `obsah.txt`**.\n"
+            + (f"\n## Rozvržení knihy (opsáno z „Obecného popisu“ archivu; „s.“ = snímek, „pag.“/„fol.“ = strana nebo list)\n\n"
+               f"```\n{popis}\n```\n" if popis else ""))
+
+
+def bunky(radek):
+    return re.split(r"(?<!\\)\|", radek)
+
+
+def radek_podle_nazvu(radky, p):
+    """Index neodškrtnutého řádku bez odkazu na jinou knihu, který knihu uvádí jménem (sloupec Kniha, nebo „Matrika: id doplnit (Lhota 28)“),
+    a pořadí sloupce Matrika. Při víc shodách nic (None) – nehádat."""
+    def bez_nul(s):
+        return re.sub(r"(?<!\d)0+(?=\d)", "", slug(s))
+    jmena = {bez_nul(x.split(",")[0]) for x in (p["zaznam"].get("svazek", ""), next((r.strip() for r in p["txt"].splitlines() if r.strip()), ""))}
+    jmena = {j for j in jmena if re.search(r"\d", j)}
+    hlava, hity = None, []
+    for i, r in enumerate(radky):
+        if not r.lstrip().startswith("|"):
+            continue
+        b = [x.strip() for x in bunky(r)]
+        if "Kniha" in b and "Matrika" in b:
+            hlava = (b.index("Kniha"), b.index("Matrika"))
+            continue
+        if not hlava or "[ ]" not in r or len(b) <= max(hlava) or re.search(r"matrikaId/\d|archivalieId/\d|/apu/[0-9a-f]", r):
+            continue
+        kniha, matrika = bez_nul(b[hlava[0]]), bez_nul(b[hlava[1]])
+        if any(re.match(re.escape(j) + r"(?![0-9a-z])", kniha) or re.search(r"(?<![0-9a-z])" + re.escape(j) + r"(?![0-9a-z])", matrika) for j in jmena):
+            hity.append((i, hlava[1]))
+    return hity[0] if len(hity) == 1 else None
 
 
 def odskrtni(p):
@@ -216,7 +322,17 @@ def odskrtni(p):
             radky[i] = r.replace("[ ]", f"[x] zařazeno `{p['klic']}`", 1)
             n += 1
     if not n:
-        return "data/ke_stazeni.md: není tam neodškrtnutý řádek s odkazem na tuto knihu, nic neodškrtnuto"
+        hit = radek_podle_nazvu(radky, p)
+        if hit:
+            i, sl = hit
+            b = bunky(radky[i])
+            url = p["zaznam"].get("url", "")
+            if url:
+                b[sl] = f" {(b[sl].strip() + ' ' + url).lstrip('– ')} "
+            radky[i] = "|".join(b).replace("[ ]", f"[x] zařazeno `{p['klic']}`", 1)
+            n = 1
+    if not n:
+        return "data/ke_stazeni.md: není tam neodškrtnutý řádek s odkazem ani s názvem této knihy, nic neodškrtnuto"
     with open(cesta, "w", encoding="utf-8", newline="") as f:
         f.write("\n".join(radky))
     return f"data/ke_stazeni.md: odškrtnuto {n} ř."
@@ -270,7 +386,7 @@ def main():
                                                     and not d.rstrip("/\\").endswith("_manual")]
     if not slozky:
         sys.exit("Není co zařadit (žádná složka s obsah.txt mimo `_manual`).")
-    ok_vse = True
+    ok_vse, zarazeno = True, 0
     for s in slozky:
         if not os.path.exists(os.path.join(s, "obsah.txt")):
             print(f"{s}: chybí obsah.txt, zeptej se uživatele na údaje (portaly.md, „Co má obsah.txt říct“)")
@@ -294,6 +410,12 @@ def main():
             continue
         if "--proved" in sys.argv:
             ok_vse = proved(p) and ok_vse
+            zarazeno += 1
+    prehled = os.path.join(ROOT, "tools", "prehled_svazku.py")
+    if zarazeno and os.path.exists(prehled):
+        r = subprocess.run([sys.executable, "-I", prehled], capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+        print("\n" + (r.stdout + r.stderr).strip())
+        ok_vse = ok_vse and r.returncode == 0
     if "--proved" not in sys.argv:
         print("\nNáhled, nic se nezměnilo. Potvrď s uživatelem a spusť znovu s --proved.")
     sys.exit(0 if ok_vse else 1)
