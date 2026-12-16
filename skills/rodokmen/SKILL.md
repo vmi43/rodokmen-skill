@@ -318,6 +318,8 @@ Podrobně `reference/web.md`. Ve zkratce:
 ## Fáze 5 – Zveřejnění (volitelné, jen se souhlasem)
 Výchozí cesta je **Netlify** (zdarma): `cd web && npm run nasadit`. Přihlášení k Netlify a první propojení webu jsou interaktivní –
 dej je uživateli jako `! npx netlify-cli login` atd. (postup v `reference/web.md`). Pokročilá varianta: vlastní server (kontejner v Podmanu/CapRover, `Containerfile` na UBI bez root – ne Docker).
+Běžný webhosting (FTP): otázka tam nefunguje, web chrání heslo hostingu (`web.md`, *Vlastní webhosting*).
+Před nasazením větší změny na už nasazený web nabídni stránku „Co je nového“ (`web.md`, *Novinky*).
 Nic nezveřejňuj bez výslovného souhlasu uživatele.
 
 ## Poznámky pro správce skillu

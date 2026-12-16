@@ -6,7 +6,7 @@ const siteName = config.nazev || 'Rodokmen';
 const { title, description = config.popis || siteName, wide = false, wider = false, full = false } = Astro.props;
 const path = Astro.url.pathname;
 const groups = sPopisky(sNavic([
-  [['/', 'Úvod'], ...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || (hasPeople ? 'Příběh rodu' : 'Příběh')]] : []), ['/zajimavosti/', 'Zajímavosti']],
+  [['/', 'Úvod'], ...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || (hasPeople ? 'Příběh rodu' : 'Příběh')]] : []), ['/zajimavosti/', 'Zajímavosti'], ...(config.maNovinky ? [['/novinky/', 'Co je nového']] : [])],
   ...(hasHouses ? [[['/obec/', velke(pojmy.misto)], ['/domy/', 'Domy'], ...(maps.length ? [['/mapy/', 'Staré mapy']] : [])]] : []),
   ...(hasPeople ? [[['/rody/', 'Rody'], ['/mapa/', 'Mapa'], ['/vejir/', 'Vějíř'], ['/predci/', 'Předci'], ['/zapisy/', 'Zápisy'], ['/hledame/', 'Co hledáme']]]
     : [[['/zapisy/', 'Zápisy'], ['/hledame/', 'Co hledáme']]]),

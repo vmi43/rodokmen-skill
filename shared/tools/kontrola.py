@@ -209,7 +209,7 @@ def texty_webu(P, SIDE, D):
     a poznámky osob a bočních příbuzných, poznámky domů, držitelů, obyvatel a událostí."""
     pribehy = sorted(fn for fn in (os.listdir(DATA) if os.path.isdir(DATA) else ())
                      if re.fullmatch(r"pribeh(_[a-z0-9-]+)?\.md", fn))
-    for fn in pribehy + ["research_log.md", "archivni_dotazy.md", "zajimavosti.md"]:
+    for fn in pribehy + ["research_log.md", "archivni_dotazy.md", "zajimavosti.md", "novinky.md"]:
         if os.path.exists(os.path.join(DATA, fn)):
             yield fn, open(os.path.join(DATA, fn), encoding="utf-8-sig").read()
     for k, p in P.items():
@@ -608,6 +608,8 @@ def main():
         platnost = None
     if platnost:   # vlastní položky menu (web.md → menu.navic); export je odmítne
         err += [f"web.json: {c}" for c in platnost.chyby_menu(cfg.get("menu"))]
+        if c := platnost.chyba_hostingu(cfg.get("prihlaseni")):
+            err.append(f"web.json: {c}")
     pojmy = cfg.get("pojmy") if isinstance(cfg.get("pojmy"), dict) else {}   # jak se říká místu webu (web.md → pojmy)
     vyplnene = [k for k in ("misto", "misto_2") if isinstance(pojmy.get(k), str) and pojmy[k].strip()]
     if len(vyplnene) == 1:
@@ -672,9 +674,11 @@ def main():
         roky = [int(y) for y in re.findall(r"\b1[5-9]\d\d|20\d\d\b", p.get("y", "") + " " + text)]
         texty.append((f"osoba {k}", text + (f" {hranice}" if roky and min(roky) >= 1870 or k < 8 else "")))
     texty += [(f"boční příbuzný {s.get('n')}", s.get("n", "") + " " + s.get("t", "")) for s in SIDE]
-    for f in ("zajimavosti.md", "pribeh.md"):
+    for f in ("zajimavosti.md", "pribeh.md", "novinky.md"):
         if os.path.exists(os.path.join(DATA, f)):
             obsah = open(os.path.join(DATA, f), encoding="utf-8-sig").read()
+            if f == "novinky.md":   # datum v nadpisu je den nasazení, ne události – jinak by byla „nedávná“ každá novinka
+                obsah = re.sub(r"(?m)^## .*$", "##", obsah)
             texty += [(f, odst) for odst in re.split(r"\n\s*\n|\n(?=#)", obsah)]   # odstavce i oddíly „## …“
     for kde, text in texty:
         if not recent(text):

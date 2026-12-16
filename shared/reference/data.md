@@ -120,7 +120,7 @@ Obrázek ulož přes `vyrez.py dokumenty/<sken>.jpg foto_svatba_1919` (vznikne `
   „volné dílo“, „se souhlasem rodiny Novákových“); `licence_url` – odkaz na znění licence. Odkaz jen `https://…`,
   `http://…`, stránka webu `/…` nebo kotva `#…`, jiný export vynechá a `kontrola.py` ho vypíše. Licence o zveřejnění
   nerozhoduje (to dělají `verejne` a `skryt`), je to jen text pro čtenáře.
-- `verejne` – smí fotka na web bez přihlášení (`prihlaseni.otevreny: true`, nebo prázdná `prihlaseni.odpoved`)?
+- `verejne` – smí fotka na web bez přihlášení (`prihlaseni.otevreny: true`, nebo prázdná `prihlaseni.odpoved` bez `hosting`)?
   `true` ano, `false` ne: na webu za přihlášením zůstane, na otevřený web ji export nedá – ani jako úvodní foto, ani
   u zápisu či mapy se stejným klíčem (velikost písmen klíče nerozhoduje). Hodí se, když pamětník souhlasil jen s webem
   pro rodinu. Bez pole se fotka ukáže; `kontrola.py` u webu bez přihlášení vypíše fotky bez `verejne`, ať u každé
@@ -134,6 +134,9 @@ Viz `web.md`.
 - `research_log.md` – tabulka `| # | datum | zdroj | rozsah | hledáno | výsledek | citace |`, nové řádky na konec, i negativní.
   Web ji zobrazuje jako „Výzkumný deník“. Řádky přidávej `python3 -I tools/zapis.py denik …` (číslo přidělí sám pod zámkem; souběžná session v téže složce může vzít číslo dřív, proto číslo deníku do poznámek u osob a v textech piš až po zápisu řádku, z výpisu nástroje).
 - `zajimavosti.md` – `## Nadpis` + text, odkazy `[Jméno](/osoba/<slug>/)`.
+- `novinky.md` – „Co je nového“ (jen na přání, `web.md` → *Novinky*): nejnovější nahoře, nadpis `## 12. 3. 2026` (datum
+  nasazení) a pod ním odrážky s odkazy na nový obsah (`[Příběh mlýna](/pribehy/mlyn/)`). Oddíl s jiným nadpisem než datem
+  zůstane na stránce `/novinky/`, na úvod se nedostane.
 - `pribeh.md` – „Příběh <hlavního rodu>“: frontmatter `title`, `lead` + kapitoly `##`; když soubor neexistuje,
   položka menu se skryje. Jak psát: `pribehy.md`.
 - Poznámky pro Clauda v markdownu piš jako `<!-- … -->` – na web nejdou. V `osoby.py` a `domy.py` patří do komentáře `#`.

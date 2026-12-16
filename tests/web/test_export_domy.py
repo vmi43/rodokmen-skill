@@ -151,7 +151,7 @@ for hodnota, cekam in ((False, None), ("", "1"), ("30", "30"), (30, "30")):
            lambda rc, o, s, t, cekam=cekam: rc == 0 and list(s["houses"]) == ["1", "30"] and s["mainHouse"] == cekam,
            export(domy=DVA_DOMY, web={"nazev": "Test", "prihlaseni": {"odpoved": "ano"}, "hlavni_dum": hodnota}))
 
-# verejne: false (pamětník souhlasil jen s webem pro rodinu) – upstream dejiny-domu-skill eb7e19c, bez `hosting`
+# verejne: false (pamětník souhlasil jen s webem pro rodinu) – upstream dejiny-domu-skill eb7e19c; s `hosting` viz test_novinky_hosting.py
 FOTKY = [{"img": "Foto_soukroma", "popis": "Od pamětnice", "domy": ["1"], "verejne": False},
          {"img": "foto_verejna", "popis": "Pohlednice", "domy": ["1"], "verejne": True},
          {"img": "foto_bez", "popis": "Bez rozhodnutí", "domy": ["1"]}]

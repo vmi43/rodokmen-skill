@@ -1,0 +1,17 @@
+---
+// /novinky/: "Co je nového" from data/novinky.md (newest first). Without the file, or with "novinky": false in web.json,
+// getStaticPaths returns nothing and the page is not built.
+// Origin: [novinky].astro from dejiny-domu-skill (eb7e19c).
+import Base from '../layouts/Base.astro';
+import { config } from '../lib/data.js';
+import { Content } from '../generated/novinky.md';
+
+export function getStaticPaths() {
+  return config.maNovinky ? [{ params: { novinky: 'novinky' } }] : [];
+}
+---
+<Base title="Co je nového">
+  <h1>Co je nového</h1>
+  <p class="lead">Co na webu přibylo, nejnovější nahoře.</p>
+  <div class="prose"><Content /></div>
+</Base>

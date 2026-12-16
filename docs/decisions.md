@@ -999,3 +999,23 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Nepřevzato:** věty s `pojmy` na stránkách, které v naší šabloně takový text nemají (`mapa`, `zapisy`, `zajimavosti`, `zdroj`, rozcestník příběhů). Adresa `/obec/` a druh místa „Sousední vsi“ zůstávají jako v upstreamu.
 - **Zvážené a zavržené:** převzít jen `stred` (nadpisy by dál psaly „obec“); nepřebírat.
 - **Ověřeno:** nový `tests/web/test_pojmy.py` 23/23, proti `HEAD` 3/23; ostatní sady, které jdou pustit v sandboxu, projdou. Ukázkový projekt s domy sestavený Astrem: bez `pojmy` je všech 594 stránek HTML shodných s `HEAD` (až na názvy souborů v `_astro`), s osadou sedí texty na pěti stránkách. V prohlížeči na počítači i v šířce 375 px přepínač „Osada“ a bublina „600 m od kapličky“. **Neověřeno:** aktualizace projektu, který má `STRED` v `places.js` ručně upravený.
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 6: stránka „Co je nového“ (2026-12-16)
+
+**Rozhodnuto 2026-12-16.**
+
+- **Proč:** kdo se na web rodiny vrací, nepozná, co od minula přibylo. Není to výpis novinek skillu po aktualizaci, jak ji popisoval rozbor, ale novinky webu pro jeho čtenáře.
+- **Převzato (uživatel zvolil, Claude doporučoval odložit za vydání):** `data/novinky.md` → stránka `/novinky/`, položka menu za „Zajímavosti“ a na úvodu nejvýš 3 oddíly z posledních 92 dní; `"novinky": false` ve `web.json` stránku vypne. Popsáno ve `web.md` a `data.md`, zmínka ve fázi 5 `skills/rodokmen/SKILL.md`. Platí pro rodokmen i dům.
+- **Naše úprava proti upstreamu:** dělení na oddíly je v `platnost.rozdel_novinky`. `kontrola.py` prochází novinky i na citlivé věci; datum v nadpisu přitom vynechá, jinak by „nedávná“ byla každá novinka. `zapis.py --smazat` nesmaže zápis, na který novinky odkazují.
+- **Ověřeno:** `tests/web/test_novinky_hosting.py` 27/27 (společný s hostingem, proti `HEAD` 7/27). Ukázkový web sestavený Astrem s novinkami i bez nich (bez nich stránka ani odkaz nevzniknou), vzhled v prohlížeči na počítači i v šířce 375 px.
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 6: `prihlaseni.hosting` (2026-12-16)
+
+**Rozhodnuto 2026-12-16.**
+
+- **Proč:** na běžném webhostingu (FTP) přihlašovací otázka nefunguje, web tam chrání jen heslo nastavené v administraci hostingu. Export takový web bral jako otevřený, skryl fotky s `verejne: false` a nasazení odmítl.
+- **Převzato (uživatel zvolil, Claude doporučoval vynechat):** `"prihlaseni": {"hosting": true}` a návod *Vlastní webhosting (FTP)* ve `web.md`. Nahrazuje dřívější „`prihlaseni.hosting` nepřevzato“ u skupin 1 a 4.
+- **Naše úprava proti upstreamu:** upstream pustí s `hosting` jakékoli `--nasazeni`, tedy i `npm run nasadit` na Netlify, kde heslo hostingu neplatí a web by byl otevřený. U nás samotné `--nasazeni` `hosting` nestačí a pro FTP je `--nasazeni --hosting`, které naopak neuzná samotnou odpověď na otázku. Platí jen přesné `true`; `otevreny` spolu s `hosting` nebo jiná hodnota je chyba v kontrole i v exportu.
+- **Vědomě bez kontroly:** že heslo na hostingu opravdu je. Skill to nezjistí, `web.md` proto chce ověření v anonymním okně i na adrese obrázku.
+- **Nepřevzato:** brána `.htaccess` pro Apache, dál jen na přání.
+- **Ověřeno:** testy výš. **Neověřeno:** nasazení na skutečný webhosting.

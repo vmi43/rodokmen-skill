@@ -5,10 +5,10 @@ Jen funkce, nic nespouští. Každá vrací text chyby, nebo None, když je hodn
 Původ: převzato z tools/platnost.py projektu dejiny-domu-skill (https://github.com/vzoha/dejiny-domu-skill),
 commit bda6028bae08307727a4449931497c9f163ea691. Vynecháno: kontroly kalendářních dat (`nemozna_data`,
 `obracene_rozpeti`, `obraceny_interval`; kontrola.py má vlastní). Z eb7e19c: `tvar_odkazu` a cizí server
-v `chyba_odkazu` (upstream #62), `chyba_adresy_menu`; `udaje_snimku` z export_web.py. `chyby_menu` je naše (pole `za`).
+v `chyba_odkazu` (upstream #62), `chyba_adresy_menu`, `hosting`; `udaje_snimku` a `rozdel_novinky` z export_web.py. `chyby_menu` je naše (pole `za`).
 """
 
-import math, os, re, unicodedata
+import datetime, math, os, re, unicodedata
 
 BEZPECNY_ODKAZ = re.compile(r"(?i)https?://|/(?!/)|#")   # začátek: web, stránka vlastního webu, kotva
 
@@ -26,11 +26,53 @@ def norm_answer(text):
     return re.sub(r"[^a-z0-9]", "", t)
 
 
-def bez_brany(prihlaseni):
-    """Web, který uvidí kdokoli: výslovně otevřený, nebo bez odpovědi na přihlašovací otázku (export pak bránu vypne).
-    Původ: platnost.py z vzoha/dejiny-domu-skill (eb7e19c), bez `hosting` (heslo na hostingu u nás není)."""
+def heslo_hostingu(prihlaseni):
+    """Web chrání heslo, které uživatel nastavil v administraci svého hostingu (prihlaseni.hosting: true). Jen přesné
+    true: „false“ v uvozovkách nesmí web prohlásit za chráněný. Je-li zároveň `otevreny`, platí opatrnější otevřený."""
     p = prihlaseni if isinstance(prihlaseni, dict) else {}
-    return bool(p.get("otevreny")) or not norm_answer(str(p.get("odpoved", "")))
+    return p.get("hosting") is True and not p.get("otevreny")
+
+
+def bez_brany(prihlaseni):
+    """Web, který uvidí kdokoli: výslovně otevřený, nebo bez odpovědi na přihlašovací otázku (export pak bránu vypne)
+    a bez hesla na hostingu. Původ: platnost.py z vzoha/dejiny-domu-skill (eb7e19c)."""
+    p = prihlaseni if isinstance(prihlaseni, dict) else {}
+    return bool(p.get("otevreny")) or not (norm_answer(str(p.get("odpoved", ""))) or heslo_hostingu(p))
+
+
+def chyba_hostingu(prihlaseni):
+    """prihlaseni.hosting, které neříká jasně, jestli je web chráněný."""
+    p = prihlaseni if isinstance(prihlaseni, dict) else {}
+    if p.get("hosting") not in (None, True, False):
+        return f"prihlaseni.hosting = {p['hosting']!r} – má být true nebo false (bez uvozovek)"
+    if p.get("hosting") and p.get("otevreny"):
+        return "prihlaseni má otevreny i hosting – web je buď otevřený, nebo za heslem hostingu"
+    return None
+
+
+NOVINKY_NA_UVODU, NOVINKY_DNI = 3, 92
+
+
+def rozdel_novinky(text, dnes):
+    """Text data/novinky.md (`## d. m. rrrr` + odrážky, nejnovější nahoře) → (oddíly na úvod, upozornění).
+    Na úvod jdou nejvýš NOVINKY_NA_UVODU oddílů s datem z posledních NOVINKY_DNI dní, v pořadí souboru."""
+    nove, upozorneni = [], []
+    for oddil in re.split(r"(?m)^(?=## )", text):
+        if not oddil.startswith("## "):
+            continue
+        nadpis = oddil.splitlines()[0][3:].strip()
+        m = re.fullmatch(r"(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})", nadpis)
+        try:
+            datum = datetime.date(int(m[3]), int(m[2]), int(m[1])) if m else None
+        except ValueError:   # 31. 2.
+            datum = None
+        if datum is None:
+            upozorneni.append(f"nadpis „{nadpis}“ není datum (d. m. rrrr) – na úvod se nedostane")
+        elif datum > dnes:
+            upozorneni.append(f"datum {nadpis} je v budoucnu – na úvod se nedostane")
+        elif (dnes - datum).days <= NOVINKY_DNI and len(nove) < NOVINKY_NA_UVODU:
+            nove.append(oddil.rstrip() + "\n")
+    return nove, upozorneni
 
 
 def neverejne_fotky(dokumenty):

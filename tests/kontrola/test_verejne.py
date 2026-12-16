@@ -5,7 +5,7 @@ Upozornění potřebují tools/platnost.py vedle kontroly.
 Z kořene repozitáře, testovaná kontrola je argument:
   python3 -I tests/kontrola/test_verejne.py shared/tools/kontrola.py
   (Windows: python -I -X utf8 …)
-Nic nestahuje, jen standardní knihovna. Původ: upstream vzoha/dejiny-domu-skill eb7e19c, bez `hosting`.
+Nic nestahuje, jen standardní knihovna. Původ: upstream vzoha/dejiny-domu-skill eb7e19c; `hosting` viz tests/web/test_novinky_hosting.py.
 """
 import json, os, shutil, subprocess, sys, tempfile
 

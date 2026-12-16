@@ -8,8 +8,10 @@ web/src/data/site.json, web/src/generated/*, web/public/{img,zdroje}, web/public
 web/nginx.conf a web/netlify/edge-functions/brana.js.
 
 Spouští se z web/ příkazem `npm run data` (nebo přímo `python3 -I tools/export_web.py`, na Windows `python -I -X utf8 …`).
+  --nasazeni            skončí chybou, není-li rozhodnuto, kdo web uvidí (npm run nasadit*, deploy-caprover)
+  --nasazeni --hosting  totéž pro vlastní webhosting (FTP): otázka tam nefunguje, chce prihlaseni.hosting nebo otevreny
 """
-import hashlib, html, json, os, re, shutil, subprocess, sys, unicodedata
+import datetime, hashlib, html, json, os, re, shutil, subprocess, sys, unicodedata
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo pádu
     sys.exit(__doc__.strip())
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
@@ -297,7 +299,17 @@ def main():
     if chyby:
         sys.exit("CHYBA: položky menu v data/web.json:\n  " + "\n  ".join(chyby) + "\nOprav je (reference/web.md) a export pusť znovu.")
     login = cfg.get("prihlaseni") or {}
-    if "--nasazeni" in sys.argv and not norm_answer(str(login.get("odpoved", ""))) and not login.get("otevreny"):
+    if c := platnost.chyba_hostingu(login):
+        sys.exit(f"CHYBA: data/web.json: {c}.")
+    if "--nasazeni" in sys.argv and "--hosting" in sys.argv:   # vlastní webhosting: brána s otázkou tam neběží, ani když je odpověď
+        if not platnost.heslo_hostingu(login) and not login.get("otevreny"):
+            sys.exit("CHYBA: na vlastním webhostingu přihlašovací otázka nefunguje – web by byl otevřený komukoli.\n"
+                     "Ať uživatel v administraci hostingu zahesluje složku webu, pak nastavte prihlaseni.hosting: true, "
+                     "nebo (jen když to opravdu chcete) prihlaseni.otevreny: true.")
+    elif "--nasazeni" in sys.argv and not norm_answer(str(login.get("odpoved", ""))) and not login.get("otevreny"):
+        if platnost.heslo_hostingu(login):
+            sys.exit("CHYBA: prihlaseni.hosting platí jen pro vlastní webhosting se zaheslovanou složkou – tady by byl web otevřený "
+                     "komukoli.\nNastavte prihlaseni.odpoved, nebo web nahrajte na hosting (reference/web.md, Vlastní webhosting).")
         if str(login.get("odpoved", "")).strip():
             sys.exit("CHYBA: odpověď na přihlašovací otázku musí obsahovat písmena nebo číslice z latinky "
                      "(azbuka a samotné symboly nejdou, diakritika nevadí). Zvolte s uživatelem jinou odpověď.")
@@ -496,6 +508,15 @@ def main():
     extra_stories.sort(key=lambda st: (st["poradi"], st["slug"]))
     public_cfg["maPribeh"] = has_story or bool(extra_stories)
     public_cfg["maHlavniPribeh"] = has_story
+    # data/novinky.md → /novinky/ (archiv) a na úvod oddíly z posledních ~3 měsíců; "novinky": false ve web.json = vypnuté
+    novinky_md = os.path.join(DATA, "novinky.md")
+    novinky = ""
+    if cfg.get("novinky") is not False and os.path.exists(novinky_md):
+        novinky = strip_comments(re.sub(r"^# .*\n", "", open(novinky_md, encoding="utf-8-sig").read(), count=1))
+    nove, upozorneni = platnost.rozdel_novinky(novinky, datetime.date.today())
+    for u in upozorneni:
+        print(f"POZOR: novinky.md: {u}")
+    public_cfg["maNovinky"], public_cfg["noveNovinky"] = bool(novinky.strip()), len(nove)
     public_cfg["dalsiPribehy"] = [{k: v for k, v in st.items() if k != "text"} for st in extra_stories]
     site = dict(config=public_cfg, places=places, root=slugs.get(1), aliases={a: slugs[a] for a in SAME}, people=people,
                 families=families, records=records, lines=lines,
@@ -520,6 +541,10 @@ def main():
         write(os.path.join(gen_dir, dst), prameny_do_poznamek(text) if src == "zajimavosti.md" else text)
     story = os.path.join(DATA, "pribeh.md")
     write(os.path.join(gen_dir, "pribeh.md"), prameny_do_poznamek(strip_comments(open(story, encoding="utf-8-sig").read())) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
+
+    # šablona oba soubory načítá vždy, proto vzniknou i prázdné
+    write(os.path.join(gen_dir, "novinky.md"), novinky)
+    write(os.path.join(gen_dir, "novinky_nove.md"), "\n".join("#" + o for o in nove))   # na úvodu pod nadpisem h2 → h3
 
     stories_dir = os.path.join(gen_dir, "pribehy")
     os.makedirs(stories_dir, exist_ok=True)
@@ -564,13 +589,15 @@ def main():
                 continue
             shutil.copy2(src, dst)
             copied += 1
+    stav_prihlaseni = "zapnuté" if gated else "heslem na hostingu (otázka vypnutá)" if platnost.heslo_hostingu(login) \
+        else "VYPNUTÉ (web je otevřený)"
     houses_info = f"{len(house_part['houses'])} domů, {len(house_part['maps'])} map, " if house_part else ""
     print(f"{len(people)} osob, {len(families)} rodin, {houses_info}{len(records)} zápisů, {len(lines)} rodů, {len(places)} míst; "
-          f"zkopírováno {copied} obrázků; přihlášení {'zapnuté' if gated else 'VYPNUTÉ (web je otevřený)'}")
+          f"zkopírováno {copied} obrázků; přihlášení {stav_prihlaseni}")
 
     # odkazy v textech, které nikam nevedou (adresa osoby se změní třeba doplněním roku narození: jan-novak → jan-novak-1798)
     targets = dict(osoba=people, zdroj=recs, rod=lines, rodina=families, dum=(house_part or {}).get("houses", {}))
-    texts = {f: open(os.path.join(gen_dir, f), encoding="utf-8").read() for f in ("pribeh.md", "zajimavosti.md")}
+    texts = {f: open(os.path.join(gen_dir, f), encoding="utf-8").read() for f in ("pribeh.md", "zajimavosti.md", "novinky.md")}
     texts.update({f"pribeh_{st['slug']}.md": st["text"] for st in extra_stories})
     texts["web.json"] = json.dumps(cfg, ensure_ascii=False)
     texts["osoby.py (hypotézy)"] = json.dumps(hypotheses, ensure_ascii=False)
