@@ -235,6 +235,75 @@ class Zarad(unittest.TestCase):
         self.assertNotIn("rm -r", out); self.assertIn("jiné soubory", out)
         self.assertTrue(os.path.isdir(k))   # nic nemaže
 
+    def matrika(self, prvni="Zleby 16", puvodce="Žleby (Římskokatolická církev)", n=2):
+        return (f"{prvni}\n\nPůvodní název\nD\nPůvodce\n{puvodce}\nNarození / index\n1839 - 1872\n---\nOddaní / index\n---\n---\n"
+                f"Zemřelí / index\n1839 - 1872\n1839 - 1880\nPočet snímků\n{n}\n\nObecný popis matriky\n1/1839-12/1839, s. 4-7, pag. 1-4\n\n2/1840, s. 8\n"
+                "Informace o nematričních zápisech\n---\n\nLokality\nBratčice\nVinaře\n\nhttps://ebadatelna.soapraha.cz/pages/MatrikaPage/idx/1/matrikaId/10122\n")
+
+    def test_nazev_a_rozvrzeni_z_poli_stranky(self):
+        self.slozka("zleby", self.matrika(), ["a1.jpg", "a2.jpg"])
+        rc, out = self.spust("--proved")
+        self.assertEqual(rc, 0, out); self.assertNotIn("neodpovídá původci", out)
+        z = self.cti_sv()["ebad_10122"]
+        self.assertEqual(z["svazek"], "Žleby 16, N, Z 1839–1872, rejstřík Z 1839–1880, původní název D")
+        self.assertEqual(z["popis"], "Bratčice, Vinaře")
+        with open(os.path.join(self.d, "knihy", "ebad_10122_zleby_16_manual", "obsah.md"), encoding="utf-8") as f:
+            md = f.read()
+        self.assertIn("pag. 1-4\n\n2/1840, s. 8\n```", md); self.assertNotIn("nematričních", md)
+
+    def test_preklep_v_nazvu(self):
+        self.slozka("zleby", self.matrika(prvni="Zlebu 16"), ["a1.jpg", "a2.jpg"])
+        rc, out = self.spust()
+        self.assertEqual(rc, 0, out); self.assertIn("„Zlebu 16“ neodpovídá původci „Žleby“", out)
+
+    def test_podruhe_stazena_kniha(self):
+        self.slozka("zleby", self.matrika(), ["a1.jpg", "a2.jpg"])
+        self.spust("--proved")
+        p = self.slozka("zleby znovu", self.matrika(), ["b1.jpg", "b2.jpg"], kde="knihy")
+        rc, out = self.spust("--proved")
+        self.assertEqual(rc, 1); self.assertIn("všech 2 snímků je bajtově shodných", out); self.assertIn("rm -r 'knihy/zleby znovu'", out)
+        self.assertTrue(os.path.isdir(p))   # nic nemaže
+        with open(os.path.join(p, "b2.jpg"), "wb") as f:
+            f.write(b"jiny")
+        rc, out = self.spust()
+        self.assertIn("liší se 1 z 2 snímků (např. č. 2)", out); self.assertNotIn("rm -r", out)
+
+    def test_ke_stazeni_podle_nazvu(self):
+        cesta = self.ke_stazeni([
+            "| [ ] | **Žleby 16** (narození; viz Žleby 160) | – |",
+            "| [ ] | Žleby 160 | – |",
+            "| [ ] | jiná, rejstřík je v Žleby 16 | – |"])
+        self.slozka("zleby", self.matrika(), ["a1.jpg", "a2.jpg"])
+        rc, out = self.spust("--proved")
+        self.assertEqual(rc, 0, out); self.assertIn("odškrtnuto 1", out)
+        with open(cesta, encoding="utf-8") as f:
+            r = f.read().split("\n")
+        self.assertIn("[x] zařazeno `ebad_10122`", r[4]); self.assertIn("matrikaId/10122 |", r[4])
+        self.assertIn("[ ]", r[5]); self.assertIn("[ ]", r[6])
+
+    def test_ke_stazeni_podle_nazvu_nehada(self):
+        cesta = self.ke_stazeni(["| [ ] | Žleby 16 | – |", "| [ ] | rejstřík | eBadatelna – id doplnit (Žleby 16) |"])
+        self.slozka("zleby", self.matrika(), ["a1.jpg", "a2.jpg"])
+        rc, out = self.spust("--proved")
+        self.assertIn("nic neodškrtnuto", out)
+        with open(cesta, encoding="utf-8") as f:
+            self.assertNotIn("[x]", f.read())
+
+    def test_prehled_stazenych_knih(self):
+        shutil.copy(os.path.join(SKILL, "tools", "prehled_svazku.py"), os.path.join(self.d, "tools"))
+        self.sv({"1a2b3c4d": {"archiv": "SOA Hradec Králové – Sbírka", "portal": "ARON", "snimku": 9, "svazek": "Sbírka matrik, sign.: 4321, 1862-1921", "popis": "matrika NAROZENÝCH | Lhota"},
+                 "mapa1": {"archiv": "ČÚZK", "svazek": "Mapa"}})
+        self.ke_stazeni(["| [ ] | Čekající 5 | – |", "| [x] hotovo | Stará 1 | – |"])
+        self.slozka("zleby", self.matrika(), ["a1.jpg", "a2.jpg"])
+        self.slozka("aron_1a2b3c4d_lhota_4321_manual", None, ["s1.jpg"], kde="knihy")
+        rc, out = self.spust("--proved")
+        self.assertEqual(rc, 0, out); self.assertIn("2 knih (1 celých), 1 čeká", out)
+        with open(os.path.join(self.d, "data", "stazene_svazky.md"), encoding="utf-8") as f:
+            t = f.read()
+        self.assertIn("| Žleby | Žleby 16: N, Z 1839–1872", t); self.assertIn("| 2 | celá |", t)
+        self.assertIn("| Lhota | Lhota 4321: N 1862-1921 | 9 | neúplná (1 z 9) | matrika NAROZENÝCH / Lhota |", t)
+        self.assertIn("Čekající 5", t); self.assertNotIn("Stará 1", t); self.assertNotIn("Mapa", t)
+
 
 if __name__ == "__main__":
     unittest.main()

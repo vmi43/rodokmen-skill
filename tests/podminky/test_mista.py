@@ -51,6 +51,14 @@ class TvarAdresyTest(unittest.TestCase):
         self.assertIn("12399 Lhota u Dubé", str(e.exception))
 
 
+class KmenNazvuTest(unittest.TestCase):
+    def test_sklonovani(self):
+        for nazev, ano, ne in (("Jizerní Vtelno", "z Jizerního Vtelna čp. 29", "Vtelno čp. 2"), ("Dlouhá Lhota", "v Dlouhé Lhotě", "Písková Lhota"),
+                               ("Ronov nad Doubravou", "v Ronově nad Doubravou", "Ronov"), ("Golčův Jeníkov", "z Golčova Jeníkova", "Jeníkov"),
+                               ("Biskupice", "v Biskupicích", "Lhota")):
+            self.assertRegex(ano, mista.kmen_nazvu(nazev)); self.assertNotRegex(ne, mista.kmen_nazvu(nazev))
+
+
 class VzoryAdresyTest(unittest.TestCase):
     """Z eb7e19c (upstream 38799c8, 0f4aab7): evidenční číslo jen mezi ev. čísly, „Ulice čp“ najde i dům s čo."""
 

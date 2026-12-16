@@ -80,7 +80,7 @@ class Indexy(unittest.TestCase):
 
     def test_datum_a_kniha_ve_spatnem_tvaru(self):
         r = {"typ": "I", "snimek": 2, "osoby": "Hora Jan", "jistota": "nízká"}
-        for zle, hlaska in ((dict(r, kniha="Z", datum="1832[?]"), "datum musí být"), (dict(r, kniha="1832"), "kniha je jen rok"),
+        for zle, hlaska in ((dict(r, kniha="Z", datum="asi 1832"), "datum musí být"), (dict(r, kniha="1832"), "kniha je jen rok"),
                             (dict(r, kniha="1832[?]"), "kniha je jen rok"), (dict(r, kniha="Z", datum="8. 3. 1832"), "datum musí být")):
             self.zapis("pracovni/z.json", json.dumps([zle]))
             rc, out = self.spust("indexy.py", "pridej", "abc12345", "pracovni/z.json")
@@ -161,6 +161,62 @@ class Indexy(unittest.TestCase):
         self.zapis("data/indexy/abc12345.pismena.json", '{"N": {"snimky": "tri"}}')
         rc, out = self.spust("kontrola.py")
         self.assertEqual(rc, 1); self.assertIn("abc12345.pismena.json: není ve tvaru", out)
+
+    def test_nejiste_datum_se_zkrati(self):
+        r = {"typ": "I", "snimek": 2, "kniha": "Z", "osoby": "Hora Jan", "jistota": "vysoká"}
+        self.zapis("pracovni/d.json", json.dumps([dict(r, datum="1834-10-28[?]", ostatni="2 dny"), dict(r, datum="1907-01-2"), dict(r, datum="1832[?]"), dict(r, datum="1850-03")]))
+        rc, out = self.spust("indexy.py", "pridej", "abc12345", "pracovni/d.json")
+        self.assertEqual(rc, 0, out); self.assertIn("zkráceno na platný tvar u 3 ř.", out)
+        with open(os.path.join(self.d, "data", "indexy", "abc12345.tsv"), encoding="utf-8") as f:
+            radky = [x.rstrip("\n").split("\t") for x in f][1:]
+        self.assertEqual([x[1] for x in radky], ["1834-10-28", "1907-01", "1832", "1850-03"])
+        self.assertEqual(radky[0][5], "2 dny; datum čteno „1834-10-28[?]“")
+        self.assertEqual([x[6] for x in radky], ["střední"] * 3 + ["vysoká"])   # správné datum jistotu nemění
+        rc, out = self.spust("indexy.py", "pridej", "abc12345", "pracovni/d.json")   # opakovaný import nic nepřidá
+        self.assertIn("přidáno 0", out)
+
+    def test_dva_stejnojmenni_na_teze_strane(self):
+        r = {"typ": "I", "snimek": 2, "kniha": "N", "osoby": "Malík Josef", "strana": "42", "jistota": "vysoká"}
+        self.zapis("pracovni/m.json", json.dumps([r, r]))
+        rc, out = self.spust("indexy.py", "pridej", "abc12345", "pracovni/m.json")
+        self.assertIn("přidáno 2", out); self.assertIn("v dávce vícekrát", out)
+        rc, out = self.spust("indexy.py", "pridej", "abc12345", "pracovni/m.json")
+        self.assertIn("přidáno 0", out); self.assertIn("celkem 2", out)
+
+    def test_vic_rozsahu_a_oddily(self):
+        self.zapis("pracovni/k.json", json.dumps([{"typ": "I", "snimek": s, "kniha": "N", "osoby": f"Kos {s}", "jistota": "vysoká"} for s in (1, 2, 5)]))
+        self.spust("indexy.py", "pridej", "abc12345", "pracovni/k.json")
+        rc, out = self.spust("indexy.py", "mapa", "abc12345", "K=1-2,5", "H/N=3", "H/Z=4")
+        self.assertEqual(rc, 0, out)
+        with open(os.path.join(self.d, "data", "indexy", "abc12345.pismena.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["K"]["snimky"], "1-2,5-5")
+        rc, out = self.spust("indexy.py", "prepsano", "abc12345", "K")
+        self.assertEqual(rc, 0, out); self.assertNotIn("Pozor", out)   # snímky 3 a 4 mezi rozsahy písmenu nepatří
+        self.spust("indexy.py", "prepsano", "abc12345", "H/N")
+        rc, out = self.spust("indexy.py", "hledej", "Hora")
+        self.assertIn("písmeno H (Hora) není přepsané celé (H/Z na snímcích 4-4)", out)
+        self.spust("indexy.py", "prepsano", "abc12345", "H/Z")
+        rc, out = self.spust("indexy.py", "hledej", "Hora")
+        self.assertNotIn("POZOR", out)
+        rc, out = self.spust("kontrola.py")
+        self.assertNotIn("pismena.json", out)
+        for zle in ("K=1-2,", "K=5-1", "K=1,9", "/N=1"):
+            rc, out = self.spust("indexy.py", "mapa", "abc12345", zle)
+            self.assertNotEqual(rc, 0, zle)
+
+    def test_kontrola_pomocny_skript_a_velky_stav(self):
+        os.makedirs(os.path.join(self.d, "pracovni", "pom_x"))
+        self.zapis("pracovni/pom_x/x_norm.py", "")
+        self.zapis("todo.md", "- převod `x_norm.py`, pak `chybi.py`\n")
+        self.zapis("data/STAV.md", "# Stav\n\n**Stav 2026-12-16:** nový\n\npravidlo (Stav 2026-11-03: deset osob)\n")
+        rc, out = self.spust("kontrola.py")
+        self.assertNotIn("x_norm.py", out); self.assertIn("chybi.py", out); self.assertNotIn("STAV_archiv", out)
+        self.zapis("data/STAV.md", "# Stav\n\n**Stav 2026-12-16:** nový\n\n- Stav 3. 11. 2026: starý\n")
+        rc, out = self.spust("kontrola.py")
+        self.assertIn("2 záznamy „Stav <datum>“", out); self.assertIn("STAV_archiv", out)
+        self.zapis("data/STAV.md", "# Stav\n" + "x" * 26000)
+        rc, out = self.spust("kontrola.py")
+        self.assertIn("má 26 kB", out)
 
     def test_web_index_nebere(self):
         zdroj = open(os.path.join(SKILL, "tools", "export_web.py"), encoding="utf-8").read()

@@ -156,6 +156,14 @@ Kód, testy a návody jsou hotové (`fd82276`) a přimergované (PR #22, merge `
 ## `sarsonj/rodokmen-skill` 0.12.2 a 0.12.3: vydat a ověřit (převzato 2026-12-17, větev `feat/upstream-0.12.3`)
 
 Kód, test a návody jsou hotové; rozhodnutí v `decisions.md`, „Přebírání `sarsonj/rodokmen-skill` 0.12.1 → 0.12.3“; CHANGELOG „Nevydáno“. Zbývá:
-- sloučit do `main` a vydat s příští verzí (`docs/vydani.md`), spolu s vějířem výš;
+- sloučit do `main` (`/merge`; uživatel 2026-12-17 odložil, větev je jen lokální, nepushnutá, a nese i `61134b9` z `docs/after-fan-chart`) a vydat s příští verzí (`docs/vydani.md`), spolu s vějířem výš;
+- **chyba v `sdileni.py`:** `kniha_z_url` bere odkaz na snímek úřední knihy (`/iipimage/30470023/soap-kt_00802-am-kolinec_k05_0100`) i domu ze sčítání (`/iipimage/34427062/soap-kt_01159_census-…`) jako matriku „soap-kt“; má vrátit `None`. Vzor `iipimage` v `ARCHIVY` bere část názvu před prvním `_<číslice>`. U sčítání to bylo už před 0.12.3. Adresy svazků (`/amtsbuch/…`, `/iipimage/<id>`) vracejí `None` správně, takže `prispevek.py` zasažený není. Opravit s testem v `tests/podminky/test_sdileni.py`;
 - živě ověřeno 2026-12-17 jen na jedné knize (Kolinec K 5: `info`, `snimek … nahled`, `svazek`); jiný archiv nebo fond při první příležitosti;
 - **neověřeno:** že čtení po pruzích v šedé s kontrastem pomůže i na jiné gruntovní knize než Kolinec 1779 (údaj z upstreamu).
+
+## Poznámky z uživatelova projektu 2026-11-28 až 12-16: vydat a ověřit (zapracováno 2026-12-17, větev `feat/upstream-0.12.3`)
+
+Kód, testy a návody jsou hotové; rozhodnutí v `decisions.md`, sekce téhož jména; CHANGELOG „Nevydáno“. Zbývá:
+- vydat s příští verzí spolu s bloky výš;
+- po vydání aktualizovat uživatelův projekt: má vlastní `tools/prehled_svazku.py`, aktualizace ho nahlásí ke sloučení – převzít naši verzi a farnosti (Ronov vč. Biskupic) zapsat do pole `farnost`;
+- **neověřeno:** `zarad.py --proved` na skutečné nové knize (název a rozvržení jen nad kopií dat, bez zápisu); úspora z výjimky „jen přepis rejstříků“.

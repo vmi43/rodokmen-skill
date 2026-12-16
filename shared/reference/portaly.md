@@ -184,8 +184,12 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
 - **Druh knihy poznáš z obecného popisu, ne z „Register type“.** U knih narození psaných po vsích (litery D, I, H…)
   stál „Register type: the book contains only a register“ a „Births / Index“, ale obecný popis uváděl roky po stránkách
   a paginaci – byly to knihy zápisů. Roky a paginace v obecném popisu = kniha zápisů, i když typ říká rejstřík.
-- **Litera z rejstříku** (kolonka „Litera“) odpovídá poli „Original name“ v popisu knihy. Číslo knihy v seznamu
+- **Litera z rejstříku** („G 48“, kolonka „Litera“, „Liber VI“) odpovídá poli „Original name“ / „Původní název“ v popisu
+  knihy (Žleby: B = narození Vinaře, G = zemřelí Vinaře); popis má i roky → snímek → strana. Číslo knihy v seznamu
   (Žleby 16, 17…) s literou abecedně nesouvisí: knihu podle litery najdeš jen procházením popisů jeden po druhém.
+- **Knihy „OÚ“** (Čáslav OÚ 01, oddaní 1875–1928) jsou civilní matriky okresního úřadu: jen sňatky lidí bez vyznání, židů
+  a s dispenzí, do roku 1912 jednotky ročně, víc až od 1919. Katolický sňatek v nich nehledej. „Register type: only
+  a register“ klame i tady.
 - Snímek: `https://ebadatelna.soapraha.cz/d/<matrikaId>/<snímek>` (archiválie `/a/<archivalieId>/<snímek>`, zároveň
   trvalý odkaz, do `odkaz`; šipky „<“ a „>“ v prohlížeči na tuto adresu taky přejdou). Prohlížeč načte celý snímek
   v plném rozlišení. **Ulož ho jednou do mezipaměti a dál pracuj z disku** – archiv už nedostane žádný další dotaz.
@@ -652,8 +656,14 @@ U ARON svazku, který už je ve `svazky.json` (název typu „Sbírka matrik Vý
 shodu poznává podle klíče (apu) a signatury z `obsah.txt` a složku pojmenuje z prvního řádku `obsah.txt`; název ve `svazky.json`
 můžeš sjednotit na „Lhota 148, sign.: …“ (`zapis.py --sloucit`). U strojové kopie téhož svazku nástroj, je-li v ní jen snímky
 a `stahovani.log` a počty sedí, vypíše hotový příkaz `rm -r`: **ten pustí uživatel ve svém terminálu**, automatická kontrola
-oprávnění ho Claudovi zamítá i tehdy, když to pravidlo projektu ukládá. Nástroj provede kroky 1–5, vypíše strojové kopie a staré cesty
-v textech (kroky 6 a 7 děláš ty, nic nemaže), odškrtne řádek knihy v `data/ke_stazeni.md` (je-li soubor v projektu) a `obsah.md` zapíše jako koncept, který doplň. U archiválie použije klíč
+oprávnění ho Claudovi zamítá i tehdy, když to pravidlo projektu ukládá. **Stejnou knihu staženou podruhé** nástroj pozná: porovná snímky a řekne, že
+jsou bajtově shodné (a dá příkaz `rm -r` pro uživatele), nebo kolik se jich liší. Název nové matriky z eBadatelny složí z polí
+stránky („Žleby 16, N 1839–1872, původní název D“) a upozorní, když první řádek `obsah.txt` neodpovídá původci (překlep
+archivu „Krnska 18“ – oprav první řádek před `--proved`). Nástroj provede kroky 1–5, vypíše strojové kopie a staré cesty
+v textech (kroky 6 a 7 děláš ty, nic nemaže), odškrtne řádek knihy v `data/ke_stazeni.md` (je-li soubor v projektu) a `obsah.md` zapíše jako koncept s rozvržením knihy z „Obecného popisu“, který doplň.
+Řádek v `ke_stazeni.md` bez odkazu najde podle názvu knihy („Lhota 28“) a odkaz doplní; sedí-li na víc řádků, nechá to na tobě.
+Nakonec obnoví **`data/stazene_svazky.md`** (`tools/prehled_svazku.py`): přehled stažených knih po archivech a farnostech,
+ve kterém si uživatel před stažením ověří, jestli knihu už má – řekni mu o něm. U archiválie použije klíč
 `archivalie_<id>`, je-li už ve `svazky.json`, jinak `ebad_a_<id>`. Postup, který nástroj dělá:
 1. Přečti `obsah.txt`. Klíč svazku je číslo z odkazu: eBadatelna `ebad_<matrikaId>`, ARON `aron_<apu8>` (prvních 8 znaků
    apu; ve `svazky.json` je klíč bez předpony, jak ho zapisuje `aron_img.py … svazek`), Porta fontium `pf_<kniha>`.

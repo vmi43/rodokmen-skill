@@ -3,7 +3,8 @@
 
 Použití (z kořene projektu: python3 -I tools/slusne.py tools/mista.py …):
   mista.py pridej "Název" ["regulární výraz"] ["dotaz pro vyhledání"]
-      přidá obec; výraz se hledá v údajích osob (výchozí = prvních 5 písmen názvu, aby sedělo i skloňování),
+      přidá obec; výraz se hledá v údajích osob (výchozí = prvních 5 písmen názvu, aby sedělo i skloňování;
+      u víceslovného názvu začátek každého slova – píše-li se obec ve faktech zkráceně, zadej výraz sám: "Jizerní Vtelno" "Vteln"),
       dotaz pro Mapy.com (výchozí = „Název“, když nic nenajde, zkusí i mimo Česko);
       u víceznačných názvů (Podolí, Dub) přidej sousední obec: "Podolí, Odlochovice" – a ve výpisu vždy zkontroluj okres
   mista.py pridej "Název" --souradnice 49.6512,15.2031
@@ -443,7 +444,10 @@ def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "pridej" and len(sys.argv) > 2:
         name = sys.argv[2]
-        stem = re.escape(name.split()[0][:5]) if len(name.split()) == 1 else re.escape(name)
+        stem = kmen_nazvu(name)
+        if len(name.split()) > 1 and not (len(sys.argv) > 3 and sys.argv[3]):
+            print(f"Víceslovný název: hledám „{stem}“. Píše-li se ve faktech osob zkráceně (jen jedno slovo), zadej výraz sám: "
+                  f"mista.py pridej \"{name}\" \"<začátek slova>\" – slovo jako „Lhota“ by ale chytlo i jiné obce.")
         cache[name] = dict(cache.get(name, {}), re=sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] else stem,
                            dotaz=sys.argv[4] if len(sys.argv) > 4 else name)
         if souradnice:
@@ -457,7 +461,7 @@ def main():
     if arg == "nova":
         nova = chybejici(ns["P"], cache)
         for name, ks in nova.items():
-            stem = re.escape(name.split()[0][:5]) if len(name.split()) == 1 else re.escape(name)
+            stem = kmen_nazvu(name)
             cache[name] = dict(re=stem, dotaz=name)
             print(f"NOVÉ MÍSTO: {name} (osoby {ks})")
         if not nova:
@@ -474,6 +478,14 @@ def main():
         print(f"{n:28} {e.get('lat', '?'):>9} {e.get('lon', '?'):>9}  hledá „{e.get('re')}“  {e.get('mapy', '')[:60]}")
         for cp, a in e.get("adresy", {}).items():
             print(f"{'':4}čp. {cp:6} {a.get('lat', '?'):>10} {a.get('lon', '?'):>10}  {a.get('mapy', 'ručně' if a.get('rucne') else '')[:60]}")
+
+
+def kmen_nazvu(nazev):
+    """Výchozí výraz pro obec, aby seděl i na skloňované tvary: „Lhota“ → „Lhota“[:5], „Dlouhá Lhota“ → „Dlou… Lho…“."""
+    slova = nazev.split()
+    if len(slova) == 1:
+        return re.escape(nazev[:5])
+    return r"\s+".join(re.escape(s) if len(s) <= 3 else re.escape(s[:max(3, min(5, len(s) - 2))]) + r"\w*" for s in slova)
 
 
 def _dohledej(cache, arg, P):

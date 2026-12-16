@@ -6,7 +6,9 @@ Použití (z kořene projektu `python3 -I tools/indexy.py …`):
   indexy.py pridej <klíč svazku> <vstup.json|-> [--cetl model/effort]
                                                   přidá řádky do data/indexy/<klíč>.tsv (soubor s JSON polem objektů
                                                   se sloupci níže; napiš ho nástrojem Write do pracovni/). Klíč musí být
-                                                  ve data/svazky.json. Shodný řádek (typ, snímek, osoby, datum, obec, strana) se nepřidá podruhé.
+                                                  ve data/svazky.json. Shodný řádek (typ, snímek, osoby, datum, obec, strana) se při
+                                                  opakovaném `pridej` nepřidá podruhé; stojí-li v jedné dávce vícekrát,
+                                                  bere se jako víc řádků knihy (dva stejnojmenní na téže straně).
                                                   Řádek bez `cetl` dostane „<model/effort> <dnešní datum>“ z --cetl.
   indexy.py hledej <část jména> [--ves V] [--klic K] [--typ N|O|Z|I]
                                                   najde řádky ve všech indexech (bez ohledu na diakritiku a velikost písmen);
@@ -14,10 +16,13 @@ Použití (z kořene projektu `python3 -I tools/indexy.py …`):
                                                   řádky rejstříku mají typ I, ne N/O/Z: `--typ Z` vyřadí i rejstřík
                                                   zemřelých (nástroj řekne kolik), pro ten zadej `--typ I` nebo nic
   indexy.py stav                                  přehled indexů: svazek, počet řádků, rozsah snímků, kolik řádků je „?“
-  indexy.py mapa <klíč svazku> <písmeno>=<od>-<do> […]
+  indexy.py mapa <klíč svazku> <písmeno>=<od>-<do>[,<od>-<do>…] […]
                                                   zapíše, na kterých snímcích svazku je které písmeno rejstříku
                                                   (např. `mapa abc12345 A=3-4 B=4-6 N=21-23`); písmeno piš, jak ho rejstřík
-                                                  má (N, Č, Ch, W); opakovaný zápis písmeno přepíše
+                                                  má (N, Č, Ch, W); opakovaný zápis písmeno přepíše. Víc rozsahů odděl
+                                                  čárkou (písmeno pokračuje na konci rejstříku: `K=23-32,72`); má-li kniha
+                                                  zvlášť rejstřík narozených, oddaných a zemřelých, napiš oddíl za lomítko:
+                                                  `H/N=93-94 H/O=120 H/Z=154-156` (každý oddíl se označuje zvlášť)
   indexy.py prepsano <klíč svazku> <písmeno> […] | vse <od>-<do>
                                                   označí písmeno (zmapované) za přepsané celé, tedy řádky ze všech jeho
                                                   snímků jsou v indexu; `vse` = přepsaný celý rejstřík na snímcích od–do
@@ -30,8 +35,9 @@ Upozorní i na obvyklé jiné tvary počátečního písmene (Vávra = Wawra, Č
 Sloupce TSV (pevné pořadí, UTF-8, LF, první řádek je záhlaví). Prvních devět je totéž jako v komunitním indexu matrik
 (pe-pan/matriky-index, `precteno.tsv`), poslední dva jsou naše:
   snimek   snímek TOHOTO svazku, na kterém je řádek přečtený (u rejstříku snímek rejstříku)
-  datum    datum události (RRRR-MM-DD, neúplné RRRR-MM nebo RRRR), je-li; nic jiného (ne „1832[?]“) – nejistota patří do
-           ostatni a jistoty. `pridej` jiný tvar odmítne, stejně jako `kniha` ve tvaru samotného roku
+  datum    datum události (RRRR-MM-DD, neúplné RRRR-MM nebo RRRR), je-li; nejistota patří do ostatni a jistoty, ne sem.
+           „1834-10-28[?]“ a neúplné „1907-01-2“ `pridej` zkrátí na platné datum a čtené znění připíše do ostatni;
+           jiný tvar odmítne, stejně jako `kniha` ve tvaru samotného roku
   typ      N narození | O oddaní | Z zemřelí | I řádek rejstříku (jen náš; komunitní index rejstříky nemá)
   obec     ves a číslo popisné: „Lhota 12“
   osoby    role a jména: „zemřelý: Josef Hora; otec: Jan Hora“, „dítě: …; otec: …; matka: … roz. …; kmotr: …“,
@@ -50,7 +56,7 @@ Sloupce TSV (pevné pořadí, UTF-8, LF, první řádek je záhlaví). Prvních 
            (např. „Lit. P“ a „Z lit. P“), sjednoť je v dalším `pridej` (stejný řádek s jinou značkou se přidá vedle, starý
            řádek smaž v TSV ručně).
 """
-import datetime, glob, json, os, re, sys, unicodedata
+import collections, datetime, glob, json, os, re, sys, unicodedata
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
@@ -85,11 +91,31 @@ def kmen(slovo):
 
 CETL = re.compile(r"[a-z][a-z0-9.-]+/[a-z0-9]+ \d{4}-\d{2}-\d{2}")
 DATUM = re.compile(r"\d{4}(-\d{2}(-\d{2})?)?")
+DATUM_CTENE = re.compile(r"(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?\s*(\[\?\]|\(\?\)|\?)?")   # „1834-10-28[?]“, „1907-01-2“
 JEN_ROK = re.compile(r"\d{4}\s*(\[\?\]|\(\?\)|\?)?")   # „1832“, „1832[?]“: rok ročníku, ne značka knihy
 
 
 def cisti(v):
     return re.sub(r"[\t\r\n]+", " ", str(v if v is not None else "")).strip()
+
+
+def uprav_datum(r):
+    """Nejisté nebo neúplné datum zkrátí na platný tvar a čtené znění připíše do ostatni. Vrací True, když něco změnil.
+    Jednociferný měsíc nebo den je neúplné čtení (2 může být 2 i 2x), proto se nedoplňuje nulou, ale vynechá."""
+    cteno = r["datum"]
+    m = DATUM_CTENE.fullmatch(cteno)
+    if not cteno or DATUM.fullmatch(cteno) or not m:
+        return False
+    casti = [m[1]]
+    for c in (m[2], m[3]):
+        if not c or len(c) != 2:
+            break
+        casti.append(c)
+    r["datum"] = "-".join(casti)
+    r["ostatni"] = "; ".join(x for x in (r["ostatni"], f"datum čteno „{cteno}“") if x)
+    if r["jistota"] == "vysoká":
+        r["jistota"] = "střední"
+    return True
 
 
 def svazky():
@@ -118,7 +144,7 @@ def pridej(klic, vstup, cetl=""):
     if not isinstance(data, list) or not all(isinstance(x, dict) for x in data):
         sys.exit("Vstup musí být JSON pole objektů, jeden objekt = jeden řádek indexu.")
     dnes = datetime.date.today().isoformat()
-    nove, chyby = [], []
+    nove, chyby, zkraceno = [], [], 0
     for i, x in enumerate(data, 1):
         r = {c: cisti(x.get(c)) for c in SLOUPCE}
         if not r["cetl"] and cetl:
@@ -134,6 +160,7 @@ def pridej(klic, vstup, cetl=""):
             chyby.append(f"řádek {i}: chybí osoby")
         if r["jistota"] not in JISTOTY:
             chyby.append(f"řádek {i}: jistota musí být vysoká, střední nebo nízká (je „{r['jistota']}“)")
+        zkraceno += uprav_datum(r)
         if r["datum"] and not DATUM.fullmatch(r["datum"]):
             chyby.append(f"řádek {i}: datum musí být RRRR-MM-DD, RRRR-MM nebo RRRR (je „{r['datum']}“); "
                          f"nejistotu piš do ostatni a jistoty, ne do data")
@@ -148,17 +175,17 @@ def pridej(klic, vstup, cetl=""):
         sys.exit("Nic se nezapsalo:\n  " + "\n  ".join(chyby))
     os.makedirs(ADR, exist_ok=True)
     cesta = os.path.join(ADR, klic + ".tsv")
-    mam, stavajici = set(), []
+    stavajici = []
     if os.path.exists(cesta):
         ok, stavajici = cti(cesta)
         if not ok:
             sys.exit(f"{cesta} nemá záhlaví podle indexy.py (viz --help): neopravuji ho naslepo.")
-        mam = {klic_shody(r) for r in stavajici}
+    mam, v_davce = collections.Counter(klic_shody(r) for r in stavajici), collections.Counter()
     pridano = 0
     for r in nove:
         k = klic_shody(r)
-        if k not in mam:
-            mam.add(k)
+        v_davce[k] += 1
+        if v_davce[k] > mam[k]:   # v dávce je řádek vícekrát než v indexu: další stejnojmenný člověk, ne opakovaný import
             stavajici.append(r)
             pridano += 1
     stavajici.sort(key=lambda r: (int(r["snimek"]), r["typ"]))
@@ -170,6 +197,12 @@ def pridej(klic, vstup, cetl=""):
     if not ok or len(zpet) != len(stavajici):
         sys.exit(f"POZOR: zpětné čtení {cesta} nesedí, zkontroluj soubor.")
     print(f"{klic}: přidáno {pridano} ř., přeskočeno {len(nove) - pridano} shodných, v indexu celkem {len(zpet)} ř.")
+    if zkraceno:
+        print(f"Datum zkráceno na platný tvar u {zkraceno} ř., čtené znění je v ostatni.")
+    opakovane = [k for k, n in v_davce.items() if n > 1]
+    if opakovane:
+        print(f"Pozor: {len(opakovane)} řádků je v dávce vícekrát a zapsaly se všechny (např. sn. {opakovane[0][1]}: {opakovane[0][2]}). "
+              "Je-li to překryv dvou pomocníků, a ne víc stejnojmenných lidí, smaž přebytečné v TSV.")
     knihy = {}
     for r in zpet:
         if r["typ"] == "I":
@@ -207,7 +240,7 @@ def cesta_pismen(klic):
 
 
 def cti_pismena(klic):
-    """{písmeno: {"snimky": "od-do", "prepsano": "RRRR-MM-DD"?}} nebo None, když svazek evidenci písmen nemá."""
+    """{písmeno nebo písmeno/oddíl: {"snimky": "od-do[,od-do…]", "prepsano": "RRRR-MM-DD"?}} nebo None, když svazek evidenci písmen nemá."""
     try:
         return json.load(open(cesta_pismen(klic), encoding="utf-8"))
     except FileNotFoundError:
@@ -226,11 +259,30 @@ def pis_pismena(klic, p):
 
 
 def snimky_rozsahu(s):
-    m = ROZSAH.fullmatch(s or "")
-    if not m:
-        return None
-    od, do = int(m.group(1)), int(m.group(2) or m.group(1))
-    return range(od, do + 1) if od <= do else None
+    """„23-32,72“ → seřazená čísla snímků, None při špatném tvaru."""
+    out = set()
+    for cast in (s or "").split(","):
+        m = ROZSAH.fullmatch(cast.strip())
+        if not m or int(m[1]) > int(m[2] or m[1]):
+            return None
+        out |= set(range(int(m[1]), int(m[2] or m[1]) + 1))
+    return sorted(out)
+
+
+def jako_rozsah(cisla):
+    """[23, 24, 25, 72] → „23-25,72-72“ (rozsah je vždy od-do, jak ho čte kontrola.py)."""
+    useky = []
+    for c in cisla:
+        if useky and useky[-1][1] == c - 1:
+            useky[-1][1] = c
+        else:
+            useky.append([c, c])
+    return ",".join(f"{a}-{b}" for a, b in useky)
+
+
+def zaklad(pismeno):
+    """Písmeno bez oddílu: „H/N“ → „H“."""
+    return pismeno.split("/")[0]
 
 
 def over_klic(klic):
@@ -247,14 +299,14 @@ def mapa(klic, polozky):
         pis, _, roz = x.partition("=")
         pis = pis.strip()
         rng = snimky_rozsahu(roz.strip())
-        if not pis or pis.lower() in ("vse", "*") or not rng:
-            chyby.append(f"„{x}“: zadej písmeno=od-do, např. N=21-23")
+        if not zaklad(pis) or pis.lower() in ("vse", "*") or not rng:
+            chyby.append(f"„{x}“: zadej písmeno=od-do, např. N=21-23 nebo K=23-32,72")
             continue
         if sv.get("snimku") and rng[-1] > int(sv["snimku"]):
             chyby.append(f"„{x}“: snímek {rng[-1]} je za koncem svazku ({sv['snimku']} snímků)")
             continue
         stare = p.get(pis, {})
-        p[pis] = {"snimky": f"{rng[0]}-{rng[-1]}"}
+        p[pis] = {"snimky": jako_rozsah(rng)}
         if stare.get("prepsano") and stare.get("snimky") == p[pis]["snimky"]:
             p[pis]["prepsano"] = stare["prepsano"]   # stejné snímky: přepsání platí dál
         elif stare.get("prepsano"):
@@ -273,7 +325,7 @@ def prepsano(klic, pismena):
         rng = snimky_rozsahu(pismena[1] if len(pismena) == 2 else "")
         if not rng:
             sys.exit("prepsano <klíč> vse <od>-<do>: zadej snímky celého rejstříku")
-        p["*"] = {"snimky": f"{rng[0]}-{rng[-1]}", "prepsano": dnes}
+        p["*"] = {"snimky": jako_rozsah(rng), "prepsano": dnes}
         cile = ["*"]
     else:
         chybi = [x for x in pismena if x not in p]
@@ -317,12 +369,16 @@ def stav_pismen(p, cast):
         vlastni, jine = pocatky(slovo)
         if not vlastni:
             continue
-        hlavni = [k for k in p if any(norm(k) == norm(t) for t in vlastni)]   # Č i C, jsou-li zmapovaná zvlášť
-        if not any(p[h].get("prepsano") for h in hlavni):
-            kde = "; ".join(f"{h} na snímcích {p[h]['snimky']}" for h in hlavni) or "kde je, zatím není zmapováno"
-            out.append(f"  POZOR: písmeno {vlastni[0]} ({slovo}) není přepsané ({kde}) – neshoda tady nic neznamená; "
+        hlavni = [k for k in p if any(norm(zaklad(k)) == norm(t) for t in vlastni)]   # Č i C, jsou-li zmapovaná zvlášť
+        oddily = {}
+        for h in hlavni:
+            oddily.setdefault(zaklad(h), []).append(h)
+        if not any(all(p[h].get("prepsano") for h in o) for o in oddily.values()):   # oddíly N, O, Z musí být hotové všechny
+            kde = "; ".join(f"{h} na snímcích {p[h]['snimky']}" for h in hlavni if not p[h].get("prepsano")) or "kde je, zatím není zmapováno"
+            cele = " celé" if any(p[h].get("prepsano") for h in hlavni) else ""
+            out.append(f"  POZOR: písmeno {vlastni[0]} ({slovo}) není přepsané{cele} ({kde}) – neshoda tady nic neznamená; "
                        "přepiš ho, než budeš hledat v knize")
-        dalsi = [k for k in p if k not in hlavni and not p[k].get("prepsano") and any(norm(k) == norm(t) for t in jine)]
+        dalsi = [k for k in p if k not in hlavni and not p[k].get("prepsano") and any(norm(zaklad(k)) == norm(t) for t in jine)]
         if dalsi:
             out.append(f"  zkus i jiný tvar ({slovo}): " + "; ".join(f"{k} na snímcích {p[k]['snimky']}" for k in dalsi) + " – nepřepsané")
     return out

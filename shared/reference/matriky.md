@@ -207,6 +207,9 @@ pak vracíš pro další a další jméno a znovu čteš totéž. Proto dvě úr
    1. **Najdi rejstřík**, než otevřeš knihu (viz *Kde rejstřík hledat* níž). Bez rejstříku platí bod 2 nebo bod 4 v *Jak vypadá hledání v praxi*.
    2. **Zmapuj písmena** (levné, jednou na rejstřík): na kterých snímcích je které písmeno, jak ho rejstřík píše (N, Č, Ch,
       W, Sch). Zapiš `indexy.py mapa <klíč> A=3-4 B=4-6 …` – stačí písmena, která jsi viděl, a doplňuj je postupně.
+      **Písmeno může pokračovat na konci rejstříku**, až za Z: pod poslední tabulkou písmene hledej poznámku „Continuatur
+      littera R folio …“ nebo „Continuatio in fine“ a zapiš oba rozsahy (`K=23-32,72`), jinak písmeno označíš za přepsané
+      předčasně. Má-li kniha zvlášť rejstřík narozených, oddaných a zemřelých, zapiš oddíly zvlášť: `H/N=93-94 H/Z=154-156`.
    3. **Přepiš všechny snímky písmene** (i sousední písmena na krajních snímcích zapiš, ale přepsané je jen celé písmeno):
       řádky druhu `I` se jménem, datem, stranou a značkou knihy, kam odkazuje, přes `pridej`. Pak `indexy.py prepsano <klíč> N`
       (celý rejstřík: `prepsano <klíč> vse <od>-<do>`). Zapiš i příjmení, která v něm nejsou: „N: Nováků je 5, jinde
@@ -234,26 +237,51 @@ Rejstřík bývá jinde, než čekáš. Než začneš listovat knihou, projdi v 
 2. **Na konci, pak na začátku knihy** – prohlédni posledních a prvních pár snímků; u knih po vsích bývá rejstřík i
    **na konci každého oddílu vsi** nebo ručně psaný rejstřík po obcích.
 3. **Roční rejstříky** – za každým ročníkem (častěji u měst): písmeno je pak roztroušené po celé knize, mapuj ho po ročnících
-   (`mapa` zapíše jen jeden rozsah na písmeno, zbytek dej do deníku a celé písmeno označ za přepsané, až projdeš všechny ročníky).
+   (víc rozsahů odděl čárkou: `N=12,40-41,77`) a písmeno označ za přepsané, až projdeš všechny ročníky.
 4. **Popis svazku** (eBadatelna „Obecný popis“, MZA „Části matriky“) rejstřík často uvádí i se snímky.
+**Kam rejstřík odkazuje – ověř to dřív, než otevřeš knihu:**
+- **Značka knihy** („Lit. G“, „Liber VI“, „Tom. I“) = pole „Původní název“ / „Original name“ v popisu knihy. Porovnej ji
+  s `obsah.txt` všech stažených knih farnosti; kniha, kterou napovídá rozsah let, bývá jiná. „fol. X col. Y“ bývá tištěná
+  strana a pořadí zápisu na ní.
+- **Kniha po vsích:** čísla listů v rejstříku nemusí odpovídat stránkování (každá ves má vlastní „Pag. 1“). Vyzkoušej to na
+  2–3 známých zápisech; nesedí-li, čti rovnou oddíl vsi (najde ho mapa záhlaví: `mapa_knihy.py soubory … --vyrez 0.1,0.02,0.6,0.14`).
+- **Rejstřík bez let a vsí** (jen jméno a strana): ves doplň z přehledu stran vsí na začátku knihy („Consignatio locorum“).
+- **Knihu se značkou z rejstříku archiv nemusí mít:** pokračuje-li po lhůtě, je dosud na matričním úřadě. Není-li v seznamu
+  svazků (u východních Čech ani v pomůcce NAD 190), nedávej ji do `ke_stazeni.md`, ale piš rovnou archivní dotaz úřadu.
+
+**Rejstřík hledaný zápis vynechá** i tehdy, když tam zbytek rodiny je (úmrtí výměnkáře chybělo, jeho vdova a děti ne).
+Znáš-li dům a období, projdi před „nenalezeno“ knihu: z každé strany vyřízni jen sloupce datum, číslo domu a jméno a slož
+tři strany vedle sebe (18 stran, tedy 24 let úmrtí jedné vsi, vyšlo na 6 obrázků).
+
 Kde rejstřík je (nebo že není), zapiš do deníku a do `obsah.md` knihy, ať se nehledá znovu. Rejstřík v jiném svazku má index
 pod klíčem toho svazku; sloupec `kniha` říká, kam odkazuje.
 
 **Rejstřík přepisují pomocníci – zadání a kontrola (zkušenost z jednoho projektu: kurent 1784–1834, rejstřík zemřelých 1834–1894):**
 - **Cena, řekni ji uživateli před kolem, a odhadni ji podle řádků, ne podle snímků.** Cena roste s počtem řádků na snímku: řídký rejstřík zemřelých stál asi 0,9 % pětihodinového okna na snímek dvoustrany (Sonnet/medium), hustý tabulkový rejstřík narozených (75–110 řádků na dvoustranu) asi 2,6 %, tedy třikrát víc. Na Opusu/high stál snímek asi 1,25 % u zemřelých a 1,6 % u narozených téhož rejstříku (33 snímků a 1729 řádků zemřelých ≈ 41 % okna); Opus/medium četl husté narozené za asi 1,2 % se srovnatelnou kvalitou, effort medium proto stačí. Postup: **na vzorovém snímku spočítej řádky a cenu škáluj podle nich**, neznámý oddíl pouštěj menší dávkou (odhad podle ceny zemřelých přestřelil u narozených práh 88 % okna až na 95 %). Čísla jsou z jediného projektu (plán Team), ber je jako řád, ne slib.
+  **Odhady zatím vycházely spíš nízko:** vybledlý rejstřík oddaných (70–120 řádků na snímek, Sonnet) stál 2,2 % na snímek místo odhadnutých 1,3 %, tmavý rejstřík na Opusu (25 snímků, 2 400 řádků i s mapou písmen) asi 55 % okna. Proto nejdřív **jeden pomocník, změřit okno, teprve pak další**. Celý oddíl vsi v knize zemřelých (čtení jména a čp. každého zápisu) stál Sonnet asi 15 tisíc tokenů na snímek.
+- **Nejlevnější postup u čitelného písma: půlka dvoustrany na jeden obrázek** (1500 px na šířku, šedá). Dva pomocníci na Opusu tak přepsali 553 řádků asi za 10 % okna a dvě kontrolované půlky byly bez chyby. Po pruzích čti, jen když to takhle nejde.
 - **Hlídej oba limity a cenu si zkalibruj.** Vedle pětihodinového okna běží týdenní limit: snímek řídkého rejstříku stál asi 0,17 bodu týdne (1 bod týdne ≈ 5,5 bodu okna). Ukazatel týdne má celá procenta, takže cena jedné dávky je nejistá o ±1 bod: první dávku pusť malou (2–3 snímky), z ní spočítej cenu, a u práce „do N % týdne“ skonči s rezervou aspoň 1 bod.
   **Výchozí stropy, nedá-li uživatel jiné:** týdenní limit nepřekroč přes asi 98 %, v pětihodinovém okně neplánuj práci přes 90 %.
   Stav limitů sám nevidíš (`/usage` ukazuje čísla uživateli): nemáš-li nástroj, který ho ukáže, zeptej se na obě procenta před
   kolem a po první dávce. Nevejde-li se odhad dávky do zbytku pod stropem, dávku zmenši nebo skonči a řekni, co zbývá
   (která písmena, které snímky) – v další session se navazuje podle `indexy.py stav`.
 - **Levná orientace v knize před indexem (kde začíná které písmeno, rozvrh oddílů):** pás prvního řádku každého snímku slepený pod sebe (`magick s<n>.jpg -crop <šířka>x200+0+<y> …` a `-append`, číslo snímku vypiš zvlášť) v jednom projektu stačil, v jiném nešel přečíst (pruhy horních řádků na 1100 px), stejně jako montáž zmenšených dvoustran (700 px na snímek). Písmeno oddílu z nich nezjistíš. Spolehlivě funguje náhled jednoho snímku na ~1000 px, po 3–4 snímcích pod sebou, nebo pomocník, který ze zvětšení přečte první a poslední jméno každé strany.
+  U vybledlého rejstříku se osvědčil pruh horních dvou řádků dvoustrany v plné šířce a se zvýrazněním: `magick s<n>.jpg -crop 4015x380+0+200 +repage -normalize -level 10%,80% -resize 1600x …`, 8 snímků pod sebou (70 snímků = 9 obrázků); bez `-normalize -level` to přečíst nešlo. Zachyť, kde písmeno začíná i končí.
+  **Písmeno z mapy je jen odhad:** kurentní „H“ a „J“ v záhlaví vypadají jako „M“ (dvě ze tří stran „M“ byly H/J/K). Do zadání piš „ověř písmeno ze zvětšeného záhlaví a podívej se i na sousední snímky ±1“.
 - **Nepravidelný rejstřík (volné seznamy s vpisky, víc sloupců na stránce) nejdřív pilotem.** Rejstřík oddaných 1820–1847 psaný kurentem přečetli tři pomocníci Opus/medium na 9 snímcích se 76 % řádků s nízkou jistotou (příjmení nevěst a vsi v genitivu „z Win…“ jako `[?]`). Index byl i tak vodítkem (našel známý sňatek), ale „nenalezeno“ v něm neplatí. Než pustíš celou knihu, přečti 1–3 snímky a podle podílu nízké jistoty rozhodni: pokračovat, nebo nejdřív novější čitelnější kniha.
 - **Model podle doby.** Rejstřík po ~1846 čte Sonnet jako Opus (porovnáno na 44 řádcích). U kurentu kolem 1800 dává Sonnet většině příjmení `[?]` a hledané příjmení přečetl chybně (Nowosad → „Nováček“): rejstřík před ~1830 čte Opus a **hledaná příjmení rodu po importu ověř ze zvětšení**, i když je pomocník nepřečetl s `[?]`.
+  **Vybledlý rejstřík i po roce 1848** četl Sonnet chybně právě v hledaném řádku (den 14 × 17, příjmení nevěsty) a část řádků psal z paměti, když mu výřezy vypadly z kontextu: zadávej nejvýš 2 snímky na pomocníka a každý zásah ověř na snímku.
 - **Otec, nebo matka podle genitivu.** Sonnet u rejstříku narozených přečetl „dcera Matěje“ jako „matka: Marie“ (1 z ~40 řádků vzorku): mužské jméno v genitivu se plete se ženským. Do zadání napiš: „otce a matku rozlišuj podle tvaru jména v genitivu (Matěje = otec Matěj, Marye = matka Marie)“.
-- **Pole v zadání předepiš.** U rejstříku je `typ` vždy `I` (ne „O“ podle oddílu, to patří do značky knihy), `datum` jen `RRRR`, `RRRR-MM` nebo `RRRR-MM-DD` a nejistota roku do `ostatni` a `jistota` (ne „1832[?]“), rok ročníku nikdy do `kniha`. `indexy.py pridej` jiný tvar data a `kniha` ve tvaru samotného roku odmítne, ale pomocník tím ztratí kolo.
+- **Pole v zadání předepiš.** U rejstříku je `typ` vždy `I` (ne „O“ podle oddílu, to patří do značky knihy), `datum` jen `RRRR`, `RRRR-MM` nebo `RRRR-MM-DD` a nejistota data jen do `ostatni` a `jistota` (ne „1832[?]“), rok ročníku nikdy do `kniha`. Nejisté a neúplné datum `indexy.py pridej` sám zkrátí a čtené znění přesune do `ostatni`, jiný tvar a `kniha` ve tvaru samotného roku odmítne i s celou dávkou.
+  **`cetl` ať pomocník nechá prázdné**, doplníš ho ty: `pridej … --cetl model/effort`. Bez nastaveného effortu piš `default` (`claude-opus-5-5/default`); jiný tvar nástroj odmítne.
 - **Značka knihy v jednotném tvaru.** Sloupec „littera matricae“ (značka knihy u řádků po ~1820) patří vždy do `kniha`, ve tvaru `Z lit. L.P` (typ knihy, `lit.`, značka); ne „Lit. P“ ani „Z L–P“ a ne do `ostatni`. Zadání pomocníkovi tvar předepiš, tři pomocníci ho jinak zapsali třemi způsoby. Značky knih bývají různé (rozsah let, písmeno, číslo svazku): pro jednu knihu drž jediný zápis, co v rejstříku stojí, opiš doslova a nic nedomýšlej. Značka nese písmeno oddílu i u rejstříku oddaných („O Tom. I“), jinak se splete se značkou zemřelých. Sloupec „Litt. matricae vet. | nova“ má dvě písmena: opiš obě doslova a čtení „J = I“ z kurentu nepřenášej na druhé písmeno, kde J a F/H rozlišují různé knihy; sjednocuje se až při importu. `indexy.py pridej` po zápisu vypíše všechny různé značky v souboru – jsou-li dvě totéž psané jinak, sjednoť je (viz `indexy.py --help`).
-- **List a ves neseď podle pořadí.** Čísla listů v rejstřících bývají o půl řádku posunutá a rejstřík se sloupci Místo–Jméno–List (bez dat) má sloupce posunuté vůči řádkům. Do zadání napiš výslovně: ves a list **nepřiřazuj podle obvyklých listů vsi ani podle pořadí**; nesedí-li pár jednoznačně, napiš `[?]` a `jistota` nízká.
-- **Stejnojmenní lidé na jednom snímku** (rejstřík bez dat) se od sebe liší vsí a listem, proto ves patří do `obec` a list do `strana` – `indexy.py pridej` podle nich řádky rozlišuje; do `osoby` ves nepřipisuj.
+- **Posunuté sloupce: páruj podle pořadí, ale jen když sedí počty.** Písař psal místo, datum a list o půl řádku až celý řádek výš nebo níž než jméno a několik jmen spojoval složenou závorkou. Přiřazení „k nejbližšímu řádku“ dalo chybné místo celé řadě jmen. Spolehlivý postup do zadání:
+  1. vypiš zvlášť jména a zvlášť řádky dat (místo, datum, list) shora dolů a **spočítej je; počty musí na půlce strany sedět** (závorka = jedno místo pro víc jmen),
+  2. spoj je podle pořadí a ověř na kotvě: jeden známý zápis a značka N/O/Z, která stojí ve výšce jména,
+  3. typ zápisu zkontroluj podle čísla listu (v knize pro N, O i Z mají oddíly oddělené rozsahy listů) – chytí posunutý řádek,
+  4. nesedí-li počty nebo kotva, nic nedomýšlej (ani podle obvyklých listů vsi): `[?]` a `jistota` nízká.
+  Výřez zvol tak, aby jméno, značka i datum téhož zápisu byly vidět naráz: 6 pásů na stranu (17 % výšky, 1400 px) fungovalo lépe než čtvrtiny strany i než pruhy po 5 řádcích. U širokých stran pomohl sloupec jmen slepený se sloupcem místa a listu, zvětšený 2×. Čtení hlavním modelem stálo asi 2 % okna na stranu (45 řádků).
+- **Stejnojmenní lidé na jednom snímku** (rejstřík bez dat) se od sebe liší vsí a listem, proto ves patří do `obec` a list do `strana` – `indexy.py pridej` podle nich řádky rozlišuje; do `osoby` ves nepřipisuj. Dva úplně stejné řádky na téže straně (dvě děti „Malík Josef – 42“) nech v jedné dávce oba, zapíšou se oba; překryv snímků mezi pomocníky proto před `pridej` odstraň.
 
 ## Stavy údajů v datech
 | stav | kdy |
@@ -296,6 +324,10 @@ pod klíčem toho svazku; sloupec `kniha` říká, kam odkazuje.
 - Zápis o dvoustraně (`overit.py` s celou šířkou dá levou a pravou polovinu): rámeček čtený zápis přes celou dvoustranu.
   ImageMagick `-crop 50%x100%+50%+0` bere offset `+50%` jako 50 pixelů; pro pravou polovinu použij pixely (`W/2`).
   U sporné číslice (80 × 86, 1885 × 1888) stáhni celý snímek a vyřízni jen řádek: výřezy 825 px na číslice nestačí.
+- **Měsíc u zápisu bez měsíce** neber z předchozího řádku naslepo: pod „31. 5. / 1. 6.“ stál zápis jen s „15.“ a pod ním
+  „12./13. 5.“ (kniha narozených 1820) – stránka nešla po dnech. Podívej se na data nad zápisem i pod ním, na obou stranách.
+- **Opis zápisu v druhé knize přečti taky.** Tentýž sňatek bývá ve dvou knihách jedné fary a opis je někdy čitelnější (1794:
+  opravil jméno otce nevěsty a doplnil povolání a bydliště). Vede-li rejstřík do jiné knihy, než kterou už máš, porovnej je.
 - Index nenašel ≠ zápis neexistuje. Zapiš, co přesně jsi prošel.
 - **Rejstřík odkazuje „list N“ a farnost má víc knih téhož typu:** list nemusí mířit do knihy, kterou čekáš. Rejstřík 1784–1833 odkazoval zemřelé na listy, které v knize 1815–1856 patřily jiné vsi z let 1846–1848; správná byla starší kniha 1784–1815. Kniha může mít i dvojí (přepsané) stránkování. Než list otevřeš, ověř podle záhlaví (ves, rok), že je to kniha, kam rejstřík míří.
 - Oddací zápis uvádí „narozen dle mat. IV f. 149“ – podle folia najdeš křest jedním stažením (folio ≈ snímek − posun knihy).
@@ -323,6 +355,8 @@ pod klíčem toho svazku; sloupec `kniha` říká, kam odkazuje.
   (`magick … -crop 55%x100% -resize 160% -sharpen 0x1`) dá čitelné i sloupce matek a kmotrů. Rychlé procházení knihy
   zemřelých: dvě sousedící stránky `magick s78.jpg s79.jpg -resize 1300x -append m.jpg` stačí na jména a čísla domů; zápis
   pak čti v plném rozlišení (`overit.py`).
+- **Levné čtení snímku z `knihy/*_manual/`:** náhled celého snímku 800 px v šedé → půlka strany 1100 px → výřez jednoho zápisu
+  → zvětšení jednoho slova. Sňatek se tak našel a přečetl asi za 2 % pětihodinového okna.
 - Vybledlé zápisy a kurent 19. století: pomohlo zvětšení 3–4,5× s `magick … -normalize -gamma 0.55 -unsharp 0x1`;
   `-level 20%,85%` a prosté zvětšení 1,5–1,9× slabý inkoust spíš smazaly. Pomohlo i srovnání písmen se stejnými slovy
   téhož písaře na jiných řádcích téže strany. Čtení slabších míst nech silnějšímu modelu jednotlivě, hlavní session ověří.
@@ -332,6 +366,7 @@ pod klíčem toho svazku; sloupec `kniha` říká, kam odkazuje.
   běh skriptu se pozná jen podle jeho logu. Dlouhý běh pusť jako skript s vlastním logem po snímku přímo jako
   background příkaz (`nohup caffeinate … &` uvnitř skončí hned s „started“ a nic neohlásí); po notifikaci vždy
   zkontroluj log. Dva příkazy v jednom bloku nástrojů běží souběžně: závislé kroky dej do jednoho příkazu.
+- Sandbox Claude Code: `sips` selže („Cannot write to file /var/folders/…“), obrázky upravuj přes `magick` nebo Pillow.
 - Sandbox Claude Code: `git init`, `git add`, `commit`, `checkout` a `merge` potřebují zápis do `.git` a `.claude/settings.json`,
   proto je pusť mimo sandbox se souhlasem uživatele. `uv venv` a `uv pip install` selžou na zápisu do `~/.cache/uv`;
   pomůže `UV_CACHE_DIR=<projekt>/pracovni/.uv_cache` (složka je v `.gitignore`) a povolená síť pro `pypi.org`.
