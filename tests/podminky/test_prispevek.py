@@ -74,6 +74,15 @@ class Prispevek(unittest.TestCase):
         self.assertIn("70 let; str. 12", [z["ostatni"] for z in dav]); self.assertTrue(all(z["cetl"].endswith("(z rodokmenu)") for z in dav))
         self.assertIn("Nic neodešlo", out)
 
+    def test_ahmp_do_indexu_pod_8_znaky(self):   # mapa má celý xid velkými, index prvních 8 znaků malými
+        sv = json.load(open(os.path.join(self.d, "data", "svazky.json"), encoding="utf-8"))
+        sv["ahmp1"] = {"svazek": "Praha N", "snimku": 9, "url": "https://katalog.ahmp.cz/pragapublica/permalink?xid=144286C6CCB648968F0C7879316827D0"}
+        self.zapis("data/svazky.json", json.dumps(sv))
+        self.zapis("data/indexy/ahmp1.tsv", HLAVICKA + radek(7, "1850-03-02", "Z", "zemřelý: Václav Hora"))
+        self.otisk()
+        dav = json.load(open(os.path.join(self.d, "pracovni", "sdileni", "prispevek.json"), encoding="utf-8"))["zapisy"]
+        self.assertIn(("ahmp", "144286c6"), [(z["archiv"], z["kniha"]) for z in dav])
+
     def test_bez_souhlasu_se_neodesle(self):
         _, otisk = self.otisk()
         rc, out = self.spust("odeslat", otisk)

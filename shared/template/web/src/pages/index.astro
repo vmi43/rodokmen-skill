@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import { stats, lines, href, config, linesTitle, hasPeople, hasHouses, houseList, village, mainHouse, houseTitle } from '../lib/data.js';
+import { stats, lines, href, config, linesTitle, hasPeople, hasHouses, houseList, village, mainHouse, houseTitle, pojmy, velke } from '../lib/data.js';
 import fan from '../generated/fan.svg?raw';
 import FamilyMap from '../components/FamilyMap.astro';
 import site from '../data/site.json';
 import { frontmatter as pribeh } from '../generated/pribeh.md';
+import { Content as Novinky } from '../generated/novinky_nove.md';
 const lineList = Object.values(lines).sort((a, b) => a.k - b.k);
 const uvod = config.uvod ?? {};
 const cards = config.zajimavosti_na_uvodu ?? [];
@@ -44,7 +45,7 @@ const cards = config.zajimavosti_na_uvodu ?? [];
         <div><strong>{stats.records}</strong>zápisů z pramenů</div>
       </div>
       {village.desc && <p class="lead">{village.desc}</p>}
-      <p><a class="btn" href="/domy/">Domy podle čísla popisného →</a> <a href="/obec/" style="margin-left:1rem">Obec{village.name && ` ${village.name}`}</a></p>
+      <p><a class="btn" href="/domy/">Domy podle čísla popisného →</a> <a href="/obec/" style="margin-left:1rem">{velke(pojmy.misto)}{village.name && ` ${village.name}`}</a></p>
       {mainHouse && (
         <a class="card card-link" href={href.house(mainHouse.slug)}><h3>{houseTitle(mainHouse)}</h3>{mainHouse.desc && <p class="small muted">{mainHouse.desc}</p>}</a>
       )}
@@ -57,6 +58,14 @@ const cards = config.zajimavosti_na_uvodu ?? [];
     <div><strong>{stats.generations}</strong>generací</div>
     <div><strong>{stats.records}</strong>matričních zápisů</div>
   </div>}
+
+  {config.noveNovinky > 0 && (
+    <>
+      <h2>Co je nového</h2>
+      <div class="prose"><Novinky /></div>
+      <p><a href="/novinky/">Všechny novinky →</a></p>
+    </>
+  )}
 
   {cards.length > 0 && (
     <>

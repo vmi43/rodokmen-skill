@@ -79,7 +79,8 @@ def radek(k):
 
 def kde_pujcit(nazvy):
     hledani = urllib.parse.quote(nazvy[0])
-    return (f"Kde půjčit: Knihovny.cz (https://www.knihovny.cz/Search/Results?lookfor={hledani}, otevře uživatel), "
+    return (f"Kde půjčit: kniha.py \"<název knihy>\" (Knihovny.cz: české knihovny, které ji mají; obsah v DNB), "
+            f"nebo Knihovny.cz (https://www.knihovny.cz/Search/Results?lookfor={hledani}, otevře uživatel), "
             "jinak meziknihovní výpůjčka z Německa (MVS v místní knihovně) nebo Sudetendeutsche Bibliothek "
             "v Mnichově. Údaje z knihy (domy, majitelé, události) s citací do výstupu ano, fotky a delší text jen se "
             "souhlasem vydavatele (Heimatkreis).")

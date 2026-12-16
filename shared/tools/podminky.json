@@ -1,5 +1,5 @@
 {
-  "_info": "(Portály přidané z vzoha/dejiny-domu-skill, commit 5c1715b.) Podmínky portálů pro nástroje skillu. Zdroj a vysvětlení: reference/podminky.md (jen veřejné zdroje, není to právní rada). dotazy/obrazky = smí nástroj stahovat stránky / snímky z této domény. vyrez = smí jít obrázek do výstupu: ano | neresi (podmínky mlčí) | nekomercne | souhlas | ne. vyjimky = pravidlo podle textu v adrese, zdroji nebo názvu (malá písmena). Tabulka obsahuje jen portály, které naše nástroje používají; původ a další portály: vzoha/dejiny-domu-skill, skills/dejiny-domu/tools/podminky.json, commit 32bef07 (z dalších portálů jen ty, které naše nástroje používají). U www.portafontium.eu a ebadatelna.soapraha.cz hodnoty odpovídají tomu, co dělá náš nástroj a slusne.py (docs/decisions.md).",
+  "_info": "(Portály přidané z vzoha/dejiny-domu-skill, commit 5c1715b a eb7e19c.) Podmínky portálů pro nástroje skillu. Zdroj a vysvětlení: reference/podminky.md (jen veřejné zdroje, není to právní rada). dotazy/obrazky = smí nástroj stahovat stránky / snímky z této domény. vyrez = smí jít obrázek do výstupu: ano | neresi (podmínky mlčí) | nekomercne | souhlas | ne. vyjimky = pravidlo podle textu v adrese, zdroji nebo názvu (malá písmena). Tabulka obsahuje jen portály, které naše nástroje používají; původ a další portály: vzoha/dejiny-domu-skill, skills/dejiny-domu/tools/podminky.json, commit 32bef07 (z dalších portálů jen ty, které naše nástroje používají). U www.portafontium.eu a ebadatelna.soapraha.cz hodnoty odpovídají tomu, co dělá náš nástroj a slusne.py (docs/decisions.md).",
   "portaly": {
     "digi.ceskearchivy.cz": {
       "nazev": "SOA Třeboň (DigiArchiv)",
@@ -78,7 +78,15 @@
       "obrazky": false,
       "vyrez": "souhlas",
       "proc": "stránku knihy a snímky chrání ověření ALTCHA; zveřejnit a dál využívat jen s písemným souhlasem",
-      "jinak": "Hledání knih smí skript (adresa v reference/portaly.md, MZA Brno). Stránku knihy otevře uživatel v prohlížeči, ověření vyřeší sám a snímek uloží do pracovni/ nebo pošle snímek obrazovky; ty ho přečteš."
+      "jinak": "Hledání knih smí skript (adresa v reference/portaly.md, MZA Brno). Stránku knihy otevře uživatel v prohlížeči, ověření vyřeší sám a snímek uloží do pracovni/ nebo pošle snímek obrazovky; ty ho přečteš.",
+      "vyjimky": [
+        {
+          "obsahuje": "/aron",
+          "nazev": "MZA Brno (ARON: pozemkové knihy, katastry, mapy a plány)",
+          "proc": "Podmínky použití aplikace ARON (www.mza.cz/aplikace/podminky-pouziti-aplikace-aron/, zveřejněné 20. 5. 2024, ověřeno 10. 12. 2026): stránky jen k prohlížení, digitalizáty nepublikovat jakýmkoli způsobem bez písemného souhlasu vlastníka archiválií; souhlas přes kontakty archivu (badatelna@mza.cz)",
+          "jinak": "ARON otevře uživatel v prohlížeči a snímek uloží do pracovni/ nebo pošle snímek obrazovky; ty ho přečteš. Do výstupu přepis, překlad, citace (archiv, fond, inv. č. nebo signatura) a odkaz na záznam v ARON, obrázek jen se souhlasem MZA."
+        }
+      ]
     },
     "portal.nacr.cz": {
       "nazev": "Národní archivní portál (evidence fondů)",
@@ -212,6 +220,46 @@
         }
       ]
     },
+    "geoportal.cuzk.gov.cz": {
+      "nazev": "ČÚZK, archivní ortofoto ČR",
+      "dotazy": true,
+      "obrazky": true,
+      "vyrez": "ano",
+      "proc": "ortofoto ČR je od 1. 7. 2023 otevřená data (Zásady užívání dat ZÚ z 23. 3. 2026, bod 1.2), uvést „ČÚZK, <rok snímku>“",
+      "jinak": ""
+    },
+    "gis.kraj-jihocesky.cz": {
+      "nazev": "Jihočeský kraj, mapové služby",
+      "dotazy": true,
+      "obrazky": true,
+      "vyrez": "souhlas",
+      "proc": "licence ortofot kraje není zveřejněná (výdej dat podle licenčních podmínek se schválením kraje) – ke čtení ano, do výstupu se souhlasem kraje",
+      "jinak": "ortofota.py vezme stejný rok z ČÚZK, když ho má"
+    },
+    "mapy.kr-plzensky.cz": {
+      "nazev": "Plzeňský kraj, mapové služby",
+      "dotazy": true,
+      "obrazky": true,
+      "vyrez": "souhlas",
+      "proc": "licence ortofot kraje není zveřejněná – ke čtení ano, do výstupu se souhlasem kraje (gis@plzensky-kraj.cz)",
+      "jinak": "ortofota.py vezme stejný rok z ČÚZK, když ho má"
+    },
+    "gis.jmk.cz": {
+      "nazev": "Jihomoravský kraj, mapové služby",
+      "dotazy": true,
+      "obrazky": true,
+      "vyrez": "souhlas",
+      "proc": "k mapovým službám kraj licenci neuvádí, data patří GEODIS, ČÚZK a TopGis, výdej souborů jen nekomerčně – ke čtení ano, do výstupu se souhlasem kraje",
+      "jinak": "ortofota.py vezme stejný rok z ČÚZK, když ho má"
+    },
+    "mapy.kr-zlinsky.cz": {
+      "nazev": "Zlínský kraj, mapové služby",
+      "dotazy": true,
+      "obrazky": true,
+      "vyrez": "souhlas",
+      "proc": "WMS „bez omezení“, ale mapa kraje „pouze pro navigační a přehledové účely“, data © GEODIS – ke čtení ano, do výstupu se souhlasem kraje",
+      "jinak": "ortofota.py vezme stejný rok z ČÚZK, když ho má"
+    },
     "gis.cenia.cz": {
       "nazev": "CENIA",
       "dotazy": true,
@@ -295,6 +343,68 @@
         }
       ]
     },
+    "kramerius.kvkli.cz": {
+      "nazev": "Kramerius Krajské vědecké knihovny v Liberci",
+      "dotazy": true,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "v ČDK není; robots.txt nemá (na /robots.txt vrací stránku aplikace); knihovní řád (od 1. 9. 2026) v čl. 10 zpřístupňuje digitalizovaná volná díla vzdáleně, čl. 8 odst. 2 dává získané informace jen pro osobní potřebu bez dalšího šíření a příloha 6 zakazuje robotické stahování jen u licencovaných zdrojů – nástroj hledá a čte text veřejných stránek pomalu; licence „public“ ještě neznamená volné dílo (13. 12. 2026)",
+      "jinak": "Uživatel volné dílo uloží v prohlížeči, ty ho přečteš. Hledej kramerius.py … --knihovna kvkli, autory ověř kramerius.py autori <uuid>.",
+      "vyjimky": [
+        {
+          "obsahuje": "kramerius, volné dílo",
+          "vyrez": "ano",
+          "proc": "veřejné dílo s ověřenými autory (70 let po smrti posledního)"
+        }
+      ]
+    },
+    "kramerius.cbvk.cz": {
+      "nazev": "Kramerius Jihočeské vědecké knihovny v Českých Budějovicích",
+      "dotazy": true,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "v ČDK není; robots.txt nemá (na /robots.txt vrací stránku aplikace); knihovní řád (od 12. 2. 2025, oddíl V.) chce u on-line služeb jen dodržet autorská práva; web www.cbvk.cz chrání před roboty Anubis, API Krameria ne – nástroj hledá a čte text veřejných stránek pomalu; licence „public“ ještě neznamená volné dílo (13. 12. 2026)",
+      "jinak": "Uživatel volné dílo uloží v prohlížeči, ty ho přečteš. Hledej kramerius.py … --knihovna cbvk, autory ověř kramerius.py autori <uuid>.",
+      "vyjimky": [
+        {
+          "obsahuje": "kramerius, volné dílo",
+          "vyrez": "ano",
+          "proc": "veřejné dílo s ověřenými autory (70 let po smrti posledního)"
+        }
+      ]
+    },
+    "www.cbvk.cz": {
+      "nazev": "Web Jihočeské vědecké knihovny (katalog, dokumenty)",
+      "dotazy": false,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "web chrání ochrana proti robotům (Anubis): nástroj dostane místo stránky ochrannou stránku, prohlížeč uživatele projde (13. 12. 2026)",
+      "jinak": "Stránky čti v prohlížeči uživatele. PDF z webu (knihovní řád) uloží uživatel do pracovni/, ty ho přečteš. Digitální knihovnu hledej kramerius.py … --knihovna cbvk."
+    },
+    "kramerius.svkpk.cz": {
+      "nazev": "Kramerius Studijní a vědecké knihovny Plzeňského kraje",
+      "dotazy": true,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "v ČDK není; robots.txt nemá (na /robots.txt vrací stránku aplikace); knihovní řád (S-3/2026, od 16. 3. 2026, čl. 13 odst. 4 a 8) zakazuje systematicky stahovat celý obsah elektronických zdrojů nebo jeho podstatné části a získané dokumenty dovoluje jen nekomerčně bez dalšího šíření – nástroj proto jen hledá a čte text jednotlivých nalezených stránek, obrázky jen se souhlasem knihovny (13. 12. 2026)",
+      "jinak": "Hledej kramerius.py … --knihovna svkpk, text nalezené stránky kramerius.py text <pid>. Obrázek do výstupu jen se souhlasem knihovny; uživatel si stránku prohlédne v prohlížeči."
+    },
+    "kramerius.msvk.cz": {
+      "nazev": "Kramerius Moravskoslezské vědecké knihovny v Ostravě",
+      "dotazy": true,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "v ČDK není; robots.txt nemá (na /robots.txt vrací stránku aplikace); knihovní řád (od 7. 9. 2026, čl. 5.5.5) dovoluje elektronické zdroje jen nekomerčně a pro osobní potřebu, zakazuje stahovat celá čísla a systematicky kopírovat – nástroj proto jen hledá a čte text jednotlivých nalezených stránek, obrázky jen se souhlasem knihovny (13. 12. 2026)",
+      "jinak": "Hledej kramerius.py … --knihovna svkos, text nalezené stránky kramerius.py text <pid>. Obrázek do výstupu jen se souhlasem knihovny; uživatel si stránku prohlédne v prohlížeči."
+    },
+    "kramerius.kkvysociny.cz": {
+      "nazev": "Kramerius Krajské knihovny Vysočiny",
+      "dotazy": true,
+      "obrazky": false,
+      "vyrez": "souhlas",
+      "proc": "v ČDK není; robots.txt nemá (na /robots.txt vrací stránku aplikace); knihovní řád (od 1. 9. 2026, čl. 4.5) u elektronických zdrojů zakazuje soustavné (robotické) stahování celého obsahu nebo podstatných částí a dovoluje jen nekomerční užití – nástroj proto jen hledá a čte text jednotlivých nalezených stránek, obrázky jen se souhlasem knihovny (13. 12. 2026)",
+      "jinak": "Hledej kramerius.py … --knihovna kkvhb, text nalezené stránky kramerius.py text <pid>. Obrázek do výstupu jen se souhlasem knihovny; uživatel si stránku prohlédne v prohlížeči."
+    },
     "commons.wikimedia.org": {
       "nazev": "Wikimedia Commons",
       "dotazy": true,
@@ -337,11 +447,11 @@
     },
     "pamatkovykatalog.cz": {
       "nazev": "Památkový katalog NPÚ",
-      "dotazy": true,
+      "dotazy": false,
       "obrazky": false,
       "vyrez": "neresi",
-      "proc": "seznam památek je otevřená data CC BY 4.0, web bez robots.txt a bez ověření (8. 11. 2026); fotky jsou na iispp.npu.cz",
-      "jinak": ""
+      "proc": "robots.txt jmenuje Claude-User a zakazuje mu celý web (Disallow: /, ověřeno 10. 12. 2026, i www.pamatkovykatalog.cz); seznam památek je otevřená data CC BY 4.0, fotky jsou na iispp.npu.cz",
+      "jinak": "Katalog (pamatkovykatalog.cz) prohledá uživatel v prohlížeči podle obce nebo čísla domu a pošle ti, co našel (název, katalogové číslo, popis, literaturu). Do výstupu zjištění s citací „NPÚ, Památkový katalog, katalogové číslo …“ a odkaz. Neobcházej to (jiný nástroj, User-Agent, prohlížeč řízený tebou)."
     },
     "geoportal.npu.cz": {
       "nazev": "Geoportál NPÚ (území s archeologickými nálezy)",
@@ -353,18 +463,18 @@
     },
     "iispp.npu.cz": {
       "nazev": "NPÚ – MIS a Carmen (fotky, plány, průzkumy)",
-      "dotazy": true,
+      "dotazy": false,
       "obrazky": false,
       "vyrez": "souhlas",
-      "proc": "fotky a plány jsou dílo NPÚ: zveřejnit jen se smlouvou, web nejvýš 200×300 px nebo s vodoznakem, v tisku licence od 1 500 Kč (badatelský řád a ceník NPÚ, 8. 11. 2026)",
-      "jinak": "Popis a odkaz vypíše pamatky.py detail, fotku si uživatel prohlédne přes odkaz. Carmen (/carmen/) má ochranu proti robotům – hledá uživatel v prohlížeči. Do PDF nebo na web jen odkaz, nebo kopii objednat u NPÚ (k neveřejnému užití).",
+      "proc": "robots.txt jmenuje Claude-User a zakazuje mu celý web (Disallow: /, ověřeno 10. 12. 2026); fotky a plány jsou dílo NPÚ: zveřejnit jen se smlouvou, web nejvýš 200×300 px nebo s vodoznakem, v tisku licence od 1 500 Kč (badatelský řád a ceník NPÚ, 8. 11. 2026)",
+      "jinak": "MIS (iispp.npu.cz/vyhledavani) i Carmen prohledá uživatel v prohlížeči a pošle ti, co našel. Do PDF nebo na web jen odkaz, nebo kopii objednat u NPÚ (k neveřejnému užití). Neobcházej to.",
       "vyjimky": [
         {
           "obsahuje": "/carmen/",
           "dotazy": false,
           "obrazky": false,
           "proc": "Carmen přesměruje na ověření proti robotům (/carmen/challenge, 8. 11. 2026)",
-          "jinak": "Uživatel otevře odkaz Carmen z pamatky.py detail v prohlížeči a pošle ti, co našel. Kopii průzkumu nebo plánu objedná u NPÚ (gnr.sbirkaplanu@npu.cz)."
+          "jinak": "Uživatel otevře Carmen v prohlížeči a pošle ti, co našel. Kopii průzkumu nebo plánu objedná u NPÚ (gnr.sbirkaplanu@npu.cz)."
         }
       ]
     },
@@ -433,6 +543,21 @@
       "proc": "SRU „kostenfrei und ohne Registrierung“, metadata CC0; robots.txt zakazuje jen /fize-service; jen popisy knih (10. 11. 2026)",
       "jinak": "Heimatbücher obce vypíše heimatbuch.py. Knihu půjčí uživatel (MVS, Sudetendeutsche Bibliothek); fotky z knihy jen se souhlasem vydavatele."
     },
+    "www.knihovny.cz": {
+      "nazev": "Knihovny.cz (souborný katalog českých knihoven, API)", "dotazy": true, "obrazky": false, "vyrez": "ne",
+      "proc": "API portál sám nabízí („Nástroje a materiály“, bez registrace), robots.txt API nezakazuje a chce Crawl-delay 30 (slusne.py); jen popisy knih a knihovny, kde jsou (13. 12. 2026)",
+      "jinak": "Kde půjčit knihu vypíše kniha.py. Knihu půjčí uživatel (knihovna z výpisu nebo MVS); z knihy údaje s citací, fotky a delší text jen se souhlasem autora či vydavatele."
+    },
+    "d-nb.info": {
+      "nazev": "Deutsche Nationalbibliothek, záznamy a naskenované obsahy knih", "dotazy": true, "obrazky": false, "vyrez": "ne",
+      "proc": "robots.txt nezakazuje nic; nástroj jen zjistí (HEAD), jestli DNB má PDF obsahu knihy, a dá odkaz (13. 12. 2026)",
+      "jinak": "Obsah (PDF) otevře uživatel z odkazu, který vypíše kniha.py; podle stran z obsahu objedná kopii."
+    },
+    "ub-backup.bib.uni-mannheim.de": {
+      "nazev": "Server UB Mannheim (modely Tesseractu)", "dotazy": true, "obrazky": false, "vyrez": "ne",
+      "proc": "jen stažení jednoho modelu OCR (ocr.py stahni, po souhlasu uživatele, kontrola sha256); robots.txt má jen „User-agent: *“ s „Disallow: /“, skupinu Claude-User nejmenuje – podle reference/podminky.md nástroj na konkrétní dotaz nezastaví; licence modelů neuvedená (13. 12. 2026)",
+      "jinak": "Model stáhne uživatel ručně z adresy, kterou vypíše ocr.py stahni, do složky z ocr.py stav; nebo model z GitHubu (deu_latf, Apache-2.0)."
+    },
     "wiki-de.genealogy.net": {
       "nazev": "GenWiki (Verein für Computergenealogie)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
       "proc": "ochrana Anubis (proof-of-work) – nástroj by ji musel obejít (10. 11. 2026)",
@@ -457,6 +582,11 @@
       "nazev": "Śląska Biblioteka Cyfrowa", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
       "proc": "výsledky hledání vykresluje JavaScript, nástroj by je nepřečetl; robots.txt zakazuje jen stahování ZIP (10. 11. 2026)",
       "jinak": "Hledá uživatel v prohlížeči (Teschen, Troppau, polský název). Obrázek do výstupu podle licence u objektu."
+    },
+    "www.holocaust.cz": {
+      "nazev": "Databáze obětí (holocaust.cz, Institut Terezínské iniciativy)", "dotazy": true, "obrazky": false, "vyrez": "ne",
+      "proc": "citlivé údaje, vstup se souhlasem uživatele (obeti.py souhlas, znění ověřeno 13. 12. 2026); robots.txt /databaze-obeti/ nezakazuje; jména, adresy a osudy s citací ano, dokumenty patří Národnímu archivu nebo dárcům (publikace jen s jejich souhlasem); web podle upstreamu pod CC BY-NC (na webu neověřeno)",
+      "jinak": "Dokument jen odkazem na detail oběti; otevře ho uživatel. Souhlas s podmínkami zapíše uživatel sám v terminálu, Claude ho nepotvrzuje."
     },
     "ondrnovy.github.io": {
       "nazev": "Mapa matrik (komunitní)", "dotazy": true, "obrazky": false, "vyrez": "ne",

@@ -62,7 +62,7 @@ nebo Wikipedie obce.
 | SOA Třeboň (jižní Čechy) | `digi.ceskearchivy.cz` – stránka obce → Sčítání lidu | **jen v prohlížeči** (brzda); **jmenné rejstříky napříč archivem** (níže) |
 | SOA Litoměřice (severní Čechy) | Digitální badatelna `digi.soalitomerice.cz` → ikona **Operáty** | **sadu najít v prohlížeči, snímky `soal_zoomify.py`** (níže) |
 | ZA Opava (sev. Morava, Slezsko) | Digitální badatelna `digi.archives.cz/da/` → ikona **Sčítání** | **jen v prohlížeči, Claude in Chrome** (podmínky archivu, níže) |
-| SOA Zámrsk (východní Čechy) | ARON – jen katalog fondů, **bez snímků** | online ne → FamilySearch (okresy Hradec Králové, Náchod, Trutnov…) |
+| SOA Zámrsk (východní Čechy) | ARON – fondy „Okresní úřad …“ jednotlivých SOkA, **u části okresů se snímky** | `aron_search.py scitani "Obec"` (níže); bez snímků → FamilySearch |
 | SOA Praha (střední Čechy) | eBadatelna → Archiválie, typ **Sčítací operáty** (asi 260 sad, hlavně 1869) | **jen v prohlížeči** (brzda; níže) |
 | AHMP (Praha) | Praga Publica (`portaly.md` → AHMP) | ve starém katalogu operáty nenalezeny (11/2026), v novém `digi.ahmp.cz` neověřeno → pražské policejní přihlášky 1850–1914 |
 | více archivů | FamilySearch: „Czech Republic Censuses and Inhabitant Registers, 1800–1990“ (kolekce 1930345) | v prohlížeči, procházení po okresech (níže) |
@@ -89,7 +89,7 @@ s přihlášeným prohlížečem je v `portaly.md` → FamilySearch).
 - `https://www.familysearch.org/search/collection/1930345` – jen asi 2 300 indexovaných záznamů, ale **4,9 milionu
   snímků** z okresů celé ČR (u kolekce je jako místo originálů uvedena MZA Brno). Hledání podle jména tu skoro
   nepomůže – **procházej snímky**: „Procházet všechny snímky“ → **okres** (~80, např. Hradec Králové, Náchod,
-  Trutnov – východní Čechy, kde jsme v ARONu starší operáty zatím nenašli) → **obec** → **rok** → **archivní číslo**
+  Trutnov – východní Čechy, když ARON pro obec nic nemá nebo má jen katalog) → **obec** → **rok** → **archivní číslo**
   → snímky (adresa `ark:/61903/3:1:…` = trvalý odkaz).
 - Kolekce nemusí mít všechny roky obce (Dolní Přím: jen 1869), další bývají ve **Katalogu** pod obcí
   („Czech Republic, <okres>, <obec>, census, 1869–1921“, filmy s ikonou fotoaparátu).
@@ -189,11 +189,16 @@ sady** (BV0124). Větší obec má v jednom roce víc sad podle čísel popisný
 (rozpis čísel, poznámky typu „čp. 134 má 2 archy“), pak archy po domech. 1857 uvádí jen rok narození, 1869 a 1880
 místo i datum.
 
-### ARON (SOA Zámrsk) a AHMP – sčítání online nenalezeno
-- **ARON:** ověřeno 11/2026 – fondy „Sčítací operáty“ (SOkA Náchod 1900–1910, SOkA Svitavy) jsou jen v katalogu,
-  bez strukturovaného popisu a **bez snímků** (`aron_img.py <apu> info` → scans: 0); slovo „sčítání“ mají jinak hlavně
-  operáty 1980 (SOkA Jičín). Pro východní Čechy použij **FamilySearch** (okresy Hradec Králové, Náchod, Trutnov,
-  Pardubice, Jičín, Ústí nad Orlicí, Svitavy…), jinak dotaz na SOkA do `archivni_dotazy.md`.
+### ARON (SOA Zámrsk) – po okresech; AHMP – sčítání online nenalezeno
+- **ARON:** operáty leží ve fondech „Okresní úřad …“ jednotlivých SOkA (strom *Sčítání lidu* › rok › soudní okres ›
+  obec) a obec má v popisu jen svůj název, často s rozpisem čísel („Velká Čermná čp. 1-48“) – hledání slovem
+  „sčítání“ je nenajde. `python3 -I tools/aron_search.py scitani "Obec"` projde roky 1857–1921 (jeden dotaz na rok)
+  a u každého operátu vypíše archiv, fond, počet snímků (0 = jen v badatelně) a `apu_id` pro `aron_img.py`.
+  Osada bývá pod tehdejší obcí: když nic, zkus obec, ke které patřila. Ověřeno 10. 12. 2026 na Velké Čermné
+  (SOkA Rychnov nad Kněžnou): 1869, 1880, 1890, 1900 a 1910 se snímky (112–343 na rok). Naopak fondy „Sčítací
+  operáty“ SOkA Náchod (1900–1910) a Svitavy byly 11/2026 bez snímků (`aron_img.py <apu> info` → scans: 0) –
+  pokrytí se liší okres od okresu, rozhoduje výpis příkazu. Bez snímků použij **FamilySearch** (níže), jinak dotaz
+  na SOkA do `archivni_dotazy.md`.
 - **AHMP:** ve starém katalogu Praga Publica digitalizované sčítací operáty nejsou (fulltext 11/2026). Starý katalog
   končí 30. 11. 2026, v novém (`digi.ahmp.cz`, pravidla v `portaly.md` → AHMP) to ověřené není – při prvním použití
   zjisti a zapiš do `poznamky_pro_skill.md`. Pro Prahu 1850–1914 jsou náhradou **policejní přihlášky** (Národní

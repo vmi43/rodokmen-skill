@@ -51,5 +51,35 @@ class TvarAdresyTest(unittest.TestCase):
         self.assertIn("12399 Lhota u Dubé", str(e.exception))
 
 
+class VzoryAdresyTest(unittest.TestCase):
+    """Z eb7e19c (upstream 38799c8, 0f4aab7): evidenční číslo jen mezi ev. čísly, „Ulice čp“ najde i dům s čo."""
+
+    def test_evidencni_cislo_jen_mezi_ev_cisly(self):
+        kruzberk, strachaly, ev_c, bez_mezery, cp = (
+            str(mista.vzory_adresy(d)) for d in
+            ("Kružberk ev. 8", "Strachaly č. ev. 12", "Petrov ev. č. 5", "Petrov č.ev.5", "Petrov 5"))
+        self.assertIn("'č.ev. 8, % Kružberk'", kruzberk)
+        self.assertIn("'Strachaly č.ev. 12,%'", strachaly)
+        self.assertEqual(ev_c, bez_mezery)
+        self.assertNotIn("č.p.", ev_c)
+        self.assertNotIn("č.ev.", cp)
+        self.assertIn("'č.p. 5, % Petrov'", cp)
+
+    def test_ulice_cp_najde_dum_s_orientacnim_cislem(self):
+        vzory, zaloha = mista.vzory_adresy("Dlouhá 12")
+        self.assertIn("Dlouhá 12/%,%", vzory)
+        self.assertEqual(zaloha, "Dlouhá 12")
+
+    def test_bez_cisla_jen_presna_adresa(self):
+        self.assertEqual(mista.vzory_adresy("Lhota"), (["Lhota,%"], None))
+
+    def test_evidencni_cislo_v_hledani_bez_site(self):
+        dotazy = []
+        with mock.patch.object(mista, "ruian_q", side_effect=lambda v, w, *a, **k: dotazy.append(w) or []):
+            self.assertEqual(mista.adresni_mista("Osada ev. 7", "adresa"), [])
+        self.assertTrue(dotazy)
+        self.assertTrue(all("č.ev. 7" in w for w in dotazy), dotazy)
+
+
 if __name__ == "__main__":
     unittest.main()

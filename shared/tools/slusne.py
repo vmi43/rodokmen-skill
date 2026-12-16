@@ -14,8 +14,8 @@ Archivy blokují IP adresu po sérii rychlých dotazů (MZA, ZA Opava…). Nást
                                                                       403/429/503) – zastaví i skripty a nástroje
 
 Pravidla (pro každý web zvlášť, společně pro všechny procesy i projekty na počítači – mají jednu IP adresu):
-  - dotazy (stránky, hledání, API) nejvýš 1 za 2 s (ZA Opava a digi.nacr.cz 1 za 4 s, Porta fontium 1 za 10 s i snímky),
-    obrázky a dlaždice nejvýš 10 za s;
+  - dotazy (stránky, hledání, API) nejvýš 1 za 2 s (ZA Opava a digi.nacr.cz 1 za 4 s, Porta fontium 1 za 10 s i snímky, Knihovny.cz 1 za 30 s),
+    obrázky a dlaždice nejvýš 10 za s (SOA Litoměřice 2 za s a nejvýš 150 za 10 min, pak nástroj sám počká);
     omezuje se frekvence, ne souběh (vlákna stahování dlaždic nevadí),
   - po odpovědi 429/503 (u dotazu i 403), po stránce „zablokováno“ nebo po 3 nepovedených spojeních za sebou
     se web zastaví pro všechny procesy a nástroj hned skončí (kód 3). Nic se neopakuje, nic se neobchází.
@@ -31,7 +31,7 @@ localhost, vlastní web (Netlify, Cloudflare), GitHub a npm se nebrzdí. V prohl
 tam aspoň 10 s mezi stránkami, žádné souběžné dotazy ani smyčky přes celé svazky (SKILL.md, Šetrně k archivům).
 Stav je v ~/.cache/rodokmen_slusne/ (Windows %LOCALAPPDATA%\\rodokmen_slusne), jen malé soubory JSON.
 """
-import http.client, io, json, os, re, shutil, socket, subprocess, sys, tempfile, threading, time
+import http.client, io, json, os, re, shutil, socket, ssl, subprocess, sys, tempfile, threading, time
 from urllib.parse import urlsplit
 
 DOTAZ, OBRAZEK = 2.0, 0.1            # výchozí rozestup v sekundách
@@ -44,7 +44,16 @@ LIMITY = {                           # konec názvu webu: (dotaz, obrázek)
     "portafontium.eu": (10.0, 10.0), # SOA Plzeň – robots.txt „Crawl-delay: 10“ (snímek IIIF je jeden požadavek)
     "kramerius.cbvk.cz": (10.0, 10.0),   # krajské Krameriusy (JVK, SVK Plzeň): po ~15 dotazech za 20 min 403 na hodinu
     "kramerius.svkpk.cz": (10.0, 10.0),
+    "kramerius.kvkli.cz": (3.0, 0.25),   # Krameria mimo ČDK (kramerius.py MIMO_CDK): 403 nehlášené, šetřit jako upstream ČDK
+    "kramerius.kkvysociny.cz": (3.0, 0.25),
+    "kramerius.msvk.cz": (3.0, 0.25),
+    "images.soalitomerice.cz": (2.0, 0.5),   # SOA Litoměřice, obrázky: 27.–28. 11. 2026 HTTP 429 při rychlém stahování (z eb7e19c)
+    "knihovny.cz": (30.0, 30.0),     # Knihovny.cz (kniha.py) – robots.txt „Crawl-delay: 30“ (ověřeno 13. 12. 2026)
 }
+# Obrázkové servery, které počítají požadavky za delší okno: nejvýš N obrázků za S sekund, pak nástroj počká (nespadne).
+# SOA Litoměřice: opatrný odhad upstreamu dejiny-domu-skill z 28. 11. 2026 (429 asi po 300 dlaždicích za 15 min,
+# skutečnou hranici neznáme). Dotazy rozpočet nebrzdí, jen obrázky.
+ROZPOCET = {"images.soalitomerice.cz": (150, 600)}
 ZAKAZ = {                            # konec názvu webu: (cesty povolené skriptům, hláška pro ostatní)
     suffix: (re.compile(r"/actapublica/matrika/hledani"),
              "MZA od 2. 11. 2026 nepovoluje stahování skriptem. Skriptem jen hledání knih "
@@ -282,11 +291,28 @@ def pockej(url_nebo_host, obrazek=None):
             _ohlas(skupina, st)
             raise Zastaveno(KOD)
         slot = max(ted, st.get(klic, 0))
+        if obrazek and skupina in ROZPOCET:
+            slot = _v_rozpoctu(st, skupina, slot)
         st[klic] = slot + lim[1 if obrazek else 0]
         st.pop("stop", None)
         _uloz(path, st)
     if slot > ted:
+        if obrazek and skupina in ROZPOCET and slot - ted > 30:
+            n, okno = ROZPOCET[skupina]
+            print(f"slusne: {skupina}: rozpočet obrázků vyčerpán ({n} za {okno // 60:g} min), "
+                  f"čekám {(slot - ted) / 60:.0f} min – nic neobcházej", file=sys.stderr, flush=True)
         time.sleep(slot - ted)
+
+
+def _v_rozpoctu(st, skupina, slot):
+    """Nejbližší termín ≥ slot, kdy je v okně ROZPOCET místo; termín zapíše do st["rozpocet"]. Volat pod zámkem."""
+    pocet, okno = ROZPOCET[skupina]
+    terminy = sorted(t for t in st.get("rozpocet", []) if t > slot - okno)
+    if len(terminy) >= pocet:
+        slot = terminy[-pocet] + okno
+        terminy = [t for t in terminy if t > slot - okno]
+    st["rozpocet"] = terminy + [slot]
+    return slot
 
 
 def zastav(host, duvod):
@@ -404,10 +430,20 @@ def _odpoved_z_disku(path):
     return r, len(data)
 
 
+RADA_CERTIFIKAT = ("slusne.py: certifikát webu nejde ověřit. Jde-li web v prohlížeči (firemní síť, Windows), pomůže balíček "
+                   "truststore – nástroje pak ověří certifikát systémem jako prohlížeč. Postup pro Windows i macOS: "
+                   "reference/instalace.md, oddíl „Certifikát na firemní síti“. Ověřování certifikátu nikdy nevypínej.")
+
+
 def _zapni():
     C = http.client.HTTPConnection
     if getattr(C, "_slusne", False):
         return
+    try:   # nepovinné: certifikáty ověří systém jako prohlížeč (firemní SSL inspekce, kořeny, které si Windows stahují až při potřebě)
+        import truststore
+        truststore.inject_into_ssl()
+    except ImportError:
+        pass
     put, get, connect = C.putrequest, C.getresponse, C.connect
     putheader, endheaders, send = C.putheader, C.endheaders, C.send
     PRIMO = (C, getattr(http.client, "HTTPSConnection", C))   # odpověď z disku jen pro urllib (ne urllib3 a spol.)
@@ -433,8 +469,15 @@ def _zapni():
     def endheaders_(self, *a, **k):
         return None if getattr(self, "_slusne_disk", None) else endheaders(self, *a, **k)
 
-    def send_(self, data, *a, **k):
-        return None if getattr(self, "_slusne_disk", None) else send(self, data, *a, **k)
+    def send_(self, data, *a, **k):   # spojení (i TLS) otevírá send: chybu certifikátu doplnit radou, jak dál
+        if getattr(self, "_slusne_disk", None):
+            return None
+        try:
+            return send(self, data, *a, **k)
+        except ssl.SSLCertVerificationError:
+            if "truststore" not in sys.modules:
+                print(RADA_CERTIFIKAT, file=sys.stderr)
+            raise
 
     def connect_(self):
         if getattr(self, "_slusne_disk", None):
@@ -826,6 +869,7 @@ def _skript(args):
 def _stav():
     print(f"Limity: dotaz 1 za {DOTAZ:g} s, obrázek 1 za {OBRAZEK:g} s; zvlášť: " +
           ", ".join(f"{k} {v[0]:g}/{v[1]:g} s" for k, v in LIMITY.items()))
+    print("Rozpočet obrázků: " + ", ".join(f"{k} nejvýš {n} za {o // 60:g} min" for k, (n, o) in ROZPOCET.items()))
     print("Skripty nepovolují: " + ", ".join(ZAKAZ) + " (jen prohlížeč; u MZA skriptem hledání knih, viz --help)")
     d = _slozka()
     print("Stav:", d or "jen v paměti procesu (do složky nejde zapisovat)")

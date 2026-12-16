@@ -34,6 +34,16 @@ class PodminkyTest(unittest.TestCase):
             self.assertIsInstance(x["dotazy"], bool, host)
             self.assertIsInstance(x["obrazky"], bool, host)
 
+    def test_npu_katalog_a_mis_zakazane_uan_ne(self):
+        # robots.txt pamatkovykatalog.cz i iispp.npu.cz jmenuje Claude-User: Disallow: / (ověřeno 10. 12. 2026)
+        for url in ("https://pamatkovykatalog.cz/api/soupis", "https://www.pamatkovykatalog.cz/x-1",
+                    "https://iispp.npu.cz/vyhledavani"):
+            with self.assertRaises(podminky.Zakazano, msg=url) as e:
+                podminky.zkontroluj_stahovani(url, "dotaz")
+            self.assertIn("PODMÍNKY", str(e.exception))
+        podminky.zkontroluj_stahovani(
+            "https://geoportal.npu.cz/arcgis/rest/services/Tematicke/CP_UAN/MapServer/0/query", "dotaz")
+
     def test_zakazany_portal_zastavi_slusne(self):
         with self.assertRaises(podminky.Zakazano) as e:
             podminky.zkontroluj_stahovani("digi.ceskearchivy.cz", "dotaz")
@@ -57,6 +67,20 @@ class PodminkyTest(unittest.TestCase):
     def test_vyjimka_podle_textu(self):
         self.assertEqual(podminky.pravidlo("https://ags.cuzk.gov.cz/archiv/")["vyrez"], "ano")
         self.assertEqual(podminky.pravidlo("https://ags.cuzk.gov.cz/archiv/", "Indikační skica")["vyrez"], "souhlas")
+
+    def test_mza_aron_ma_vlastni_podminky(self):
+        # Podmínky použití aplikace ARON (zveřejněné 20. 5. 2024, ověřeno 10. 12. 2026): digitalizáty nepublikovat
+        # bez písemného souhlasu vlastníka; Acta publica má svůj důvod (ALTCHA) beze změny
+        aron = podminky.pravidlo("https://www.mza.cz/aron/apu/abc")
+        self.assertIn("ARON", aron["nazev"])
+        self.assertIn("podminky-pouziti-aplikace-aron", aron["proc"])
+        self.assertEqual((aron["vyrez"], aron["obrazky"]), ("souhlas", False))
+        acta = podminky.pravidlo("https://www.mza.cz/actapublica/matrika/detail/1")
+        self.assertEqual(acta["nazev"], "MZA Brno (Acta publica)")
+        self.assertIn("ALTCHA", acta["proc"])
+        # skript na ARON dál zastaví ZAKAZ ve slusne.py (MZA skripty nepouští), robots.txt /aron nezakazuje
+        with self.assertRaises(SystemExit):
+            slusne.pockej("https://www.mza.cz/aron/apu/abc")
 
     def test_nove_adresy_cuzk_a_cenia_jako_stare(self):   # krok (c): archivnimapy.cuzk.gov.cz a geoportal.gov.cz
         nova = podminky.pravidlo("https://archivnimapy.cuzk.gov.cz/archiv/")

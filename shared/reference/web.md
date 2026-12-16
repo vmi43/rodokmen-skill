@@ -3,7 +3,7 @@
 Web je statický (Astro + vyhledávání Pagefind), data bere z `data/` přes `tools/export_web.py`.
 Stránky: úvod (lákadlo, statistiky, zajímavosti, mapa, rody, vějíř), příběh, zajímavosti, rody, stránka rodu,
 mapa (OpenStreetMap), vějíř přes celou obrazovku s hledáním, seznam předků, zápisy (s výřezem, rámečkem, přepisem
-a překladem), stránka osoby, rodiny, „Co hledáme“, výzkumný deník, hledání.
+a překladem), stránka osoby, rodiny, „Co hledáme“, výzkumný deník, hledání, „Co je nového“ (jen s `data/novinky.md`).
 
 ## Dům, obec a staré mapy (skill `rodokmen:dum`)
 
@@ -14,7 +14,7 @@ Je-li v projektu `data/domy.py`, přibydou k stránkám výš tyto (bez něj se 
 | `/obec/` | dějiny obce, mapa všech míst, odkaz na příběh obce | `OBEC`, `OBEC_UDALOSTI`, `mista.json` |
 | `/domy/` | seznam domů | `D` v `domy.py` |
 | `/dum/<číslo>/` | události, držitelé, obyvatelé, doklady; mapa, má-li dům `lat`/`lon`; vazba na osobu přes pole `os` | `domy.py`, `zaznamy.json` |
-| `/mapy/` | staré mapy a letecké snímky, porovnání vedle sebe, prolnutí jen u map s ověřeně stejným výřezem (`ramecek.py --vyrez`) | `data/mapy.json` |
+| `/mapy/` | staré mapy a letecké snímky, porovnání vedle sebe, prolnutí jen u map s ověřeně stejným výřezem (`ramecek.py --vyrez`); pod každou mapou odkaz „Plné rozlišení“ a s vyplněným `url` „Originál u zdroje“ (i v porovnání) | `data/mapy.json` |
 | `/pribehy/<slug>/` | další příběhy; slug `cp<adresa>` přidá tlačítko na stránku domu, `obec` na stránku obce | `data/pribeh_<slug>.md` |
 
 Obrázky z portálů, které bez souhlasu nedovolují zveřejnění (`podminky.posoud_obrazek`), export na veřejný web nedá; kontrola
@@ -27,6 +27,7 @@ jako „Další místa“. Vzhled mapy a prolínání map zatím není ověřen�
 | `npm install` | jednou na začátku (stáhne knihovny, ~1 minuta). **V sandboxu Claude Code** musí být povolený host `registry.npmjs.org` a sandbox smí psát jen do `~/.npm/_logs`, takže jinak padne na `EACCES` v `~/.npm`: pusť `npm install --cache "$TMPDIR/npm-cache"` |
 | `npm run data` | převede data do webu (vždy po změně dat; funkční Python 3 vyhledá `scripts/data.mjs`) |
 | `npm run build` | sestaví web do `dist/` |
+| `npm run uklid` | smaže `dist/` a obrázky v `public/` (`npm run nahled` je obnoví) a uvolní tím místo; pouštěj po skončení práce s webem nebo po nasazení, ne po každém sestavení (to je vytvoří znovu, u velkého projektu minuty). Obrázky nechá, když k některému chybí originál ve `vyrezy/` nebo `zdroje/` |
 | `npm run nahled` | data + build + náhled na http://localhost:4321 (Ctrl+C ukončí) |
 | `npm run dev` | vývojový režim při úpravách vzhledu |
 | `npm run nasadit` | data + build + nahrání na Netlify |
@@ -53,10 +54,35 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   samotná odpověď se nikam neukládá. Krátkou nebo běžnou odpověď (jméno, obec) ale jde z otisku uhádnout zkoušením,
   proto ať ji uživatel nepoužívá jako heslo jinde. Bez odpovědi nasazení (`npm run nasadit`, `deploy-caprover`)
   skončí chybou; otevřený web jen výslovně přes `"otevreny": true` v `prihlaseni`.
+  Na běžném webhostingu otázka nefunguje, tam chrání web heslo hostingu a `"hosting": true` (*Vlastní webhosting* níž).
   Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
 - `uvod.foto` = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`).
+- `hlavni_dum` (jen projekt s domy): klíč domu v `domy.py`, o kterém projekt hlavně je (obvykle čp., `"12"`);
+  úvodní stránka ho ukáže jako kartu a mapa ho zvýrazní. Bez něj první dům v pořadí. U projektu celé vsi nebo osady,
+  kde jsou domy rovnocenné, `"hlavni_dum": false` – žádný dům se nezvýrazní.
 - `pribeh`: `menu` a `tlacitko` pojmenuj podle hlavního rodu („Příběh Novákových“), `rod` = číslo rodu (8–15).
   Bez vyplněného `uvod` ukáže úvodní stránka aspoň název a `lead` příběhu. Viz `pribehy.md`.
+- `galerie.skupiny`: názvy, úvodní věta a pořadí skupin fotek (`skupina` v `dokumenty.json`, viz `data.md`), např.
+  `"galerie": {"skupiny": [{"id": "tehdy", "nazev": "Tehdy a dnes", "uvod": "Stará fotka a dnešní ze stejného místa."}]}`.
+  Platí na stránce domu, osoby i příběhů; každá skupina dostane nadpis, fotky bez skupiny jdou na konec. Bez skupin
+  a dvojic zůstane jedna mřížka jako dřív. Prohlížeč na celou obrazovku jde po fotkách v pořadí galerie, dvojici ukáže
+  jako dva snímky se štítkem tehdy/dnes.
+- `pojmy` (jen projekt s domy): jak se říká místu webu, když to není obec, např.
+  `"pojmy": {"misto": "osada", "misto_2": "osady", "stred": "kapličky"}`. `misto` = 1. pád, `misto_2` = 2. pád, malým
+  písmenem; vyplň oba, jeden sám web nepoužije a `kontrola.py` na to upozorní. Převezme je menu, nadpisy, tlačítka,
+  přepínač na mapě a věty o místě; adresa `/obec/` a druh místa „Sousední vsi“ zůstanou. `stred` = 2. pád za „… od“
+  ve vzdálenosti na mapě (náměstí, kapličky), jde vyplnit i samostatně; bez něj „středu <misto_2>“. Bez `pojmy` píše
+  web obec / obce / návsi.
+- `menu.popisky`: jiný popisek stávající položky menu podle adresy stránky, např.
+  `"menu": {"popisky": {"/zapisy/": "Prameny", "/obec/": "Osada"}}`. Adresa přesně jako v menu (s lomítky na obou
+  koncích); má přednost i před `pribeh.menu` a `pojmy`. Novou položku menu tím nepřidáš (na to je `menu.navic`), prázdný popisek se nepoužije.
+- `menu.navic`: odkaz na vlastní stránku (`web/src/pages/<název>.astro`) v menu bez úpravy `Base.astro`, např.
+  `"menu": {"navic": [{"url": "/sousede/", "nazev": "Sousedé", "za": "/obec/"}]}`. `za` je adresa položky menu, za kterou
+  se odkaz zařadí (přesně jako v menu); bez `za`, nebo když ta položka v menu není, jde na konec první skupiny. Víc
+  odkazů za stejnou položkou zůstane v pořadí zápisu. Adresa jen `/…` (stránka tohoto webu); jinou a položku bez názvu
+  hlásí `kontrola.py` a export skončí chybou. Stránku samotnou `menu.navic` nevytvoří – bez ní odkaz vede na 404.
+- `novinky`: `false` = uživatel stránku „Co je nového“ nechce; export ji nevytvoří ani s `data/novinky.md` a už se na ni
+  neptej (*Novinky* níž). Jinak pole nevyplňuj.
 - Šablona `web.json` je prázdná – název nastav hned, jak znáš příjmení výchozí osoby (`kontrola.py` hlásí zbytky ukázky).
 - `nastroje_historie`: seznam jmen nástrojů (`["trebon.py"]`), která v `todo.md` a `STAV.md` zůstávají jako historie; `kontrola.py` je nehlásí jako chybějící.
 - `citlive_schvaleno`: seznam úryvků textu, které uživatel na webu schválil (např. `["oběsil se ve stodole"]`) –
@@ -85,6 +111,35 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
 Další aktualizace = jen `npm run nasadit`. Vlastní doménu lze nastavit v administraci Netlify.
 
 **Pozor:** „Netlify Drop“ (přetažení složky v prohlížeči) neumí Edge Functions → web by byl bez přihlášení. Nepoužívat.
+
+## Vlastní webhosting (FTP)
+Má-li uživatel běžný webhosting (Apache apod.) a chce ho použít, přihlašovací otázka tam nefunguje – bránu umí jen Netlify,
+Cloudflare a kontejner. Web proto chrání heslo na hostingu:
+1. Uživatel v administraci hostingu zahesluje složku webu (bývá „ochrana adresáře heslem“) a zapne HTTPS – udělá sám, heslo
+   nikam nezapisuj. Teprve pak se nahrávají soubory, jinak by web byl chvíli otevřený.
+2. Do `web.json` dej `"prihlaseni": {"hosting": true}`. Export a kontrola pak web berou jako neveřejný (ukáže i fotky
+   s `verejne: false` a obrázky jen pro osobní použití), takže to nastav, až když heslo opravdu je.
+3. `cd web && npm run data -- --nasazeni --hosting && npm run build`. Bez `hosting` nebo `otevreny` skončí chybou, i když je
+   vyplněná odpověď na otázku.
+4. Obsah `web/dist/` nahraje uživatel přes FTP (Cyberduck, WinSCP). Soubory smazané z webu na hostingu zůstanou, dokud je
+   nesmaže i tam.
+5. Ověř v anonymním okně, že se web ptá na heslo, a to i na přímé adrese obrázku (`/img/<klíč>.jpg`).
+
+`npm run nasadit`, `nasadit-cloudflare` a `deploy-caprover` samotné `hosting` odmítnou: heslo hostingu tam neplatí.
+
+## Novinky („Co je nového“)
+Než nasadíš **větší změnu na web, který už je nasazený**, a projekt nemá `data/novinky.md` ani `"novinky": false`, zeptej se
+jednou, jestli uživatel chce na webu stránku „Co je nového“. Při „ne“ zapiš `false` do `web.json`
+(`echo false | python3 -I tools/zapis.py web novinky -`) a už se neptej. Při „ano“ (nebo když soubor už je) zapiš novinku
+před nasazením:
+- **Zapiš,** když přibude stránka (příběh, větev rodu, dům, mapa, skupina fotek), když se stránka výrazně přepracuje, nebo když
+  nový nález změní, co o rodu nebo domu víme.
+- **Nezapisuj** opravu slova, doplnění pramene ani úpravu vzhledu. Novinky čte člověk, který se vrací; seznam drobností by
+  v nich schoval to podstatné.
+- Na začátek `data/novinky.md` dej oddíl `## <datum nasazení d. m. rrrr>` s jednou až třemi odrážkami a odkazy na nový obsah
+  (`data.md`). Text ukaž uživateli; platí i pro něj `soukromi.md`.
+
+Úvod ukáže nejvýš 3 oddíly z posledních 3 měsíců, počítáno k poslednímu `npm run data`. `/novinky/` je archiv všech.
 
 ## Náhled v Claude desktop
 Projekt má `.claude/launch.json` – náhled webu v Claude desktop spustí `npm --prefix web run dev` (port 4321). Data se

@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """Staré mapy z Archivu ČÚZK (ags.cuzk.gov.cz/archiv) bez prohlížeče: stabilní katastr, indikační skici, pozemkový katastr,
-seznam leteckých měřických snímků.
+letecké měřické snímky (seznam a pracovní náhledy).
 
 Archiv ČÚZK je webová aplikace nad službami ArcGIS. Token pro ně vydává veřejná služba ČÚZK (stejně jako v aplikaci),
 nástroj si ho obstará sám a uloží na hodinu do pracovni/.cuzk_token.
 
 Původ: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/tools/cuzk_archiv.py), commit bda6028, detekce prázdného
-obrázku (`prazdny`) a vrstva `relief` (DMR 5G, `magick()`) z 32bef07; úprava: bez závislosti na platnost.py (vyrez_sjtsk je tady) a na slusne.instaluj() (slusne.py se u nás zapíná importem).
+obrázku (`prazdny`) a vrstva `relief` (DMR 5G, `magick()`) z 32bef07; výkaz ploch v `listy`,
+S-1952 a ZM 10 v `rady` a odkaz na list u `export` a `lms --nahled` z eb7e19c; úprava: bez závislosti na platnost.py (vyrez_sjtsk je tady) a na slusne.instaluj() (slusne.py se u nás zapíná importem).
 
 Použití (z kořene projektu):
   cuzk_archiv.py listy "Horní Lhota 12" | "Ulice čp, Obec" | "Obec" | lat,lon
       které listy stabilního katastru pokrývají místo: katastrální obec stabilního katastru (často jiná než dnes – malá ves
       bývala součástí sousední), originální mapa (om_SIGN_INV, rok reambulace, listy om_SOUB), císařský otisk
-      (cio_SIGN_INV), evidenční mapa (změny 1883–1956, je-li naskenovaná) a indikační skica (S0X = předpona
-      rastrů ve službě skici).
+      (cio_SIGN_INV), evidenční mapa (změny 1883–1956, je-li naskenovaná), indikační skica (S0X = předpona
+      rastrů ve službě skici) a výkaz ploch (souhrn kultur celého katastru 1845 a 1948, ne po parcelách).
   cuzk_archiv.py rastry <sluzba> "vzor"
       rastry (listy) ve službě: stable = originální mapy a císařské otisky (vzor např. B2_a_4C_518),
       skici = indikační skici (vzor = S0X bez „c|“, např. BUD286018270), nonstable = ostatní
@@ -25,7 +26,8 @@ Použití (z kořene projektu):
   cuzk_archiv.py export <sluzba> <id> <vystup.jpg> [x0,y0,x1,y1] [sirka_px]
       list v plném rozlišení nebo jeho výřez. Výřez jako u vyrez.py: podíly 0–1 od levého horního rohu
       (celý list = 0,0,1,1; výchozí). Výchozí šířka 4000 px, max. asi 15000. Nejdřív stáhni celý list menší
-      (sirka 1500), najdi ves, pak výřez ve velkém.
+      (sirka 1500), najdi ves, pak výřez ve velkém. Vypíše i přímý odkaz na list v prohlížeči archivu (do „url“
+      v mapy.json); u indikačních skic a řad, kde odkaz není ověřený, jen úvodní stránku archivu.
   cuzk_archiv.py mapa <vrstva> "Horní Lhota 12" | lat,lon <vystup.jpg> [polomer_m] [px]
       georeferencovaná (spojená) vrstva kolem místa: pk = pozemkový katastr (~1900–1950, v S-JTSK, sedí na dnešní
       domy), originalni_mapy, cisarske_otisky, cenia50 = ortofoto CENIA z 50. let (většinou 1952–54, vypíše rok
@@ -39,13 +41,16 @@ Použití (z kořene projektu):
   cuzk_archiv.py rady "Horní Lhota 12" | lat,lon
       všechny mapové řady Archivu ČÚZK k místu (jako panel „Archivní mapy“ v aplikaci), nejen stabilní katastr:
       otisky katastrálních map (města často 1 : 1000, stav 1. pol. 20. stol.), mapa evidence nemovitostí, mapa
-      kultur, Státní mapa 1 : 5000 (víc vydání), Základní a vojenské mapy. U podrobných map najde id rastrů
-      ve službě nonstable pro export (rastry se jmenují jinak než klad, proto hledání podle části názvu).
-  cuzk_archiv.py lms "Horní Lhota 12" | lat,lon
-      které ročníky leteckých měřických snímků z 30.–60. let (armáda, © MO ČR) místo pokrývají – jen seznam.
-      Snímky si uživatel prohlédne v aplikaci Archiv ČÚZK; soubor je placený a jen pro vlastní potřebu (reference/podminky.md).
-V sandboxu Claude Code (`allowed_domains`) potřebuje dva hosty ČÚZK: `ags.cuzk.gov.cz` (archiv, token) a `ags.cuzk.cz`
-(adresní body RÚIAN, vrstva `pk` v `mapa`), u `mapa cenia50|vm3` ještě `gis.cenia.cz`. Server občas utne přenos nebo odmítne
+      kultur, Státní mapa 1 : 5000 (víc vydání), III. vojenské mapování, topografická mapa S-1952 1 : 5000 až
+      1 : 25 000 (50.–60. léta, budovy vidět), Základní mapa 1 : 10 000. Najde id rastrů ve službě nonstable pro
+      export (rastry se jmenují jinak než klad, proto hledání podle části názvu). Menší měřítka (generální mapa,
+      topografické mapy od 1 : 50 000, Základní mapy od 1 : 25 000) jen jmenuje: dům na nich není vidět.
+  cuzk_archiv.py lms "Horní Lhota 12" | lat,lon [--nahled]
+      které ročníky leteckých měřických snímků z 30.–60. let (armáda, © MO ČR) místo pokrývají. S --nahled uloží
+      z každého ročníku výřez ±400 m (800 px) do pracovni/lms/ ke čtení: snímek s místem nejblíž středu, okraj filmu
+      přeskočí. Soubor snímku je placený a jen pro vlastní potřebu: náhled do PDF ani na web ne (reference/podminky.md).
+V sandboxu Claude Code (`allowed_domains`) potřebuje host ČÚZK `ags.cuzk.gov.cz` (archiv, token, adresní body RÚIAN,
+vrstva `pk` v `mapa`), u `mapa cenia50|vm3` ještě `gis.cenia.cz`. Server občas utne přenos nebo odmítne
 velký výřez (šířka přes ~2000 px): nástroj zopakuje dotaz a u odmítnuté velikosti sám sníží šířku.
 Ber ohled na server: stahuj jen listy a výřezy, které čteš. Výsledek ulož do dokumentů a dál vyrez.py + mapy.json.
 """
@@ -72,7 +77,7 @@ DMR5G_CITACE = "ČÚZK, DMR 5G (letecké laserové skenování 2009–2013), CC 
 CENIA_CITACE = ("Historická ortofotomapa © CENIA 2010 a © GEODIS BRNO, spol. s r.o. 2010, Podkladové letecké snímky "
                 "poskytl VGHMÚř Dobruška, © MO ČR 2009")
 GEN = "https://ags.cuzk.gov.cz/arcgis2/rest/services/GenerateToken/Token/GPServer/GenerateToken"
-RUIAN = "https://ags.cuzk.cz/arcgis/rest/services/RUIAN/Prohlizeci_sluzba_nad_daty_RUIAN/MapServer"
+RUIAN = "https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/Prohlizeci_sluzba_nad_daty_RUIAN/MapServer"
 TOKEN = os.path.join(ROOT, "pracovni", ".cuzk_token")
 
 
@@ -151,13 +156,16 @@ def listy(m):
         if a.get("kme_SIGN_NOMEN"):
             print(f"  evidenční mapa (změny do 20. stol.): sign. {a.get('kme_SIGNATURA', '?')}, inv. č. {a.get('kme_INV_CISLO', '?')}, "
                   f"{a.get('kme_DAT_OD', '?')}–{a.get('kme_DAT_DO', '?')} → rastry nonstable \"{a['kme_SIGN_NOMEN']}\"")
-        s0x = a.get("S0X", "").split("|")[-1]
-        if not s0x:
+        s0x = (a.get("S0X") or "").split("|")[-1].strip()
+        if s0x in ("", "-"):   # klad má místo prázdné hodnoty i „-“ (Beroun 49.9638,14.0720, 13. 12. 2026)
             print("  indikační skica: není v kladu")
         elif s0x.startswith("MOR"):   # služba skici moravské skici nemá (Hlína MOR067318731, 5. 11. 2026)
             print(f"  indikační skica: {s0x} – ve službě skici Morava není, najít ručně v aplikaci Archiv ČÚZK")
         else:
             print(f"  indikační skica: → rastry skici \"{s0x}\"")
+        if a.get("vp_SIGN_NOMEN"):
+            print(f"  výkaz ploch (souhrn kultur celého katastru 1845 a 1948, ne po parcelách) → rastry nonstable "
+                  f"\"{a['vp_SIGN_NOMEN']}\"")
 
 
 def najdi_rastry(sluzba, vzor):
@@ -179,8 +187,20 @@ def rastry(sluzba, vzor):
         print("nic – zkus kratší vzor")
 
 
+# typ prohlížeče openmap.html podle začátku názvu rastru; upstream ověřil v aplikaci 25. 11. a 6. 12. 2026 (Lniště, Beroun)
+TYPY_PROHLIZECE = [("B2_a_4C_", "orm"), ("B2_a_6C_", "cioc"), ("B2_a_14C_", "kmevidc"), ("B3_3", "otiskyKM"),
+                   ("B5_1_", "menkyc"), ("B2_c_", "mapy_kult"), ("D6-1_", "sm5"), ("D1_21__", "3voj_sekce"),
+                   ("D1_22__", "3voj_spec"), ("B2_d_1", "vykazyPloch"), ("D7_", "topo1952"), ("D8_", "zm")]
+
+
+def odkaz_listu(nazev):
+    """Přímý odkaz na list (rastr) v prohlížeči Archivu ČÚZK; u neověřené řady úvodní stránka archivu."""
+    typ = next((t for p, t in TYPY_PROHLIZECE if nazev.startswith(p)), None)
+    return f"{REFERER}openmap.html?typ={typ}&idrastru={urllib.parse.quote(nazev)}" if typ else REFERER
+
+
 def export(sluzba, rid, out, vyrez="0,0,1,1", sirka=4000):
-    d = archiv(f"archiv_nespojene_{sluzba}/ImageServer/query", {"objectIds": rid, "outFields": "OBJECTID",
+    d = archiv(f"archiv_nespojene_{sluzba}/ImageServer/query", {"objectIds": rid, "outFields": "OBJECTID,Name",
                                                                 "returnGeometry": "true", "f": "json"})
     r = d["features"][0]["geometry"]["rings"][0]
     X0, X1 = min(p[0] for p in r), max(p[0] for p in r)
@@ -201,6 +221,7 @@ def export(sluzba, rid, out, vyrez="0,0,1,1", sirka=4000):
         print(f"Server odmítl velikost obrázku (image exceeds the size limit) – zkouším šířku {sirka} px.", file=sys.stderr)
     save_jpeg(img, out)
     print(f"{out} {sirka}×{vyska}")
+    print(f"odkaz na list (url do mapy.json): {odkaz_listu(d['features'][0].get('attributes', {}).get('Name') or '')}")
 
 
 def prehled(sluzba, vzor, out, sirka=600):
@@ -245,20 +266,25 @@ BILA = 245            # jas, od kterého je pixel „bílý“
 PRAZDNY_PODIL = .98   # podíl bílých pixelů, od kterého je obrázek prázdný (vrstva místo nepokrývá)
 
 
-def prazdny(img):
-    """Je obrázek (JPEG z exportu) skoro celý bílý? Bez knihovny Pillow nepozná – vrátí False."""
+def podil_jasu(img, od, do=256):
+    """Podíl pixelů JPEGu s jasem od–do (0–255). Bez knihovny Pillow nebo u ne-obrázku vrátí 0."""
     try:
         import io
         from PIL import Image
     except ImportError:
-        return False
+        return 0
     try:
         sedy = Image.open(io.BytesIO(img)).convert("L")
     except OSError:
-        return False   # není obrázek – save_jpeg vypíše, co server poslal
+        return 0   # není obrázek – save_jpeg vypíše, co server poslal
     sedy.thumbnail((300, 300))
     hist = sedy.histogram()
-    return sum(hist[BILA:]) / max(1, sum(hist)) >= PRAZDNY_PODIL
+    return sum(hist[od:do]) / max(1, sum(hist))
+
+
+def prazdny(img):
+    """Je obrázek (JPEG z exportu) skoro celý bílý (vrstva místo nepokrývá)?"""
+    return podil_jasu(img, BILA) >= PRAZDNY_PODIL
 
 
 def obalka(bbox):
@@ -353,22 +379,64 @@ def adresy(bbox, px, out):
     print(f"{cil} – modře dnešní čísla domů (pracovní obrázek; vrstva sedí na dnešní mapu zpravidla do pár metrů)")
 
 
-def lms(m):
-    """Ročníky leteckých měřických snímků nad místem (katalog, žádné obrázky)."""
+LMS = "LMS_1930_40_50_60s/ImageServer"
+LMS_POLOMER = 400   # m; snímky jsou usazené jen přibližně, ves bývá 100–150 m mimo střed (Lniště 1949–1966)
+LMS_PX = 800
+CERNA, OKRAJ_PODIL = 20, .3   # víc než 30 % černých pixelů = okraj filmu (rámeček, počítadlo), ne krajina
+
+
+def od_stredu(geometrie, x, y):
+    """Vzdálenost bodu od středu snímku v šířkách snímku: u okraje bývá místo mimo film nebo zkreslené."""
+    body = geometrie["rings"][0]
+    xs, ys = [p[0] for p in body], [p[1] for p in body]
+    sirka = max(1, max(xs) - min(xs))
+    return math.hypot((max(xs) + min(xs)) / 2 - x, (max(ys) + min(ys)) / 2 - y) / sirka
+
+
+def lms_nahled(snimky, x, y, slozka):
+    """Z každého ročníku jeden náhled kolem místa: snímek s místem nejblíž středu, okraj filmu přeskočí."""
+    os.makedirs(slozka, exist_ok=True)
+    r = LMS_POLOMER
+    for rok, rada in sorted(snimky.items()):
+        for snimek in sorted(rada, key=lambda s: od_stredu(s["geometry"], x, y))[:2]:   # 2. pokus, když 1. je okraj filmu
+            img = archiv(f"{LMS}/exportImage", {
+                "f": "image", "bbox": f"{x - r:.1f},{y - r:.1f},{x + r:.1f},{y + r:.1f}", "bboxSR": 5514,
+                "imageSR": 5514, "size": f"{LMS_PX},{LMS_PX}", "format": "jpg",
+                "mosaicRule": json.dumps({"mosaicMethod": "esriMosaicLockRaster",
+                                          "lockRasterIds": [snimek["attributes"]["OBJECTID"]]})}, binary=True)
+            if podil_jasu(img, 0, CERNA) < OKRAJ_PODIL:
+                out = os.path.join(slozka, f"lms_{rok}_{snimek['attributes']['Name']}.jpg")
+                save_jpeg(img, out)
+                print(f"{rok}: {out}")
+                break
+        else:
+            print(f"{rok}: místo jen na okraji filmu, náhled neuložen (ročník v aplikaci: {REFERER}?start=lms)")
+    print("Náhledy jen ke čtení (pracovni/, do PDF ani na web ne). Prohlédni každý: některý ročník ukáže jiné místo, "
+          "porovnávej podle návsi a cest, ne podle středu obrázku.")
+
+
+def lms(m, nahled=False):
+    """Ročníky leteckých měřických snímků nad místem; s nahled i pracovní výřezy kolem místa."""
     x, y = mista.sjtsk(*mista.stred(m))
-    d = archiv("LMS_1930_40_50_60s/ImageServer/query", {
+    d = archiv(f"{LMS}/query", {
         "geometry": json.dumps({"x": x, "y": y, "spatialReference": {"wkid": 5514}}), "geometryType": "esriGeometryPoint",
-        "spatialRel": "esriSpatialRelIntersects", "outFields": "Name", "returnGeometry": "false", "f": "json"})
+        "spatialRel": "esriSpatialRelIntersects", "outFields": "OBJECTID,Name", "returnGeometry": str(nahled).lower(),
+        "f": "json"})
     rocniky = {}
     for f in d.get("features", []):   # Name = mise.rok.řada.snímek, např. WMSA08.1949.TSVI81.04066
-        rocniky.setdefault(f["attributes"]["Name"].split(".")[1], []).append(f["attributes"]["Name"])
+        rocniky.setdefault(f["attributes"]["Name"].split(".")[1], []).append(f)
     if not rocniky:
         return print("letecké měřické snímky: místo nepokrývají")
-    for rok, snimky in sorted(rocniky.items()):
-        print(f"{rok}: {len(snimky)}× ({', '.join(sorted(snimky)[:3])}{', …' if len(snimky) > 3 else ''})")
-    print(f"Prohlédni v aplikaci: {REFERER}?start=lms (snímky jen prohlížet a popsat, výřez do výstupu ne)")
+    for rok, rada in sorted(rocniky.items()):
+        jmena = sorted(f["attributes"]["Name"] for f in rada)
+        print(f"{rok}: {len(jmena)}× ({', '.join(jmena[:3])}{', …' if len(jmena) > 3 else ''})")
+    if nahled:
+        return lms_nahled(rocniky, x, y, os.path.join(ROOT, "pracovni", "lms"))
+    print(f"Prohlédni v aplikaci: {REFERER}?start=lms, nebo náhledy: lms <místo> --nahled "
+          "(snímky jen prohlížet a popsat, výřez do výstupu ne)")
 
 
+S1952_S_BUDOVAMI = ("1:5000", "1:10000", "1:25000")   # topografické mapy, na kterých jsou vidět jednotlivé stavby
 # vrstva kladu → (popis, jak z atributů poskládat části názvů rastrů ve službě nonstable)
 RADY = {
     16: ("otisk katastrální mapy",   # klad „c0131-1“, rastr „B3_3C_131-1__2_25“
@@ -381,26 +449,33 @@ RADY = {
     5: ("III. vojenské mapování",
         lambda a: [f"D1_21__{a['KLD75']}-{n}" for n in a["KLD25no"].split("|")]),
     6: ("III. vojenské mapování", lambda a: [a["SIGN_NOMEN"]]),   # rastry „D1_22__4453_01“ … = vydání
+    # None = menší měřítko, jen jmenovat: dům na něm není vidět
+    4: ("topografická mapa S-1952",   # rastr = SIGN_NOMEN („D7_2__M-33-114-C-a-2“)
+        lambda a: [a["SIGN_NOMEN"]] if a.get("MERITKO", "").replace(" ", "") in S1952_S_BUDOVAMI else None),
+    15: ("Základní mapa",   # rastr „D8_1_1_32-24-05_2018“
+         lambda a: [f"{a['SIGNATURA']}_{a['SKENY']}_"] if a.get("VRSTVA") == "ZM10" else None),
 }
 BEZ_RASTRU = {0, 3, 11}   # letecké snímky (lms), stabilní katastr (listy), sbírka map celých zemí
 
 
 def rady(m):
     d = klady(*mista.stred(m))
-    drobne = set()   # malá měřítka (ZM, vojenské, generální) – k domu nic, jen zmínit
+    drobne = set()   # menší měřítka (generální mapa, topografické a Základní mapy) – jen zmínit
     for r in d.get("results", []):
         lid, a = r["layerId"], {k: v for k, v in r["attributes"].items() if v and str(v).strip() not in ("", "Null")}
         if lid in BEZ_RASTRU:
             continue
-        if lid not in RADY:
-            drobne.add(r["layerName"].replace("archiv_nespojene_", "").replace("_klady", ""))
+        try:
+            vzory = RADY[lid][1](a) if lid in RADY else None
+        except KeyError:   # prázdné pole (list bez skenu) výš vypadlo z atributů
+            vzory = []
+        if vzory is None:
+            drobne.add((a.get("NAZEV_JEDNOTKY") or r["layerName"]).strip())
             continue
-        nazev = (a.get("NAZEV_JEDNOTKY") or a.get("NML") or a.get("MAPNAME") or "").strip()
+        nazev = (a.get("NAZEV_JEDNOTKY") or a.get("NML") or a.get("MAPNAME") or a.get("MERITKO") or "").strip()
         roky = a.get("ROKY") or a.get("ROZP_DAT") or a.get("DAT_OD") or a.get("meritko") or ""
         print(f"{RADY[lid][0]}: {nazev} {roky}".rstrip())
-        try:
-            vzory = RADY[lid][1](a)
-        except KeyError:   # prázdné pole (list bez skenu) výš vypadlo z atributů
+        if not vzory:
             print("   → list není naskenovaný (prohlédni v aplikaci)")
             continue
         nalez = [f"{f['attributes']['OBJECTID']} {f['attributes']['Name']}" for vzor in vzory for f in archiv(
@@ -410,7 +485,7 @@ def rady(m):
         print("   → export nonstable " + (" | ".join(nalez[:8]) + (f" | … ({len(nalez)})" if len(nalez) > 8 else "")
                                          if nalez else f"rastr „{' | '.join(vzory)}“ nenalezen"))
     if drobne:
-        print("malá měřítka (rastry hledej v aplikaci): " + ", ".join(sorted(drobne)))
+        print("menší měřítka (dům na nich není vidět, jen v aplikaci): " + "; ".join(sorted(drobne)))
     print("Stabilní katastr: listy; letecké snímky: lms.")
 
 
@@ -429,6 +504,6 @@ if __name__ == "__main__":
     elif len(a) >= 2 and a[0] == "rady":
         rady(a[1])
     elif len(a) >= 2 and a[0] == "lms":
-        lms(a[1])
+        lms(a[1], "--nahled" in a[2:])
     else:
         sys.exit(__doc__)

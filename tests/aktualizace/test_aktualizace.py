@@ -10,7 +10,7 @@ import glob, os, shutil, subprocess, sys, tempfile, time, traceback
 
 SKILL = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "shared")
 RADKY = [f"radek {i}" for i in range(1, 21)]
-POCET = 23   # počet případů v pripady()
+POCET = 24   # počet případů v pripady()
 PRESKOCENO = "přeskočeno: "   # případ, který tu nejde vyzkoušet (počítá se zvlášť)
 
 
@@ -405,6 +405,20 @@ def pripady(koren):
     out2 = spust(s, p4)
     assert "Knihy přesunuté" not in out2 and ".gitignore: doplněno" not in out2 and cti(os.path.join(p4, ".gitignore")) == gi, out2
     yield "celé knihy: knihy/ v .gitignore, pracovni/*_manual/ přesunuté, ostatní ponecháno, druhý běh nic"
+
+    # 24. starší projekt bez vystup/ v .gitignore (má jen knihy/): doplní se, ať se soukromé kopie příběhů nedostanou
+    #     do gitu; vlastní řádky zůstanou a zápis, který už tam je (i /vystup bez lomítka na konci), se nezdvojí
+    p5 = os.path.join(koren, "projekt_vystup")
+    spust(s, p5)
+    gi5 = os.path.join(p5, ".gitignore")
+    zapis(gi5, "moje/\nknihy/\n")
+    out = spust(s, p5)
+    assert cti(gi5).startswith("moje/\nknihy/\n") and cti(gi5).splitlines().count("knihy/") == 1, cti(gi5)
+    assert cti(gi5).splitlines().count("vystup/") == 1 and ".gitignore: doplněno vystup/" in out, out + cti(gi5)
+    zapis(gi5, "knihy/\n/vystup\n")
+    out = spust(s, p5)
+    assert cti(gi5) == "knihy/\n/vystup\n" and ".gitignore: doplněno" not in out, out + cti(gi5)
+    yield "vystup/ se doplní do .gitignore staršího projektu, existující zápis se nezdvojí"
 
 
 def main():

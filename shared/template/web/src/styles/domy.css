@@ -1,7 +1,7 @@
 /* Dějiny domu a obce (stránky domy, dum/[slug], obec). Načítá se jen z nich, rodokmenové stránky o něm nevědí.
    Původ: pravidla pro časovou osu, karty domů a kartičky pramenů vycházejí z src/styles/global.css a modern.css
    projektu dejiny-domu-skill (https://github.com/vzoha/dejiny-domu-skill, commit bda6028bae08307727a4449931497c9f163ea691),
-   přepsané na proměnné naší šablony. */
+   přepsané na proměnné naší šablony. Z eb7e19c: výška porovnávače map a odkazy pod mapou. */
 
 /* časová osa (obec, dům) */
 .timeline { list-style: none; margin: 0.5rem 0 1rem; padding: 0; border-left: 3px solid var(--line); }
@@ -59,7 +59,12 @@ td .chip { white-space: nowrap; }
 .cmp-box:not(.cmp-side) img + img { position: absolute; inset: 0; }
 .cmp-box.cmp-side { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
 .cmp-names { display: flex; justify-content: space-between; gap: 1rem; margin: 0.5rem 0.2rem 0; }
-.cmp-names span:last-child { text-align: right; }
+.cmp-names > span:last-child { text-align: right; }
+.cmp-names a { margin-left: 0.5rem; white-space: nowrap; }
+/* mapa i s lištou a názvy se vejde na výšku okna (--ar = šířka / výška mapy, nastaví skript); vedle sebe dvě mapy */
+.cmp :is(.cmp-ctl, .cmp-box, .cmp-names) { max-width: calc((100svh - 10rem) * var(--ar, 100)); margin-inline: auto; }
+.cmp-2 :is(.cmp-ctl, .cmp-box, .cmp-names) { max-width: calc((100svh - 10rem) * var(--ar, 100) * 2); }
+.map-links { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; margin: 0.3rem 0 0.1rem; }
 @media (max-width: 640px) {
   .cmp-ctl { flex-wrap: wrap; justify-content: space-between; padding: 0.7rem 0.8rem; }
   .cmp-ctl input[type=range] { order: 3; flex-basis: 100%; margin: 0.4rem 0 0.2rem; }

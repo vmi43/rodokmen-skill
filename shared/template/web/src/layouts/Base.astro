@@ -1,16 +1,17 @@
 ---
 import '../styles/global.css';
-import { config, hasPeople, hasHouses, maps } from '../lib/data.js';
+import { config, hasPeople, hasHouses, maps, pojmy, velke } from '../lib/data.js';
+import { sNavic, sPopisky } from '../lib/menu.js';
 const siteName = config.nazev || 'Rodokmen';
 const { title, description = config.popis || siteName, wide = false, wider = false, full = false } = Astro.props;
 const path = Astro.url.pathname;
-const groups = [
-  [['/', 'Úvod'], ...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || (hasPeople ? 'Příběh rodu' : 'Příběh')]] : []), ['/zajimavosti/', 'Zajímavosti']],
-  ...(hasHouses ? [[['/obec/', 'Obec'], ['/domy/', 'Domy'], ...(maps.length ? [['/mapy/', 'Staré mapy']] : [])]] : []),
+const groups = sPopisky(sNavic([
+  [['/', 'Úvod'], ...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || (hasPeople ? 'Příběh rodu' : 'Příběh')]] : []), ['/zajimavosti/', 'Zajímavosti'], ...(config.maNovinky ? [['/novinky/', 'Co je nového']] : [])],
+  ...(hasHouses ? [[['/obec/', velke(pojmy.misto)], ['/domy/', 'Domy'], ...(maps.length ? [['/mapy/', 'Staré mapy']] : [])]] : []),
   ...(hasPeople ? [[['/rody/', 'Rody'], ['/mapa/', 'Mapa'], ['/vejir/', 'Vějíř'], ['/predci/', 'Předci'], ['/zapisy/', 'Zápisy'], ['/hledame/', 'Co hledáme']]]
     : [[['/zapisy/', 'Zápisy'], ['/hledame/', 'Co hledáme']]]),
   [['/hledat/', 'Hledat']],
-];
+], config.menu), config.menu);
 const current = (url) => ((url === '/' ? path === '/' : path.startsWith(url)) ? 'page' : undefined);
 ---
 <!doctype html>
@@ -29,7 +30,7 @@ const current = (url) => ((url === '/' ? path === '/' : path.startsWith(url)) ? 
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav">
         {groups.map((g, i) => (
-          <div class={`nav-group nav-group-${i + 1}`}>
+          <div class={`nav-group nav-group-${i + 1}${i === groups.length - 1 ? ' nav-search' : ''}`}>
             {g.map(([url, label]) => <a href={url} aria-current={current(url)}>{label}</a>)}
           </div>
         ))}
@@ -48,5 +49,34 @@ const current = (url) => ((url === '/' ? path === '/' : path.startsWith(url)) ? 
     {!full && <footer class="site-footer">
       {config.zapati || 'Dohledáno v digitalizovaných matrikách'} · rodinný web, neveřejný
     </footer>}
+    <script>
+      // Původ: Base.astro z dejiny-domu-skill (eb7e19c). Prameny (poznámky pod čarou) sbalené na konci stránky: v textu jen číslo, klik na něj blok rozbalí
+      // a skočí na pramen. Bez JavaScriptu zůstane seznam rozbalený jako dřív.
+      for (const sec of document.querySelectorAll<HTMLElement>('section[data-footnotes]')) {
+        const ol = sec.querySelector('ol');
+        if (!ol) continue;
+        const det = document.createElement('details');
+        det.className = 'prameny';
+        det.innerHTML = `<summary>Prameny (${ol.children.length})</summary>`;
+        det.append(ol);
+        sec.append(det);
+      }
+      // Dvě čísla hned za sebou oddělit čárkou (3,4 ne „34“); CSS mezi nimi text nevidí, proto tady.
+      for (const sup of document.querySelectorAll('sup:has(> a[data-footnote-ref])')) {
+        const pred = sup.previousSibling;
+        if (pred instanceof Element && pred.matches('sup:has(> a[data-footnote-ref])')) sup.prepend(',');
+      }
+      // Rozbalit dřív, než prohlížeč na pramen skočí (výchozí akce odkazu); skok i zvýraznění :target pak udělá sám.
+      const otevri = (hash: string) => {
+        if (!hash.startsWith('#user-content-fn-')) return;
+        const det = document.getElementById(decodeURIComponent(hash.slice(1)))?.closest('details');
+        if (det) det.open = true;
+      };
+      document.addEventListener('click', (e) => {
+        const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-footnote-ref]');
+        if (a) otevri(a.hash);
+      });
+      if (location.hash) { otevri(location.hash); document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(); }
+    </script>
   </body>
 </html>

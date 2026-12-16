@@ -65,6 +65,7 @@ P = {
 - `druh`: N, O, Z, I (index/rejstřík), S (sčítání – jeden zápis na sčítací arch, klíč v `r` všech členů domácnosti;
   vzor přepisu v `scitani.md`), J (jiný pramen).
 - `datum` jako v češtině („14. 2. 1890“, „3/1867“, „1797“) – web podle něj řadí.
+- `snimek`: číslo snímku ve svazku – bez něj se zápis ve svazku znovu nenajde (`kontrola.py` upozorní u každého zápisu se `svazek`).
 
 ## `svazky.json`
 `{"1a0b2337": {"archiv": "SOA Zámrsk – Sbírka matrik…", "portal": "ARON", "svazek": "N Holice 1880–1900, sign. …",
@@ -106,6 +107,25 @@ jen ji výraz `re` nechytí ve skloňovaném tvaru („v Přesece“ × `Přesek
 ## `dokumenty.json` – rodinné fotky a dokumenty na webu
 `[{"img": "foto_svatba_1919", "popis": "Svatba Jana a Josefy, Holice 1919.", "osoby": [8, 9]}]`
 Obrázek ulož přes `vyrez.py dokumenty/<sken>.jpg foto_svatba_1919` (vznikne `vyrezy/` i `zdroje/`).
+- `domy` – čísla domů, u kterých se fotka ukáže (dějiny domu).
+- Galerie (nepovinné; bez nich je to jedna mřížka): `skupina` – id skupiny z `web.json` → `galerie.skupiny`
+  (např. `tehdy`, `rekonstrukce`), fotky bez skupiny jdou na konec („Další fotografie“); `poradi` – číslo pro pořadí
+  (menší dřív, bez něj na konec); `par` – `img` druhé fotky do dvojice „tehdy – dnes“ (stará fotka nebo kresba + dnešní
+  snímek ze stejného místa, třeba z `ortofota.py` nebo vlastní), ukážou se vedle sebe se štítky. Dnešní fotka nemusí
+  mít `osoby` ani `domy` – najde se podle `img`. `"format": "sirka"` u dvojice na šířku (jinak na výšku).
+  `kontrola.py` hlásí `par` na neexistující fotku a skupinu, která ve `web.json` chybí.
+- Údaje pod snímkem (web je ukáže šedě pod popiskem, prázdné vynechá): `autor` – kdo snímek pořídil nebo nakreslil;
+  `rok` – kdy, i přibližně („1935“, „asi 1925“, „před 1945“); `zdroj` – odkud je („album rodiny Novákových“,
+  „pohlednice, sbírka obce“); `url` – odkaz na původní zdroj; `licence` – za jakých podmínek smí na web („CC BY 4.0“,
+  „volné dílo“, „se souhlasem rodiny Novákových“); `licence_url` – odkaz na znění licence. Odkaz jen `https://…`,
+  `http://…`, stránka webu `/…` nebo kotva `#…`, jiný export vynechá a `kontrola.py` ho vypíše. Licence o zveřejnění
+  nerozhoduje (to dělají `verejne` a `skryt`), je to jen text pro čtenáře.
+- `verejne` – smí fotka na web bez přihlášení (`prihlaseni.otevreny: true`, nebo prázdná `prihlaseni.odpoved` bez `hosting`)?
+  `true` ano, `false` ne: na webu za přihlášením zůstane, na otevřený web ji export nedá – ani jako úvodní foto, ani
+  u zápisu či mapy se stejným klíčem (velikost písmen klíče nerozhoduje). Hodí se, když pamětník souhlasil jen s webem
+  pro rodinu. Bez pole se fotka ukáže; `kontrola.py` u webu bez přihlášení vypíše fotky bez `verejne`, ať u každé
+  rozhodnete.
+- `skryt: true` – na web nedávat vůbec (fotka zůstane v datech).
 
 ## `web.json` – nastavení webu
 Viz `web.md`.
@@ -114,9 +134,14 @@ Viz `web.md`.
 - `research_log.md` – tabulka `| # | datum | zdroj | rozsah | hledáno | výsledek | citace |`, nové řádky na konec, i negativní.
   Web ji zobrazuje jako „Výzkumný deník“. Řádky přidávej `python3 -I tools/zapis.py denik …` (číslo přidělí sám pod zámkem; souběžná session v téže složce může vzít číslo dřív, proto číslo deníku do poznámek u osob a v textech piš až po zápisu řádku, z výpisu nástroje).
 - `zajimavosti.md` – `## Nadpis` + text, odkazy `[Jméno](/osoba/<slug>/)`.
+- `novinky.md` – „Co je nového“ (jen na přání, `web.md` → *Novinky*): nejnovější nahoře, nadpis `## 12. 3. 2026` (datum
+  nasazení) a pod ním odrážky s odkazy na nový obsah (`[Příběh mlýna](/pribehy/mlyn/)`). Oddíl s jiným nadpisem než datem
+  zůstane na stránce `/novinky/`, na úvod se nedostane.
 - `pribeh.md` – „Příběh <hlavního rodu>“: frontmatter `title`, `lead` + kapitoly `##`; když soubor neexistuje,
   položka menu se skryje. Jak psát: `pribehy.md`.
-- Poznámky pro Clauda v markdownu piš jako `<!-- … -->` – na web nejdou.
+- Poznámky pro Clauda v markdownu piš jako `<!-- … -->` – na web nejdou. V `osoby.py` a `domy.py` patří do komentáře `#`.
+  Cesty projektu (`data/`, `zdroje/`, `~/`), názvy souborů `.py` a `.json` a „na web ne…“ v textech webu, faktech osob
+  a poznámkách domů hlásí `kontrola.py` jako pracovní poznámku – čtenáři nic neřeknou.
 - `archivni_dotazy.md`, `udaje_od_rodiny.md` – volný text.
 
 ## Import rodinného stromu (Fáze 1)

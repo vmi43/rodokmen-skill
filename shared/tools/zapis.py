@@ -25,7 +25,7 @@ nástroj nic nezmění a vypíše je (pak --sloucit, nebo --prepsat). Python skr
   zapis.py --smazat <klíč zápisu>
     Smaže zápis, který se ukázal jako omyl (cizí rodina): položku v zaznamy, prepisy a zvyrazneni (zbytek souborů
     zůstane doslova) a výřezy vyrezy/<klíč>.jpg a zdroje/<klíč>.jpg přesune do pracovni/smazano_<datum>/ (jdou vrátit).
-    Když zápis ještě cituje osoba, boční příbuzný nebo text na webu (osoby.py, pribeh.md, zajimavosti.md, web.json),
+    Když zápis ještě cituje osoba, boční příbuzný nebo text na webu (osoby.py, pribeh.md, zajimavosti.md, novinky.md, web.json),
     nic nesmaže a vypíše kde; zmínky v deníku a dalších poznámkách jen ohlásí.
 Souběžní pomocníci se střídají přes zámek (pracovni/.zamky/), žádný zápis se neztratí. Ostatní nástroje u nás zapisují do data/ po svém (ne přes zapis()).
 
@@ -190,7 +190,7 @@ def bez_polozky(text, poz, idx):
     return text[:zacatek] + text[WS.match(text, za).end():]
 
 
-BLOKUJE = ("osoby.py", "pribeh.md", "zajimavosti.md", "web.json")   # z nich vzniká obsah webu – citace musí pryč
+BLOKUJE = ("osoby.py", "pribeh.md", "zajimavosti.md", "novinky.md", "web.json")   # z nich vzniká obsah webu – citace musí pryč
 
 
 def kdo_cituje(klic):

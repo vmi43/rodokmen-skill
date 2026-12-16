@@ -1,6 +1,6 @@
 # Portály archivů a jak z nich dostat snímky
 
-> Sekce Street View, NCAP a Fortepan: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/reference/portaly.md), commit 32bef07, beze změn. Sekce Encyklopedie dějin měst, Místní fotoarchivy, Slavné vily, Heimatbücher, Bundesarchiv a Bildarchiv Austria/Polona/SBC: ze stejného souboru, commit 5c1715b, beze změn textu (odkazují i na nástroje, které tu zatím nejsou, např. `akon.py`; postupuj ručně). Ostatní domovní portály (veduty, Ostrava, Europeana…) tu zatím nejsou, jejich přehled drží `prameny.md`.
+> Sekce Street View, NCAP a Fortepan: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/reference/portaly.md), commit 32bef07, beze změn. Sekce Encyklopedie dějin měst, Místní fotoarchivy, Slavné vily, Heimatbücher, Bundesarchiv a Bildarchiv Austria/Polona/SBC: ze stejného souboru, commit 5c1715b, beze změn textu (odkazují i na nástroje, které tu zatím nejsou, např. `akon.py`; postupuj ručně). Ostatní domovní portály (veduty, Ostrava, Europeana…) tu zatím nejsou, jejich přehled drží `prameny.md`. Sekce DNNT: ze stejného souboru, commit eb7e19c; podmínky NDK a seznam knihoven ověřeny znovu 14. 12. 2026, tvrzení o registraci v jednotlivých knihovnách vynechána, přidán příklad hledání předka.
 
 Matriky jsou online u osmi státních archivů – podle toho, **kde předci žili** (dnešní kraje zhruba odpovídají):
 
@@ -292,7 +292,10 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   Složka v cestě (`…/images/0046/…`, `…/NAD-856/dao/images/0701/…`) se liší mezi knihami i uvnitř jedné knihy –
   adresu nikdy neskládej, vždy celou z výstupu.
 - Snímky stahuj nástrojem: `python3 -I tools/soal_zoomify.py "<celá adresa>" 0 pracovni/x.jpg` (0 = plné rozlišení,
-  1 = poloviční, 2 = čtvrtinové na orientaci). Obrázkový server images.soalitomerice.cz neomezuje a cookies nepotřebuje.
+  1 = poloviční, 2 = čtvrtinové na orientaci). Obrázkový server images.soalitomerice.cz cookies nepotřebuje.
+- **Obrázkový server omezuje:** při rychlém stahování vrací HTTP 429 (27.–28. 11. 2026 podle upstreamu dejiny-domu-skill,
+  odeznělo za 5–25 min). Brzda proto pouští 2 dlaždice za s a nejvýš 150 za 10 min, pak nástroj sám počká (hlásí to);
+  celá stránka v plném rozlišení má ~140 dlaždic. Na orientaci ve svazku stahuj zmenšení `1` nebo `2`, dávku pusť na pozadí.
 - **POZOR na blokaci aplikace** (obrázky ne): přijde už po 25–100 rychlých krocích (listování výsledky, Zpět, rychlé
   `fetch`). Ohlásí ji stránka „!“ s **HTTP 200** (asi 116 bajtů) – kontroluj obsah, ne stavový kód. Dotazy jen postupně
   (žádné `Promise.all`), pauza aspoň 3 s, vždy jen jedna smyčka; po blokaci 35 minut nic (další pokusy ji prodlužují).
@@ -534,6 +537,37 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
 - Evidence hrobových míst: správa hřbitova (kdo je v hrobě uložen, kdo platí nájem – často žijící potomek);
   řada měst má online vyhledávání hrobů. Mezinárodně BillionGraves a Find a Grave.
 
+## DNNT – díla nedostupná na trhu (ndk.cz): tisk 20. století z domova – `tools/dnnt.py`
+Adresáře, ročenky, odborné časopisy a noviny zhruba 1900–2000 jsou v Krameriu NK „private“. Většina z nich má ale
+`dnnt: true` – čtenář zapojené knihovny je přečte z domova po přihlášení na **ndk.cz**. Pro dějiny městských domů je to
+hlavní zdroj; rodokmenu dají adresáře a ročenky povolání a bydliště předků ve 20. století.
+- **Podmínky NDK** (Všeobecné podmínky NDK-DNNT ze 4. 7. 2025, `https://ndk.cz/img/podminky-zpristupneni.pdf`, ověřeno
+  14. 12. 2026): jen osobní čtení registrovaného čtenáře zapojené knihovny, z území ČR; stahovat, ukládat, kopírovat
+  a šířit je zakázáno, za „robotizované“ vytěžování může NK přístup odepřít (`podminky.md`). Nástroj proto jen hledá
+  a dává úryvky; neveřejné stránky čte uživatel sám.
+- **Postup s nástrojem:** `dnnt.py hledej 'text_ocr:"Dlouhá 14"' --ulozit dl14` → `dnnt.py kontext <pid> 'slova'`
+  (úryvky bez přihlášení) → `dnnt.py ocr pracovni/dnnt/dl14.tsv` (veřejné stránky) → `dnnt.py adresa pracovni/dnnt/ocr
+  "Dlouhá" 14 16` (najde i „Dlou-há“). Celý adresář nebo obor nejdřív `hledej` s `--titul`. U předka hledej jménem
+  s obcí: `dnnt.py hledej 'text_ocr:(Obec OR Obci) AND text_ocr:(Novák OR Nováková)'`.
+- **Veřejně jinde:** `hledej` zkusí neveřejné stránky NK najít v České digitální knihovně (Krameria ostatních knihoven).
+  Kde je stejný titul, rok a strana veřejně (třeba v MZK nebo VKOL), přečte ji `ocr` sám; přidá i veřejné nálezy, které NK nemá.
+- **Čtecí list:** zbylé neveřejné stránky dá `hledej --ulozit dl14` do `pracovni/dnnt/dl14.html`. Pošli ho uživateli:
+  u každé stránky odkaz na ndk.cz, úryvek a políčko, kam vlastními slovy zapíše fakta. Tlačítkem stáhne `dl14_poznamky.tsv`,
+  uloží ho do `pracovni/dnnt/` a ty ho přečteš. Poznámka uživatele je `lit` s citací stránky, ne `doc`. Snímky obrazovky
+  ani zkopírovaný text z DNNT nechtěj, podmínky kopírování zakazují.
+- **Bez přihlášení** je vyhledávání veřejné i pro DNNT stránky (úryvky, test výskytu slova na stránce). OCR text
+  neveřejných stran bez přihlášení vrátí 403. Úryvek z vyhledávání je `lit` (čteno z OCR), ne `doc`, a nemusí být
+  souvislý text: umí slepit věty ze dvou různých článků téže stránky – souvislost ověř v celém OCR nebo na skenu.
+- **Přístup:** uživatel musí být čtenářem zapojené knihovny. Seznam knihoven: `https://ndk.cz/knihinst.json` (311 knihoven;
+  sloupce knihovna, způsob přihlášení – eduID / identity NDK, odkaz na vzdálenou registraci, terminálový přístup, kraj,
+  obec; 14. 12. 2026). Odkaz na vzdálenou registraci tam mají např. NK ČR a MZK Brno; ostatní knihovny mohou chtít
+  návštěvu. Ceny a možnosti ověř na webu knihovny.
+- Metadata a nadřazené číslo: `/search/api/v5.0/item/<pid>`.
+- Trvalý odkaz do `zaznamy.json`: `https://ndk.cz/uuid/<pid>`. Přepis ze skenu = `doc`; jen z OCR textu = `lit`.
+- Užitečné tituly: Adresář Republiky československé pro průmysl, živnosti… (1927–1938, podle oborů), Adresář hl. m. Prahy
+  1936, Orientační kniha Velké Prahy 1936/1937 (čp. → adresy), Stavitelské listy (stavební povolení), Právo lidu,
+  Národní listy, Lidové noviny, ročenky spolků, Dílo družstevní svépomoci (1933).
+
 ## Noviny a ročenky – `tools/anno.py`, `tools/anno_snap.py`, `tools/kramerius.py`
 **Kdy se vyplatí:** státní a vrchnostenští úředníci, soudci, učitelé, faráři, důstojníci, vojenští lékaři, notáři,
 poštmistři, starostové, podnikatelé – noviny otiskovaly jmenování, přeložení, vyznamenání, penze, konkurzy, oznámení
@@ -544,14 +578,16 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
   ALEX a annoshow jsou za Cloudflare – neobcházet.
 - Kramerius NK ČR (české noviny, ročenky, adresáře): `python3 -I tools/kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1900 TO 1910]'`.
   Jiná knihovna přes Českou digitální knihovnu: přidej `--knihovna vkol|mzk|cuni|vse`. OCR text veřejné stránky:
-  `kramerius.py text <pid> 'výraz'`. Než obrázek z Krameria půjde do výstupu: `kramerius.py autori <pid>` (licence
+  `kramerius.py text <pid> 'výraz'`. Které noviny obec zmiňují nejčastěji: `kramerius.py 'text_ocr:Obec' --tituly`.
+  Knihy s obcí v názvu (místní dějiny, paměti, vlastivědy): `kramerius.py knihy <kmen obce>` (Žamberk, „Paměti
+  žamberské“ → `žamber`). Které strany knihy jsou veřejné, po přihlášení (DNNT) a jen v knihovně: `kramerius.py stranky <uuid>`. Než obrázek z Krameria půjde do výstupu: `kramerius.py autori <pid>` (licence
   „public“ neznamená volné dílo, `reference/podminky.md`).
+  Neveřejné stránky 20. století čti přes DNNT (výše).
 - **Krajské Krameriusy** mívají víc volně přístupných regionálních titulů (krajské noviny, výroční zprávy škol)
-  a méně blokují než NK ČR – např. JVK České Budějovice (kramerius.cbvk.cz), SVK Plzeň (kramerius.svkpk.cz), MZK Brno.
-  API v7 bez přihlášení (přes `slusne.py curl`): hledání
-  `https://<server>/search/api/client/v7.0/search?q=text_ocr:"…"&fq=model:page`, text stránky
-  `…/api/client/v7.0/items/uuid:<pid>/ocr/text`, obrázek stránky `…/items/uuid:<pid>/image`, odkaz pro lidi
-  `https://<server>/uuid/<uuid>`. Fulltext neskloňuje – hledej i tvary v pádech („v Horní Lhotě“, „z Horní Lhoty“).
+  a méně blokují než NK ČR. Česká digitální knihovna je nemá všechny: přímo se ptá KVK Liberec `--knihovna kvkli`,
+  KK Vysočiny `kkvhb`, JVK České Budějovice `cbvk`, SVK Plzeň `svkpk` a MSVK Ostrava `svkos` (`vse` = ČDK i ony;
+  Reichenberger Zeitung: NK 40 ročníků, KVK Liberec 79). Když nástroj hlásí, že knihovny zůstaly NEPROHLEDANÉ,
+  nález tam není vyloučený: zopakuj později. Odkaz pro lidi `https://<server>/uuid/<uuid>`. Fulltext neskloňuje – hledej i tvary v pádech („v Horní Lhotě“, „z Horní Lhoty“).
   Tempo nejvýš 1 dotaz za 10 s a asi 10 za hodinu (po ~15 dotazech za 20 minut přišlo 403 na hodinu). 403 u titulu
   s licencí DNNT není blokace, jen nepřístupný dokument. Obrázek do výstupu jen po kontrole licence (`podminky.md`).
 - Vojenské schematismy: fulltext na archive.org (např. `militrschematis13kriegoog` = 1850).
@@ -819,11 +855,12 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
     (např. `HRA235018400`). Skica pak jde otevřít přímo: `https://ags.cuzk.gov.cz/archiv/openmap.html?typ=skicic&idrastru=<ID>`
     (list otisku `typ=cioc`); načítá se asi 20 s. ID rastru dá i tlačítko `#btn_skicic` v okně obce. Osada často nemá
     vlastní katastr (Polom → k. ú. Lhota u Dobrušky) – hledej podle sousední obce.
-  - **Čtení:** v budově je **červeně číslo popisné** a **černě číslo stavební parcely** (pozemkové parcely mají čísla
-    červená); záměna přečte celou ves obráceně. Při pochybnosti ověř na pár domech: vrstva pozemkového katastru
-    (archiv_spojene_pk) s adresními body RÚIAN ukáže, na které parcele stojí dnešní čp. „N° 35 Příjmení“ u pozemku
-    = patří k domu čp. 35.
-    Žlutá stavba dřevěná, růžová zděná. Popisky bývají vzhůru nohama (výřez otoč o 180°). U měst bývá intravilán prázdný.
+  - **Čtení:** v budově bývá **červeně číslo popisné** a **černě číslo stavební parcely**, na některých skicách naopak –
+    urči to na každé skice znovu (číslo shodné se stavební parcelou originální mapy je parcela, druhé čp.); záměna
+    přečte celou ves obráceně. Červené číslo na originální mapě ani otisku reambulaci neznamená (`prameny.md`).
+    Ověř na pár domech: vrstva pozemkového katastru (archiv_spojene_pk) s adresními body RÚIAN ukáže, na které
+    parcele stojí dnešní čp. „N° 35 Příjmení“ u pozemku = patří k domu čp. 35.
+    Žlutá stavba spalná (dřevo, došky), růžová nespalná (zpravidla zděná). Popisky bývají vzhůru nohama (výřez otoč o 180°). U měst bývá intravilán prázdný.
     Ulož snímkem obrazovky; ostrý výřez vsi dá i `tools/cuzk_archiv.py export` (přes brzdu, jen výřezy vsí pro rodinu, žádné hromadné stahování listů). Na web dej výřez se zakroužkovaným domem (u rodiny mívají staré mapy velký úspěch).
 - **Dnešní adresa domu** podle čísla popisného: RÚIAN (ČÚZK, vrstva AdresniMisto). Pozor, staré centrum mívá od 19. století
   stejná čp., ale předměstí a vesnice čísla přečíslovávaly. Hodí se na „procházku po stopách předků“.
@@ -831,6 +868,22 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
   CAPTCHou a je to údaj o žijícím člověku – nezjišťuj ho.
 
 ## Oběti 2. světové války
+- **Databáze obětí (holocaust.cz, Institut Terezínské iniciativy) – `tools/obeti.py`:** Židé deportovaní z českých
+  zemí (a Romové z tábora v Letech): narození, transporty, osud a u mnoha „Adresa/místo registrace v Protektorátu“
+  s číslem domu. **Přesné adresy jsou hlavně u Prahy**, jinde často jen obec.
+  - **Souhlas:** databáze obsahuje citlivé údaje a při vstupu chce potvrzení podmínek. Potvrdí je uživatel sám
+    v běžném terminálu v kořeni projektu (`python3 -I tools/obeti.py souhlas`; `!` v Claude Code nemá vstup z klávesnice;
+    platí 30 dní). Claude ho nespouští ani nepotvrzuje. Bez něj nástroj skončí s kódem 4: řekni uživateli, ať ho spustí.
+  - Osoba (rodokmen, obyvatel domu ze sčítání): `obeti.py hledat --prijmeni Nováková [--jmeno J] [--bydliste Obec]
+    [--rok 1890]` (příjmení i v ženském tvaru), pak `obeti.py detail <odkaz>`.
+  - Dům: `obeti.py ulice "Dlouhá" --cislo 7 --cislo 612` hledá podle názvu ulice (celá slova, bez čísla – s číslem
+    portál nenajde nic, část slova taky ne), pak čte detail každé oběti a seskupí je podle adresy. Hledej i **starý
+    název ulice a stará čísla** (rohový dům má dvě adresy, ulice se přejmenovávaly a přečíslovávaly). Bez `--cislo`
+    vypíše celou ulici: sousední domy se hodí jako kontext. Detail = 1 dotaz na osobu, dlouhá ulice → `--max`.
+  - Do výstupu jen fakta (jméno, narození, adresa, transport, osud) s citací „Databáze obětí, Institut Terezínské
+    iniciativy (holocaust.cz)“ a odkazem na oběť. Dokumenty a fotky ne: patří Národnímu archivu nebo dárcům.
+    Prázdný výsledek neznamená, že tam nikdo nežil (databáze má jen oběti, adresa u části chybí). Na web jako
+    ostatní citlivé údaje (`soukromi.md`).
 - **Arolsen Archives** (collections.arolsen-archives.org): dokumenty o vězních, nuceně nasazených a vysídlených. Vyhledávání
   v prohlížeči, vstupní prohlášení musí odsouhlasit uživatel.
 - **Mauthausen – Raum der Namen** (raumdernamen.mauthausen-memorial.org): vězni zemřelí v Mauthausenu, s datem a místem

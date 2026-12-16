@@ -3,7 +3,7 @@
 // Naše úprava: místa z data/mista.json se v naší šabloně jmenují housePlaces.
 // Mapa domů a okolních míst (Leaflet + OpenStreetMap). Hlavní dům zvýrazněný.
 import 'leaflet/dist/leaflet.css';
-import { houseList, housePlaces as places, village, href, houseTitle, mainHouse } from '../lib/data.js';
+import { houseList, housePlaces as places, village, href, houseTitle, mainHouse, pojmy, velke } from '../lib/data.js';
 import { PLACE_KINDS, distText } from '../lib/places.js';
 const { height = '70vh', compact = false, focus = null } = Astro.props;
 const points = [
@@ -17,7 +17,9 @@ const points = [
 const center = village.lat != null ? [village.lat, village.lon] : null;
 const mainPoint = points.find((p) => p.main);
 const kinds = { ...PLACE_KINDS, main: { ...PLACE_KINDS.main, name: mainPoint?.label ?? PLACE_KINDS.main.name } };
-const payload = JSON.stringify({ points, center, compact, focus: !!focus, kinds });
+// Tlačítko výřezu podle pojmu místa (web.json → pojmy; z eb7e19c); bez nastavení zůstane „Ves“.
+const vyrez = pojmy.vlastni ? { nazev: velke(pojmy.misto), titul: `Přiblížit na místa ${pojmy.misto_2}` } : undefined;
+const payload = JSON.stringify({ points, center, compact, focus: !!focus, kinds, vyrez });
 ---
 <div class="fmap" style={`height:${height}`} data-map={payload}></div>
 
@@ -26,7 +28,7 @@ const payload = JSON.stringify({ points, center, compact, focus: !!focus, kinds 
   const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
   for (const el of document.querySelectorAll<HTMLElement>('.fmap')) {
-    const { points, center, compact, focus, kinds } = JSON.parse(el.dataset.map!);
+    const { points, center, compact, focus, kinds, vyrez } = JSON.parse(el.dataset.map!);
     // Gesture handling: page scroll stays page scroll. Zoom with Ctrl/⌘ + wheel, on touch move with two fingers.
     const touch = window.matchMedia('(pointer: coarse)').matches;
     const map = L.map(el, { scrollWheelZoom: false, dragging: !touch, tap: false });
@@ -50,7 +52,7 @@ const payload = JSON.stringify({ points, center, compact, focus: !!focus, kinds 
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
     // Ortofoto a stabilní katastr ČÚZK (WMS) – přepínač vrstev vpravo nahoře
-    const orto = L.tileLayer.wms('https://ags.cuzk.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer', {
+    const orto = L.tileLayer.wms('https://ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer', {
       layers: '0', format: 'image/png', maxZoom: 20, attribution: '&copy; ČÚZK',
     });
     const katastr = L.tileLayer.wms('https://services.cuzk.cz/wms/wms.asp', {
@@ -121,7 +123,7 @@ const payload = JSON.stringify({ points, center, compact, focus: !!focus, kinds 
         onAdd() {
           const box = L.DomUtil.create('div', 'leaflet-bar fmap-view');
           L.DomEvent.disableClickPropagation(box);
-          box.innerHTML = '<button type="button" data-z="near" class="on" title="Přiblížit na ves">Ves</button>'
+          box.innerHTML = `<button type="button" data-z="near" class="on" title="${esc(vyrez?.titul ?? 'Přiblížit na ves')}">${esc(vyrez?.nazev ?? 'Ves')}</button>`
             + '<button type="button" data-z="all" title="Ukázat i místa v okolí">Okolí</button>';
           const btns = box.querySelectorAll<HTMLButtonElement>('button');
           btns.forEach((b) => b.addEventListener('click', () => {

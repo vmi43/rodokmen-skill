@@ -11,12 +11,13 @@ Použití (z kořene projektu: python3 -I tools/slusne.py tools/mista.py …):
       mapy.com nebo openstreetmap.org); uloží se jako ruční ("rucne": true), `znovu` je nepřepíše
   mista.py ruian "Horní Lhota 12"
       dům podle RÚIAN (ČÚZK, bez klíče; najde i malé osady): adresa s dnešní obcí, lat/lon, parcela pod domem a katastrální
-      území. Dotaz = "Osada čp", "Ulice čp", "Ulice čp/čo" nebo ve městě i "Ulice čo"; obec za čárkou zúží výběr
+      území. Dotaz = "Osada čp", "Ulice čp", "Ulice čp/čo", ve městě i "Ulice čo", evidenční číslo (chata)
+      "Osada ev. 7" – čp. 7 a ev. č. 7 jsou dva domy; obec za čárkou zúží výběr
       ("Husova 66, Beroun"). Dnešní obec a k. ú. se často liší od toho, co uživatel čeká.
       Za čárkou smí být dnešní obec, obec s PSČ, nebo jen PSČ („Lhota 14, 12399“): „Lhota 14, Dubá nad Lesem“
       nic nenajde (Lhota je samostatné k. ú.), nástroj pak vypíše, co k adrese zná jinde. `okoli` a `parcely` přijmou
       i celou adresu z výpisu `ruian` (nebo „lat,lon“).
-      V sandboxu Claude Code musí být povolený host `ags.cuzk.cz`.
+      V sandboxu Claude Code musí být povolený host `ags.cuzk.gov.cz`.
   mista.py okoli <"Ulice čp/čo" | lat,lon> [polomer_m=80]
       všechny dnešní adresy v okolí (RÚIAN) podle čp.; adresy jedné budovy (roh) označí – pro tabulku adres domu v čase.
   mista.py parcely <"Osada čp" | lat,lon> [polomer_m=60] [vse]
@@ -35,7 +36,7 @@ Použití (z kořene projektu: python3 -I tools/slusne.py tools/mista.py …):
 
 Souřadnice pro adresu jsou v mista.json v klíči "adresy": {"14": {"lat": …, "lon": …, "mapy": "Lhota 14, …"}}.
 Ruční bod (např. zaniklý dům podle mapy z rodinné kroniky): přidej "rucne": true, nástroj ho nepřepíše.
-Původ bloku RÚIAN (`ruian`, `okoli`, `parcely`, odkazy na panorama): vzoha/dejiny-domu-skill (skills/dejiny-domu/tools/mista.py), commit 32bef07. Zbytek je náš.
+Původ bloku RÚIAN (`ruian`, `okoli`, `parcely`, odkazy na panorama): vzoha/dejiny-domu-skill (skills/dejiny-domu/tools/mista.py), commit 32bef07; z eb7e19c `vzory_adresy` (evidenční číslo, „Ulice čp“ u domu s čo). Zbytek je náš.
 
 API klíč Mapy.com (zdarma, základní tarif 250 000 kreditů měsíčně, jedno hledání = 4 kredity): založ si účet a projekt
 na https://developer.mapy.com/portal-muj-ucet/ a vytvoř klíč. Dej ho do proměnné prostředí MAPY_API_KEY nebo do souboru
@@ -164,7 +165,7 @@ def uloz(cache):
 
 # --- RÚIAN (ČÚZK, bez klíče): adresy, parcely a okolí domu. Převzato z vzoha/dejiny-domu-skill
 # (skills/dejiny-domu/tools/mista.py), commit bda6028; do našeho mista.py přidáno vedle Mapy.com, nic z něj se nenahrazuje.
-RUIAN = "https://ags.cuzk.cz/arcgis/rest/services/RUIAN/Prohlizeci_sluzba_nad_daty_RUIAN/MapServer"
+RUIAN = "https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/Prohlizeci_sluzba_nad_daty_RUIAN/MapServer"
 GEOMETRIE = "https://ags.cuzk.gov.cz/arcgis/rest/services/Utilities/Geometry/GeometryServer/project"
 STAVEBNI = 1            # druhcislovanikod: 1 stavební, 2 pozemková parcela
 ZASTAVENA_PLOCHA = 13   # druhpozemkukod „zastavěná plocha a nádvoří“
@@ -202,16 +203,31 @@ def ruian_q(vrstva, where, pole, geo=False, limit=None):
                 raise
 
 
-def adresni_mista(dotaz, pole, obec=""):
-    """Adresní místa RÚIAN pro „Osada čp“, „Ulice čp“, „Ulice čp/čo“ i „Ulice čo“, jen v obci „obec“ (je-li zadaná).
-    Velikost písmen RÚIAN rozlišuje („Na kopečku“) – bez nálezu hledá znovu bez ní (pomalé, ~7 s na dotaz)."""
+EVIDENCNI = re.compile(r"\s+(?:č\.?\s*ev\.?|ev\.?\s*č\.?|ev\.)\s*(?=\d+$)", re.I)   # „Osada ev. 7“, „č. ev. 7“, „ev. č. 7“
+
+
+def vzory_adresy(dotaz):
+    """Vzory LIKE pro adresu z dotazu a ulice+číslo pro záložní hledání. Evidenční číslo (chaty) je jiná řada než čp.:
+    čp. 5 a č. ev. 5 jsou dva domy, proto se hledá jen ta řada, kterou dotaz uvádí."""
     d = dotaz.replace(chr(39), "")
+    if ev := EVIDENCNI.search(d):   # „č.ev. 8, 74786 Kružberk“, „Strachaly č.ev. 12, 41108 Snědovice“, „Ulice č.ev. 7/5, Část, PSČ Obec“
+        ulice, cislo = d[:ev.start()], d[ev.end():]
+        return ([f"{ulice} č.ev. {cislo},%", f"{ulice} č.ev. {cislo}/%,%",
+                 f"č.ev. {cislo}, % {ulice}", f"č.ev. {cislo}, % {ulice},%"], f"{ulice} č.ev. {cislo}")
     ulice, _, cislo = d.rpartition(" ")
-    vzory = [f"{d},%"]
-    if ulice and cislo.isdigit():
-        vzory += [f"{ulice} %/{cislo},%",   # „Ulice čo“ – v RÚIAN je „Ulice čp/čo, Část obce, …“
-                  # obec bez ulic: „č.p. 29, 39301 Pavlov“; osada pod jinou obcí: „Švihov 47, 53825 Miřetice“
-                  f"č.p. {cislo}, % {ulice}", f"č.p. {cislo}, % {ulice},%"]
+    if not (ulice and cislo.isdigit()):
+        return [f"{d},%"], None
+    return ([f"{d},%",
+             f"{ulice} %/{cislo},%",   # „Ulice čo“ – v RÚIAN je „Ulice čp/čo, Část obce, …“
+             f"{ulice} {cislo}/%,%",   # „Ulice čp“ u domu s čo („Dlouhá 12“ → „Dlouhá 12/3, …“)
+             # obec bez ulic: „č.p. 29, 39301 Pavlov“; osada pod jinou obcí: „Švihov 47, 53825 Miřetice“
+             f"č.p. {cislo}, % {ulice}", f"č.p. {cislo}, % {ulice},%"], d)
+
+
+def adresni_mista(dotaz, pole, obec=""):
+    """Adresní místa RÚIAN pro „Osada čp“, „Ulice čp“, „Ulice čp/čo“, „Ulice čo“ i „Osada ev. 7“, jen v obci „obec“
+    (je-li zadaná). Velikost písmen RÚIAN rozlišuje („Na kopečku“) – bez nálezu hledá znovu bez ní (pomalé, ~7 s na dotaz)."""
+    vzory, zaloha = vzory_adresy(dotaz)
     for podminka in ("adresa LIKE '{}'", "UPPER(adresa) LIKE UPPER('{}')"):
         adr, videno = [], set()
         for vzor in vzory:   # všechny tvary, ne jen první: „Hlína 1, Horka“ i „č.p. 1, 66491 Hlína“ jsou různé vsi
@@ -219,8 +235,8 @@ def adresni_mista(dotaz, pole, obec=""):
                 if a["attributes"].get("adresa", id(a)) not in videno:
                     videno.add(a["attributes"].get("adresa", id(a)))
                     adr.append(a)
-        if not adr and ulice and cislo.isdigit():
-            adr = ruian_q(1, podminka.format(f"%{ulice} {cislo}, %"), pole, True)
+        if not adr and zaloha:
+            adr = ruian_q(1, podminka.format(f"%{zaloha}, %"), pole, True)
         adr = [a for a in adr if not obec or v_obci(a["attributes"]["adresa"], obec)]
         if adr:
             return adr
@@ -250,7 +266,7 @@ def ruian(dotaz):
             sys.exit(f"RÚIAN „{dotaz}“ nezná, ale „{ulice_cislo}“ zná jinde – zopakuj s celou adresou nebo samotným PSČ:\n"
                      + "\n".join(f"  {a['attributes']['adresa']}" for a in jinde[:8]))
     if not adr:
-        sys.exit(f"RÚIAN „{dotaz}“ nezná – zkus jiný tvar (\"Osada čp\", \"Ulice čp\") nebo jen \"Osada\" v nahlizenidokn.cuzk.cz")
+        sys.exit(f"RÚIAN „{dotaz}“ nezná – zkus jiný tvar (\"Osada čp\", \"Ulice čp\", \"Osada ev. 7\") nebo jen \"Osada\" v nahlizenidokn.cuzk.cz")
     if len(adr) > 1:
         print(f"POZOR: {len(adr)} míst se stejnou adresou – vyber podle PSČ a okresu ze zadání (fara, panství, archiv); "
               "dál (`okoli`, `parcely`) zadej celou adresu z výpisu nebo „adresa, PSČ“")

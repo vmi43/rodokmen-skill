@@ -4,7 +4,7 @@
 Lidská verze s vysvětlením: reference/podminky.md. Jen veřejné zdroje, není to právní rada.
 
 Původ: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/tools/podminky.py), commit bda6028; úprava: tabulka jen pro
-portály našich nástrojů, nástroje ji volají přes slusne.py, vyrez.py, kontrola.py a export_web.py. Z 5c1715b: čtení JSON s utf-8-sig (BOM).
+portály našich nástrojů, nástroje ji volají přes slusne.py, vyrez.py, kontrola.py a export_web.py. Z 5c1715b: čtení JSON s utf-8-sig (BOM). Z eb7e19c: `host_z` nepadá na adrese bez hostitele.
 
 Použití (z kořene projektu):
   podminky.py <adresa | doména>   -> pravidla pro portál (stahování stránek, snímků, obrázky ve výstupu)
@@ -37,7 +37,7 @@ def host_z(adresa):
     a = (adresa or "").strip()
     if "://" not in a and "/" in a:
         a = "https://" + a
-    return (urllib.parse.urlsplit(a).hostname if "://" in a else a).lower()
+    return ((urllib.parse.urlsplit(a).hostname if "://" in a else a) or "").lower()   # /…, //…, https:// bez hostitele
 
 
 def pravidlo(adresa, text=""):

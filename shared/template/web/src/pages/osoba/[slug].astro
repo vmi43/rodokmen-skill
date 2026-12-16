@@ -1,4 +1,5 @@
 ---
+import Fotky from '../../components/Fotky.astro';
 import Base from '../../layouts/Base.astro';
 import PersonLink from '../../components/PersonLink.astro';
 import Record from '../../components/Record.astro';
@@ -75,7 +76,7 @@ const otherKids = [...new Set(p.children)].flatMap((c) => (people[c]?.side ?? []
   {p.docs.length > 0 && (
     <>
       <h2>Rodinné dokumenty</h2>
-      <div class="docs">{p.docs.map((d) => <figure><a href={`/img/${d.img}.jpg`} target="_blank" rel="noopener"><img src={`/img/${d.img}.jpg`} alt={d.caption} loading="lazy" /></a><figcaption>{d.caption}</figcaption></figure>)}</div>
+      <Fotky items={p.docs} />
     </>
   )}
 

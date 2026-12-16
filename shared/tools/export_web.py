@@ -8,8 +8,10 @@ web/src/data/site.json, web/src/generated/*, web/public/{img,zdroje}, web/public
 web/nginx.conf a web/netlify/edge-functions/brana.js.
 
 Spouští se z web/ příkazem `npm run data` (nebo přímo `python3 -I tools/export_web.py`, na Windows `python -I -X utf8 …`).
+  --nasazeni            skončí chybou, není-li rozhodnuto, kdo web uvidí (npm run nasadit*, deploy-caprover)
+  --nasazeni --hosting  totéž pro vlastní webhosting (FTP): otázka tam nefunguje, chce prihlaseni.hosting nebo otevreny
 """
-import hashlib, html, json, os, re, shutil, subprocess, sys, unicodedata
+import datetime, hashlib, html, json, os, re, shutil, subprocess, sys, unicodedata
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo pádu
     sys.exit(__doc__.strip())
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
@@ -19,6 +21,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
 import domy_web  # noqa: E402
+import platnost  # noqa: E402
 ROOT = os.path.dirname(TOOLS)
 DATA = os.path.join(ROOT, "data")
 WEB = os.path.join(ROOT, "web")
@@ -53,11 +56,20 @@ def load_people():
 
 def neverejne_obrazky(cfg):
     """Otevřený web: obrázky, které archiv bez souhlasu nedovoluje zveřejnit (podminky.py). Na webu jen přepis a odkaz."""
-    if not (cfg.get("prihlaseni") or {}).get("otevreny") or not os.path.isdir(VYREZY):
+    if not (cfg.get("prihlaseni") or {}).get("otevreny"):
         return set()
     import podminky
-    return {fn[:-4] for fn in os.listdir(VYREZY)
-            if fn.endswith(".jpg") and podminky.posoud_obrazek(ROOT, fn[:-4])[0] == "souhlas"}
+    # Klíče z dat i z názvů souborů: na macOS je Z1.jpg a z1.jpg týž soubor, podminky ale klíč hledají přesně,
+    # takže soubor Z1.jpg by u zápisu „z1“ nic neskryl. I zdroje/: zápis jen s celým snímkem (bez výřezu) taky ne.
+    klice = {fn[:-4] for d in (VYREZY, ZDROJE) if os.path.isdir(d) for fn in os.listdir(d) if fn.endswith(".jpg")}
+    klice |= {z.get("klic") for z in jload("zaznamy.json", [])} | {m.get("img") for m in jload("mapy.json", [])} \
+        | {d.get("img") for d in jload("dokumenty.json", [])}
+    # Porovnává se všude bez velikosti písmen (je_skryty): radši skrýt víc než zveřejnit snímek bez souhlasu.
+    return {k.casefold() for k in klice if isinstance(k, str) and k and podminky.posoud_obrazek(ROOT, k)[0] == "souhlas"}
+
+
+def je_skryty(klic, skryte):
+    return str(klic).casefold() in skryte
 
 
 def record_rows(skryte=()):
@@ -71,8 +83,8 @@ def record_rows(skryte=()):
             summary=z.get("shrnuti", ""), scan=z.get("snimek", ""),
             archive=sv.get("archiv", ""), volume=sv.get("svazek", ""), vdesc=sv.get("popis", ""),
             portal=sv.get("portal", "archivu"), url=z.get("odkaz") or sv.get("url", ""),
-            img=key not in skryte and os.path.exists(os.path.join(VYREZY, key + ".jpg")),
-            full=key not in skryte and os.path.exists(os.path.join(ZDROJE, key + ".jpg")),
+            img=not je_skryty(key, skryte) and os.path.exists(os.path.join(VYREZY, key + ".jpg")),
+            full=not je_skryty(key, skryte) and os.path.exists(os.path.join(ZDROJE, key + ".jpg")),
         ))
     return rows
 
@@ -80,6 +92,42 @@ def record_rows(skryte=()):
 def strip_comments(md):
     """Poznámky <!-- … --> v markdownu jsou pro Clauda, ne pro web."""
     return re.sub(r"<!--.*?-->\n?", "", md, flags=re.S)
+
+
+# Původ: prameny_do_poznamek z dejiny-domu-skill (eb7e19c); podmínka na text za odkazem je naše (viz docs/decisions.md).
+ODKAZ_NA_PRAMEN = re.compile(r"(?<!!)\[([^\]\n]+)\]\(((?:https?://|/zdroj/)[^)\s]+)\)")
+KONEC_VETY = re.compile(r"[.!?…“”\")\]][*_]*$")
+POKRACUJE = re.compile(r"\s*(?:[.,;:!?)–-]|[^\W\d_A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽÄÖÜĽĹŔÔ]|\d)")
+
+
+def prameny_do_poznamek(md):
+    """Odkaz na pramen (/zdroj/… nebo cizí web) za větou → číslo poznámky; prameny web sbalí na konec stránky.
+
+    Jen odkaz za koncem věty nebo za jiným pramenem („… sousedů. [Zpravodaj](…)“, oddělovač „ · “ zmizí), za kterým
+    věta nepokračuje („např. [zápis](…) z roku“ je součást textu a zůstane). Řádky poznámek ([^x]: …), nadpisy
+    a tabulky se nemění.
+    """
+    fm = re.match(r"---\n.*?\n---\n", md, re.S)
+    hlava, telo = (fm.group(0), md[fm.end():]) if fm else ("", md)
+    poznamky = []
+
+    def radek(line, dalsi):
+        if re.match(r"\s*(#|\[\^|\|)", line):
+            return line
+        hotovo, pos = "", 0
+        for m in ODKAZ_NA_PRAMEN.finditer(line):
+            pred = (hotovo + line[pos:m.start()]).rstrip(" ·")
+            if not KONEC_VETY.search(pred) or POKRACUJE.match(line[m.end():].strip() or dalsi):
+                continue
+            poznamky.append(f"[^pramen-{len(poznamky) + 1}]: [{m.group(1)}]({m.group(2)})")
+            hotovo, pos = pred + f"[^pramen-{len(poznamky)}]", m.end()
+        return hotovo + line[pos:]
+
+    radky = telo.split("\n")
+    telo = "\n".join(radek(a, b) for a, b in zip(radky, radky[1:] + [""]))   # věta může pokračovat na dalším řádku
+    if not poznamky:
+        return md
+    return hlava + telo.rstrip("\n") + "\n\n" + "\n".join(poznamky) + "\n"
 
 
 def slugify(text):
@@ -247,8 +295,21 @@ def main():
         sys.exit("V data/osoby.py chybí výchozí osoba (číslo 1).")
     SAME = ns["SAME"]                       # alias Kekulé → kanonické Kekulé (předek v rodokmenu vícekrát)
     cfg = jload("web.json", {})
+    chyby = platnost.chyby_menu(cfg.get("menu"))   # šablona dá url položky menu rovnou do href
+    if chyby:
+        sys.exit("CHYBA: položky menu v data/web.json:\n  " + "\n  ".join(chyby) + "\nOprav je (reference/web.md) a export pusť znovu.")
     login = cfg.get("prihlaseni") or {}
-    if "--nasazeni" in sys.argv and not norm_answer(str(login.get("odpoved", ""))) and not login.get("otevreny"):
+    if c := platnost.chyba_hostingu(login):
+        sys.exit(f"CHYBA: data/web.json: {c}.")
+    if "--nasazeni" in sys.argv and "--hosting" in sys.argv:   # vlastní webhosting: brána s otázkou tam neběží, ani když je odpověď
+        if not platnost.heslo_hostingu(login) and not login.get("otevreny"):
+            sys.exit("CHYBA: na vlastním webhostingu přihlašovací otázka nefunguje – web by byl otevřený komukoli.\n"
+                     "Ať uživatel v administraci hostingu zahesluje složku webu, pak nastavte prihlaseni.hosting: true, "
+                     "nebo (jen když to opravdu chcete) prihlaseni.otevreny: true.")
+    elif "--nasazeni" in sys.argv and not norm_answer(str(login.get("odpoved", ""))) and not login.get("otevreny"):
+        if platnost.heslo_hostingu(login):
+            sys.exit("CHYBA: prihlaseni.hosting platí jen pro vlastní webhosting se zaheslovanou složkou – tady by byl web otevřený "
+                     "komukoli.\nNastavte prihlaseni.odpoved, nebo web nahrajte na hosting (reference/web.md, Vlastní webhosting).")
         if str(login.get("odpoved", "")).strip():
             sys.exit("CHYBA: odpověď na přihlašovací otázku musí obsahovat písmena nebo číslice z latinky "
                      "(azbuka a samotné symboly nejdou, diakritika nevadí). Zvolte s uživatelem jinou odpověď.")
@@ -258,8 +319,16 @@ def main():
     if skryte:
         print(f"Otevřený web: {len(skryte)} obrázků archiv bez souhlasu nedovoluje zveřejnit, na webu bude jen přepis "
               "a odkaz (seznam: python3 -I tools/kontrola.py, reference/podminky.md)")
-    docs_cfg = [d for d in jload("dokumenty.json", []) if not d.get("skryt") and d.get("img") not in skryte]   # "skryt": true = na web nedávat
-    maps_cfg = [m for m in jload("mapy.json", []) if m.get("img") not in skryte]
+    dokumenty = jload("dokumenty.json", [])
+    fotky = platnost.neverejne_fotky(dokumenty) if platnost.bez_brany(login) else set()
+    if fotky:   # pamětník souhlasil jen s webem pro rodinu (reference/data.md, verejne)
+        print(f"Web bez přihlášení: {len(fotky)} fotek s verejne: false se nezveřejní (data/dokumenty.json)")
+    skryte = skryte | {k.casefold() for k in fotky}
+    docs_cfg = [d for d in dokumenty if not d.get("skryt") and not je_skryty(d.get("img"), skryte)]   # "skryt": true = na web nedávat
+    for d in docs_cfg:   # špatný odkaz v údajích o snímku export vynechá (platnost.udaje_snimku)
+        for c in platnost.udaje_snimku(d)[1]:
+            print(f"POZOR: data/dokumenty.json {d.get('img')}: {c} – vynecháno (python3 -I tools/kontrola.py)")
+    maps_cfg = [m for m in jload("mapy.json", []) if not je_skryty(m.get("img"), skryte)]
     recs = {r["key"]: r for r in record_rows(skryte)}
     hns = domy_web.load_houses(DATA) if have_houses else None
     if hns:
@@ -311,7 +380,8 @@ def main():
             child=slugs.get(k // 2) if k > 1 else None, spouse=slugs.get(k ^ 1) if k > 1 else None,
             family=None, ownFamily=None, path=path,
             side=[dict(name=s["n"], text=s.get("t", ""), records=[r for r in s.get("r", []) if r in recs]) for s in SIDE if s["k"] == k],
-            docs=[dict(img=d["img"], caption=d.get("popis", "")) for d in docs_cfg if k in d.get("osoby", [])],
+            docs=[dict(img=d["img"], caption=d.get("popis", ""), **platnost.udaje_snimku(d)[0], **platnost.galerie_snimku(d), **platnost.rozmery_snimku(VYREZY, d["img"]))
+                  for d in docs_cfg if k in d.get("osoby", [])],
             children=[slugs[c] for c in [k // 2] + [a // 2 for a in aliases_of.get(k, [])] if k > 1 and c in slugs],
             also=[dict(k=a, rel=relation(a), line=line_of(a), child=slugs.get(a // 2)) for a in aliases_of.get(k, [])],
         )
@@ -420,6 +490,9 @@ def main():
 
     has_story = os.path.exists(os.path.join(DATA, "pribeh.md"))
     public_cfg = {k: v for k, v in cfg.items() if k != "prihlaseni"}
+    # skryté úvodní foto se nezkopíruje (skryte), web ho tedy nesmí ani zobrazit (byl by to rozbitý obrázek)
+    if isinstance(cfg.get("uvod"), dict) and cfg["uvod"].get("foto") and je_skryty(cfg["uvod"]["foto"], skryte):
+        public_cfg["uvod"] = {k: v for k, v in cfg["uvod"].items() if k not in ("foto", "foto_popis")}
     # další příběhy: data/pribeh_<slug>.md → /pribehy/<slug>/ (původ: export_web.py z dejiny-domu-skill, bda6028)
     extra_stories = []
     for fn in sorted(os.listdir(DATA)):
@@ -435,13 +508,23 @@ def main():
     extra_stories.sort(key=lambda st: (st["poradi"], st["slug"]))
     public_cfg["maPribeh"] = has_story or bool(extra_stories)
     public_cfg["maHlavniPribeh"] = has_story
+    # data/novinky.md → /novinky/ (archiv) a na úvod oddíly z posledních ~3 měsíců; "novinky": false ve web.json = vypnuté
+    novinky_md = os.path.join(DATA, "novinky.md")
+    novinky = ""
+    if cfg.get("novinky") is not False and os.path.exists(novinky_md):
+        novinky = strip_comments(re.sub(r"^# .*\n", "", open(novinky_md, encoding="utf-8-sig").read(), count=1))
+    nove, upozorneni = platnost.rozdel_novinky(novinky, datetime.date.today())
+    for u in upozorneni:
+        print(f"POZOR: novinky.md: {u}")
+    public_cfg["maNovinky"], public_cfg["noveNovinky"] = bool(novinky.strip()), len(nove)
     public_cfg["dalsiPribehy"] = [{k: v for k, v in st.items() if k != "text"} for st in extra_stories]
     site = dict(config=public_cfg, places=places, root=slugs.get(1), aliases={a: slugs[a] for a in SAME}, people=people,
                 families=families, records=records, lines=lines,
                 issues=[dict(title=i, text="") if isinstance(i, str) else dict(title=i[0], text=i[1]) for i in ISSUES
                         if isinstance(i, str) or (isinstance(i, (tuple, list)) and len(i) == 2)],   # jiné hlásí kontrola.py
                 stats=stats, hypotheses=hypotheses,
-                docs=[dict(img=d["img"], caption=d.get("popis", ""), people=[slugs[k] for k in d.get("osoby", []) if k in slugs])
+                docs=[dict(img=d["img"], caption=d.get("popis", ""), people=[slugs[k] for k in d.get("osoby", []) if k in slugs],
+                          **platnost.udaje_snimku(d)[0], **platnost.galerie_snimku(d), **platnost.rozmery_snimku(VYREZY, d["img"]))
                       for d in docs_cfg if os.path.exists(os.path.join(VYREZY, d["img"] + ".jpg"))])
     if house_part:   # dějiny domu a obce: klíče village, houses, maps… (stránky domu se zapínají podle nich, viz lib/data.js)
         for k in ("recordHouses", "villageRecords"):
@@ -454,9 +537,14 @@ def main():
     for src, dst in (("archivni_dotazy.md", "dotazy.md"), ("research_log.md", "denik.md"), ("zajimavosti.md", "zajimavosti.md")):
         path = os.path.join(DATA, src)
         text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
-        write(os.path.join(gen_dir, dst), strip_comments(re.sub(r"^# .*\n", "", text, count=1)))
+        text = strip_comments(re.sub(r"^# .*\n", "", text, count=1))
+        write(os.path.join(gen_dir, dst), prameny_do_poznamek(text) if src == "zajimavosti.md" else text)
     story = os.path.join(DATA, "pribeh.md")
-    write(os.path.join(gen_dir, "pribeh.md"), strip_comments(open(story, encoding="utf-8-sig").read()) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
+    write(os.path.join(gen_dir, "pribeh.md"), prameny_do_poznamek(strip_comments(open(story, encoding="utf-8-sig").read())) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
+
+    # šablona oba soubory načítá vždy, proto vzniknou i prázdné
+    write(os.path.join(gen_dir, "novinky.md"), novinky)
+    write(os.path.join(gen_dir, "novinky_nove.md"), "\n".join("#" + o for o in nove))   # na úvodu pod nadpisem h2 → h3
 
     stories_dir = os.path.join(gen_dir, "pribehy")
     os.makedirs(stories_dir, exist_ok=True)
@@ -464,7 +552,7 @@ def main():
         if old.endswith(".md") and old[:-3] not in {st["slug"] for st in extra_stories}:
             os.remove(os.path.join(stories_dir, old))
     for st in extra_stories:
-        write(os.path.join(stories_dir, st["slug"] + ".md"), st["text"])
+        write(os.path.join(stories_dir, st["slug"] + ".md"), prameny_do_poznamek(st["text"]))
 
     if not have_people:   # bez rodokmenu: prázdný vějíř, aby stránky, které ho načítají, šly sestavit (v nabídce nejsou)
         write(os.path.join(gen_dir, "fan.svg"), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>\n')
@@ -485,7 +573,7 @@ def main():
         for key in list(recs) + [d["img"] for d in docs_cfg] + [m["img"] for m in maps_cfg] + ([cfg["uvod"]["foto"]] if cfg.get("uvod", {}).get("foto") else []):
             src = os.path.join(src_dir, key + ".jpg")
             dst = os.path.join(dst_dir, key + ".jpg")
-            if key in skryte:   # bez souhlasu archivu se na veřejný web nedostane; zůstat tam po dřívějším exportu nesmí
+            if je_skryty(key, skryte):   # bez souhlasu archivu se na veřejný web nedostane; zůstat tam po dřívějším exportu nesmí
                 if os.path.exists(dst):
                     os.remove(dst)
                 continue
@@ -501,13 +589,15 @@ def main():
                 continue
             shutil.copy2(src, dst)
             copied += 1
+    stav_prihlaseni = "zapnuté" if gated else "heslem na hostingu (otázka vypnutá)" if platnost.heslo_hostingu(login) \
+        else "VYPNUTÉ (web je otevřený)"
     houses_info = f"{len(house_part['houses'])} domů, {len(house_part['maps'])} map, " if house_part else ""
     print(f"{len(people)} osob, {len(families)} rodin, {houses_info}{len(records)} zápisů, {len(lines)} rodů, {len(places)} míst; "
-          f"zkopírováno {copied} obrázků; přihlášení {'zapnuté' if gated else 'VYPNUTÉ (web je otevřený)'}")
+          f"zkopírováno {copied} obrázků; přihlášení {stav_prihlaseni}")
 
     # odkazy v textech, které nikam nevedou (adresa osoby se změní třeba doplněním roku narození: jan-novak → jan-novak-1798)
     targets = dict(osoba=people, zdroj=recs, rod=lines, rodina=families, dum=(house_part or {}).get("houses", {}))
-    texts = {f: open(os.path.join(gen_dir, f), encoding="utf-8").read() for f in ("pribeh.md", "zajimavosti.md")}
+    texts = {f: open(os.path.join(gen_dir, f), encoding="utf-8").read() for f in ("pribeh.md", "zajimavosti.md", "novinky.md")}
     texts.update({f"pribeh_{st['slug']}.md": st["text"] for st in extra_stories})
     texts["web.json"] = json.dumps(cfg, ensure_ascii=False)
     texts["osoby.py (hypotézy)"] = json.dumps(hypotheses, ensure_ascii=False)

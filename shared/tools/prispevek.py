@@ -98,7 +98,7 @@ def vyber(dnes=None):
             if r["typ"] not in LHUTA:
                 nic("rejstřík (typ I) nebo jiný typ než N, O, Z")
                 continue
-            if not k:
+            if not k or not k[1]:   # mapa zná víc archivů (Zámrsk, Třeboň…), index jen tyhle tři
                 nic("archiv nebo kniha, kterou komunitní index nepodporuje (Porta fontium, eBadatelna SOA Praha, AHMP)")
                 continue
             rok = re.match(r"\d{4}", r["datum"])
@@ -115,7 +115,7 @@ def vyber(dnes=None):
                 nic("slovo o příbuzenství nebo ztotožnění v osoby/ostatni (do indexu patří jen doslovný přepis; oprav text řádku)")
                 continue
             ostatni = r["ostatni"] + (("; " if r["ostatni"] else "") + f"str. {r['strana']}" if r["strana"] else "")
-            z = dict(archiv=k[1], kniha=k[2], snimek=r["snimek"], datum=r["datum"], typ=r["typ"], obec=r["obec"], osoby=r["osoby"],
+            z = dict(archiv=k[1], kniha=sdileni.kniha_indexu(k), snimek=r["snimek"], datum=r["datum"], typ=r["typ"], obec=r["obec"], osoby=r["osoby"],
                      ostatni=ostatni, jistota=r["jistota"], cetl=r["cetl"], nazev=(s.get("svazek") or "")[:200], url=s.get("url", ""))
             if otisk_radku(z) in uz:
                 nic("už odesláno dříve")

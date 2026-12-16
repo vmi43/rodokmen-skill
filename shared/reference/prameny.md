@@ -1,6 +1,6 @@
 # Prameny k dějinám domu a obce
 
-> Původ: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/reference/prameny.md), commit bda6028; odstavec o prázdných spojených vrstvách (bílý obrázek) a věta o `elipsa.py` z e1cd204; sekce o číslech domů, indikační skice, Heimatbücher a Brno z 5c1715b (právní tvrzení ověřena podle poznámky v sekci *Čísla domů*), jinak beze změn. **Nástroje, které tu zatím nejsou:** `akon.py`, `brno_scitani.py`, `commons.py`, `ddb.py`, `dnnt.py`, `esbirky.py`, `europeana.py`, `geolab.py`, `industrial.py`, `ipr_praha.py`, `mis.py`, `narp.py`, `ortofota.py`, `pamatky.py`, `rejstrik.py`, `seidel.py`, `translokace.py`, `valecne_hroby.py`, `veduty.py`, `zanikleobce.py`. U nich postupuj ručně na webu portálu (adresy jsou v tabulce) a nález zapiš běžným způsobem; až se nástroj přidá, odkaz začne platit.
+> Původ: převzato z vzoha/dejiny-domu-skill (skills/dejiny-domu/reference/prameny.md), commit bda6028; odstavec o prázdných spojených vrstvách (bílý obrázek) a věta o `elipsa.py` z e1cd204 (volby `--parcela`, `--uvnitr` a `--venku` z eb7e19c); sekce o číslech domů, indikační skice, Heimatbücher a Brno z 5c1715b (právní tvrzení ověřena podle poznámky v sekci *Čísla domů*); barvy čísel a budov na mapách stabilního katastru a odstavec o domě přestavěném na chalupu z eb7e19c; jinak beze změn. **Nástroje, které tu zatím nejsou:** `akon.py`, `brno_scitani.py`, `ddb.py`, `esbirky.py`, `europeana.py`, `industrial.py`, `ipr_praha.py`, `mis.py`, `narp.py`, `rejstrik.py`, `seidel.py`, `translokace.py`, `valecne_hroby.py`, `veduty.py`, `zanikleobce.py`. U nich postupuj ručně na webu portálu (adresy jsou v tabulce) a nález zapiš běžným způsobem; až se nástroj přidá, odkaz začne platit.
 
 Postup: **od dneška zpátky**. Každý pramen vám dá číslo domu, jméno držitele a odkaz na starší pramen.
 Matriky (jak je číst, lhůty, písmo) → `matriky.md`. Portály a nástroje na stahování snímků → `portaly.md`.
@@ -30,8 +30,9 @@ Kde něco nevíš jistě (adresa portálu, co je digitalizované), ověř to. Co
 | 1651 | soupis poddaných podle víry (**jen Čechy**) | domácnosti s věkem, ale **ne vždy úplné**: děti někde všechny, jinde až od ~1 roku nebo od ~10 let (podle panství), věk zaokrouhlený | edice po krajích |
 | 1400–1700 | urbáře | povinnosti a platy jednotlivých usedlostí | fond velkostatku v SOA, edice |
 | pravěk–novověk | archeologické výzkumy a nálezy (AMČR) | starší fáze osídlení, zaniklé stavby, středověké jádro vsi; u běžné chalupy často nic | Digitální archiv AMČR (digiarchiv.aiscr.cz), hledej podle katastru; jen nekomerčně (`podminky.md`). Nejdřív `pamatky.py uan "Osada čp"`: leží dům na území s nálezy (ÚAN I prokázané, II předpokládané) a jak se území jmenuje – podle názvu pak hledej v AMČR; majiteli k tomu, že výkopy musí předem ohlásit archeologům |
+| 1941–1945 | oběti nacismu (Databáze obětí, holocaust.cz) | deportovaní Židé (a Romové z Let) s adresou v protektorátu, transporty a osudem; přesné adresy hlavně v Praze, jinde obec | `obeti.py ulice "Ulice" --cislo N` (dnešní i staré názvy a čísla); souhlas s podmínkami potvrdí uživatel sám (`portaly.md`, Oběti 2. světové války) |
 | 1914–1918, 1939–1945 | pomníky padlých, válečné hroby, evidence padlých | jména mužů z obce, kteří padli, s rokem narození a smrti; u padlých v 1. sv. válce útvar, místo smrti a domovská obec. Shoda s obyvatelem domu podle jména a věku | `valecne_hroby.py obec "Obec"`, `padli <Příjmení> --obec X` |
-| vše | Památkový katalog NPÚ (památky i evidované objekty bez ochrany) | vznik a stavební vývoj, popis, literatura, odkazy na fotky a plány NPÚ | `pamatky.py "Obec"`, `detail <id>`; dům v katalogu chybět smí. Fotky obce i mimo katalog `mis.py hledej`, plány a stavebněhistorické průzkumy Carmen (ručně, `portaly.md`) |
+| vše | Památkový katalog NPÚ (památky i evidované objekty bez ochrany) | vznik a stavební vývoj, popis, literatura, odkazy na fotky a plány NPÚ | katalog prohledá uživatel v prohlížeči (pamatkovykatalog.cz) a pošle, co našel – robots.txt Claude zakazuje (`podminky.md`); dům v katalogu chybět smí. Fotky obce i mimo katalog v MIS (iispp.npu.cz), plány a stavebněhistorické průzkumy v Carmen – obojí jen uživatel v prohlížeči |
 | 1700–1990 | průmyslové a technické stavby (Industriální topografie VCPD FA ČVUT) | mlýn, pivovar, cihelna, továrna: datace, majitelé firmy, přestavby, zánik, literatura | `industrial.py "Obec"`, `detail <id>`; jen vybrané stavby, chybět smí |
 | 1930–dnes | filmy a seriály natočené u domu (Filmová místa) | scéna, rok, jak vypadala ulice nebo dvůr; hlavně města, u vesnice často nic | filmovamista.cz ručně, hledej obec i čtvrť (`portaly.md`) |
 | 1850–1990 | fondy obce a úřadů: archiv obce, MNV, škola, JZD, spolky, firmy | stavební povolení, domovní knihy, konfiskace a přídělové listiny, kroniky, kolektivizace | **co se k obci dochovalo a kde:** `narp.py "Obec"` (Národní archivní portál, všechny archivy). Snímky nejsou, fond si vyžádej v SOkA → `archivni_dotazy.md` |
@@ -197,6 +198,9 @@ majetek zkonfiskovaly a stát ho přidělil novým obyvatelům. Úřady se děli
   majitele → `archivni_dotazy.md`. Příděl bývá zapsaný i v pozemkové knize (vklad pro přídělce).
 - Jméno posledního německého majitele často dá Heimatbuch obce: seznam domů s čp. a majiteli k 1945
   (`heimatbuch.py "Německý název"`, řádky s ⌂).
+- **Dům přestavěný na chalupu:** národní výbor (MNV nebo ONV) vydal rozhodnutí o změně užívání stavby na rekreační
+  podle stavebního zákona (1958, od 1976 zákon 50/1976 Sb.). Bývá v něm staré čp., stáří a popis domu. Zeptej se na ně
+  majitele, nejen na kupní smlouvu; když ho nemá, je ve stavebním spisu (stavební úřad) nebo ve fondu ONV či MNV v SOkA.
 - **Citlivé:** odsun a konfiskace se týkají rodin, které možná dosud žijí ve vsi nebo v Německu → `soukromi.md`.
 
 ## Gruntovní knihy – jak na ně
@@ -218,45 +222,59 @@ majetek zkonfiskovaly a stát ho přidělil novým obyvatelům. Úřady se děli
 
 ## Stabilní katastr (Archiv ČÚZK, `cuzk_archiv.py`)
 Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz už neexistuje). Nástroj ho čte bez prohlížeče.
-**V sandboxu Claude Code** povol hosty `ags.cuzk.gov.cz` (archiv, token) a `ags.cuzk.cz` (vrstva `pk`, adresní body RÚIAN);
+**V sandboxu Claude Code** povol host `ags.cuzk.gov.cz` (archiv, token, vrstva `pk`, adresní body RÚIAN);
 `mapa cenia50` a `vm3` chtějí `gis.cenia.cz`, `geolab.py` hosty `geolab.cz` a `oldmaps.geolab.cz` (dlaždice). Přerušený přenos nástroje
 zopakují sami; výřez, který server odmítne pro velikost (u skici šířka 3000 px), nástroj znovu zkusí s menší šířkou.
 1. `python3 -I tools/cuzk_archiv.py listy "Osada čp"` → katastrální obec v době stabilního katastru (**malá ves bývá součástí
-   katastru sousední obce**) a předpony rastrů originální mapy, otisku, evidenční mapy a skici.
+   katastru sousední obce**) a předpony rastrů originální mapy, otisku, evidenční mapy, skici a výkazu ploch
+   (souhrn kultur celého katastru 1845 a 1948, ne po parcelách: jen kontext obce).
 2. `cuzk_archiv.py prehled stable <om_SIGN_INV> pracovni/katastr/prehled.jpg` → všechny listy v jednom náhledu
    (pod každým id) → najdi ves, pak výřez ve velkém (`export stable <id> … x0,y0,x1,y1 5000`, podíly 0–1 jako u
    `vyrez.py`). Jednotlivé listy: `rastry stable <om_SIGN_INV>` a `export stable <id> list.jpg 0,0,1,1 1500`.
 3. Mladší mapy k místu: `cuzk_archiv.py rady "Osada čp"` – otisky katastrálních map (města 1 : 1000, 1. pol.
    20. stol.: dům i číslo parcely v době, kdy stál), mapa evidence nemovitostí, Státní mapa 1 : 5000 ve více vydáních,
    **III. vojenské mapování**: topografická sekce 1 : 25 000 (`D1_21__…`, originál 1876–80 i pozdější vydání do 1953)
-   a speciální mapa 1 : 75 000 (`D1_22__…`, ~20 vydání 1875–1952). Vypíše id rastrů pro `export nonstable <id>`.
+   a speciální mapa 1 : 75 000 (`D1_22__…`, ~20 vydání 1875–1952); **topografická mapa S-1952** 1 : 5000 až 1 : 25 000
+   (`D7_…`, 50.–60. léta, budovy vidět) a Základní mapa 1 : 10 000 (`D8_…`). Vypíše id rastrů pro `export nonstable <id>`;
+   menší měřítka (dům na nich není vidět) jen jmenuje.
    Čísla popisná v nich zpravidla nejsou, jen parcely. Listy vojenských map nejsou georeferencované: okolní názvy
    ukáže `cuzk_archiv.py mapa vm3 "Osada čp" vm3.jpg 1000 1000` (speciální mapa CENIA, jen ke čtení), ves na listu
    najdi `prehled`/`export` po částech (podíly 0–1). Sekce je mapa celé vsi s budovami, cestami a mlýny kolem 1880,
    **do PDF smí z ÚAZK** s citací „Ústřední archiv zeměměřictví a katastru, sign. D1/21, sekce 4453/4“.
 - **Originální mapa** (om) je nejcennější: zeměměřiči do ní **dokreslovali změny při reambulaci 1869–1882 (změny
   červeně)**. Nová stavba nebo rozdělení parcely je tam i s číslem. Rok reambulace vypíše `listy`.
-  **Jak číst barvy budov:** růžová = zděná, žlutá = dřevěná (stav při mapování). **Červeně šrafovaná nebo sytě červená
-  budova a červená čísla = dokresleno při reambulaci** – stavba nebo přestavba až po mapování. Nepiš pak „dům tu stál
-  už v roce [mapování]“, ale „budova je do mapy dokreslená při opravě v roce [reambulace]“. Přeškrtnuté číslo = zrušená
-  parcela. Číslo stavební parcely vyšší než ostatní ve vsi = zpravidla pozdější dům (čísla šla od nejstarších).
-- **Císařský otisk** (cio, barevný, 1824–43) = podoba vsi. Domy zděné červeně, dřevěné žlutě, s čísly popisnými
-  (u části listů barvy a čísla chybí).
+  **Barvy čísel (originální mapa i císařský otisk):** pozemkové parcely červeně, stavební černě – od mapování, i nové
+  stavební z reambulace. **Červené číslo tedy reambulaci neznamená.** Z reambulace jsou zlomky (106/1), nová vysoká
+  čísla a přeškrtnutá čísla (zrušená parcela), rumělkové čáry a dvě čárky přes zrušenou hranici. Číslo stavební parcely
+  vyšší než ostatní ve vsi = zpravidla pozdější dům (čísla šla od nejstarších).
+  **Budovy:** růžová = nespalná (zpravidla zděná), žlutá = spalná (dřevo, došky), stav při mapování; tmavě karmínová =
+  kostel a významné (veřejné, panské) budovy. Červené šrafy na originální mapě = zděná budova zakreslená nebo ověřená
+  při reambulaci. **Hustota šraf ani výplň stáří neurčí** – husté šrafy přes výplň mají budovy stojící už při mapování
+  (myslivna, kostel) i novostavby (Lniště 74, 75 na zahradě z roku 1827); šrafy přes budovu, která byla
+  na otisku žlutá, = nejspíš dřevěná stavba nahrazená zděnou. **Rozhoduje jen srovnání se stejným výřezem císařského
+  otisku** (`export stable <id> … x0,y0,x1,y1`): co je na otisku, stálo při mapování; co tam není, nepiš „dům tu stál
+  už v roce [mapování]“, ale „budova je do mapy dokreslená při opravě v roce [reambulace]“.
+- **Císařský otisk** (cio, barevný, 1824–43) = podoba vsi při mapování. Budovy nespalné růžově, spalné žlutě,
+  v budovách **čísla stavebních parcel, ne čísla popisná** (Lniště, Hlína, Nežetice). U části listů barvy a čísla chybí.
 - **Evidenční mapa** (sign. B2/a/14C, služba `nonstable`, vzor vypíše `listy`, když je naskenovaná) = pokračování
   originálu: od roku 1883 se změny kreslily sem, často až do 20.–30. let 20. století. Ukáže ves i za prvorepublikových
   majitelů (nové domy, dělení parcel). Doplňky mají data přímo na listu, poslední datum ověř tam. V některých
   k. ú. se pozdější změny kreslily i do originální mapy – i tam rozhoduje datum na listu, ne rok reambulace.
 - **Indikační skica** (služba `skici`, předpona S0X) = pracovní mapa se jmény držitelů a změnami. Je v aplikaci ČÚZK,
-  ale **patří Národnímu archivu (Čechy) nebo MZA (Morava) – na snímcích je vodoznak „NA + ZA“**. **Barvy čísel jsou tu
-  jinak než na originální mapě: v budově je červeně číslo popisné a černě číslo stavební parcely** (originální mapa má
-  u budovy jen černé číslo parcely, červená čísla tam znamenají reambulaci). Při záměně čteš celou ves obráceně; ověř
-  přes `mapa pk` s adresními body (níže). Čti z ní (čísla domů, držitelé), ale výřez nepřikládej do e-mailu, PDF ani
+  ale **patří Národnímu archivu (Čechy) nebo MZA (Morava) – na snímcích je vodoznak „NA + ZA“**. **Barvy čísel se mezi
+  skicami liší** (často červeně číslo popisné „N. 1“ a černě stavební parcela, jinde naopak; originální mapa a otisk čísla
+  popisná nemají). Které je které, urči na každé skice znovu: číslo shodné se stavební parcelou originální mapy je parcela,
+  druhé čp. Při záměně čteš celou ves obráceně. Čp. tří sousedních domů porovnej s dnešními (`mapa pk` s adresními body,
+  níže): jiná čísla v jiném sledu = dům byl přečíslován. Čti z ní (čísla domů, držitelé), ale výřez nepřikládej do e-mailu, PDF ani
   na web bez souhlasu archivu (`podminky.md`). Přikládej originální mapu nebo pozemkový katastr.
   **Držitel** bývá jménem i číslem („Brabetz … N 11“, Lniště 1827), na vsi i ve městě ale často **jen číslem:
   „N° 22“ = patří majiteli domu čp. 22** (Zruč nad Sázavou 1838 celé náměstí bez jmen). Jméno pak dá písemný operát
-  (parcelní protokol), nebo matriky a gruntovní kniha podle čp. **Číslo bez „N°“ (N., N) je číslo parcely**, ne čp.:
-  pozemková parcela 29 může ležet vedle „N° 29“ a zahrady 22–18 za domy čp. 76–80 (Zruč) vypadají jako „patří čp. 22“.
-  **Pro konkrétní dům je skica klíčová:** do dvorů jsou červeně vepsána čísla popisná a k pozemkům „N° <čp.>“, takže
+  (parcelní protokol), nebo matriky a gruntovní kniha podle čp. **Číslo bez „N°“ (N., N) je zpravidla číslo parcely**,
+  ne čp.: pozemková parcela 29 může ležet vedle „N° 29“ a zahrady 22–18 za domy čp. 76–80 (Zruč) vypadají jako „patří
+  čp. 22“. Výjimka: na původní skice dokreslené při reambulaci jsou u polí holá **černá** jedno- a dvoumístná čísla
+  domů majitelů, kde pozemkové parcely mají čísla čtyřmístná (Lniště: „28“ u pole, čp. 28 roku 1827 ještě nebylo).
+  Číslo domu majitele z jiné obce mívá připsanou obec.
+  **Pro konkrétní dům je skica klíčová:** do dvorů jsou vepsána čísla popisná a k pozemkům „N° <čp.>“, takže
   **ztotožní čp. se stavební parcelou i bez parcelního protokolu**. Začni jí (`listy` → `rastry skici <S0X>` → `export`).
 - **Pozemkový katastr** (`mapa pk "Osada čp" výstup.jpg`) je georeferencovaný v S-JTSK: sedí na dnešní mapu, takže
   přes RÚIAN budovy jde ztotožnit starou parcelu s dnešním domem, zpravidla do pár metrů. (Posun 60–100 m k SV, který
@@ -269,8 +287,11 @@ zopakují sami; výřez, který server odmítne pro velikost (u skici šířka 3
   vrstvy `originalni_mapy` a `cisarske_otisky` malé obce ani města (Olomouc) často nepokrývají: bílý obrázek nástroj
   neuloží, vypíše listy a postup `rastry` → `prehled` → `export`. Vrstva `pk` malé obce zpravidla pokrývá, zkus ji první.
   Dům na mapě pro čtenáře označ elipsou, a to na všech mapách stejně: `elipsa.py <čistá mapa.jpg> <klíč> cx,cy,a,b,úhel`
-  (pixely mapy, elipsa přes celou parcelu, čistou mapu nech v `pracovni/mapy/`), příkaz s čísly do `poznamka` v `mapy.json`,
-  do popisu mapy „Dům je v modré elipse.“
+  (pixely mapy, elipsa přes celou parcelu, čistou mapu nech v `pracovni/mapy/`), příkaz s čísly do `poznamka` v `mapy.json`.
+  U map z `mapa` (S-JTSK, `vyrez` v `mapy.json`) místo čísel `--parcela "st. 12"`: tvar dnešní parcely
+  vezme z katastru (WFS ČÚZK), od oka odhadnutá elipsa končí ve dvoře nebo zasáhne souseda. Na ostatních mapách
+  zadej rohy domu a sousedních budov (`--uvnitr`, `--venku`) a elipsu spočítá nástroj. Do popisu mapy
+  „Dům je v modré elipse.“
 - **Reliéf terénu z laserového skenování** (DMR 5G, ČÚZK 2009–2013): `mapa relief "Osada čp" výstup.jpg 250` –
   stínovaný terén bez stromů a domů, stejný výřez a čísla domů jako u PK. Ukáže, co na mapách ani ortofotu není:
   základy zbořených stavení, zaniklé úvozové cesty, meze a plužiny, hráze vypuštěných rybníků, haldy, i pod lesem.
@@ -279,8 +300,10 @@ zopakují sami; výřez, který server odmítne pro velikost (u skici šířka 3
 - **Ortofoto z 50. let** (CENIA, většinou 1952–54): `mapa cenia50 "Osada čp" výstup.jpg` – stejný výřez a čísla domů
   jako u PK, rok snímku a citaci vypíše. Pod CC BY, **smí do PDF i na web** s celou citací. Porovnání PK × ortofoto
   ukáže, co z dvora stálo po válce.
-- **Letecké měřické snímky** (armáda, 30.–60. léta): `cuzk_archiv.py lms "Osada čp"` vypíše ročníky nad domem
-  (třeba 1949, 1952, 1957, 1961). Snímky si uživatel prohlédne v aplikaci Archiv ČÚZK (`?start=lms`). Co hledat:
+- **Letecké měřické snímky** (armáda, 30.–60. léta): `cuzk_archiv.py lms "Osada čp" --nahled` vypíše ročníky nad domem
+  (třeba 1949, 1952, 1957, 1961) a z každého uloží pracovní náhled do `pracovni/lms/`. Prohlédni je sám, uživatel
+  aplikaci Archiv ČÚZK (`?start=lms`) potřebuje jen na detail. Některý ročník ukáže jiné místo nebo jen okraj filmu:
+  takový vynech a neber ho jako doklad, že tam nic nestálo. Co hledat:
   kdy přibyla nebo zmizela stavba ve dvoře, sady, a hlavně **kolektivizaci** – úzké pásy polí soukromníků proti
   velkým lánům JZD o pár let později. Ročníky jsou usazené jen přibližně, proti sobě se posouvají o desítky až stovky
   metrů: porovnávej podle návsi a cest, ne podle souřadnic. Do textu napiš, co je na snímku vidět, s citací
@@ -293,7 +316,7 @@ zopakují sami; výřez, který server odmítne pro velikost (u skici šířka 3
   ročníky, které ČÚZK u domu nemá (Jihomoravský okresy od 1996) – **jen ke čtení**, licence krajů není zveřejněná.
   Do textu napiš, co se mezi ročníky změnilo („mezi 2004 a 2007 zmizela stodola ve dvoře“), s citací snímků.
 - Ulož výřez se vsí a s domem do `dokumenty/`, pak `vyrez.py` a `data/mapy.json` (zdroj „ČÚZK, Archiv ČÚZK,
-  <mapa, signatura, list>“, url https://ags.cuzk.gov.cz/archiv/). Na stránce domu se ukáže v galerii, porovnání viz `web.md`.
+  <mapa, signatura, list>“, url = odkaz na list, který vypíše `cuzk_archiv.py export`). Na stránce domu se ukáže v galerii, porovnání viz `web.md`.
 - **Mapa jako doklad v `domy.py`:** událost, držitel nebo obyvatel se stavem `doc` musí citovat zápis (`r`), `kontrola.py`
   odkaz na `mapy.json` nepřijme (ten je jen pro prolínání na webu). Mapu proto zapiš i jako zápis v `data/zaznamy.json`:
   `druh` `J`, `klic` `obec_mapa_skica_1838`, `datum` = rok mapy, `nazev` („Indikační skica, list …“), `shrnuti` = co a na kterém

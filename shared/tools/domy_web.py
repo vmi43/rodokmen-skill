@@ -4,13 +4,13 @@ Volá ho export_web.py, jen když projekt má data/domy.py. Samo nic nezapisuje.
 
 Původ: logika vychází z tools/export_web.py projektu dejiny-domu-skill (https://github.com/vzoha/dejiny-domu-skill),
 commit bda6028bae08307727a4449931497c9f163ea691. Naše úprava: je to samostatný modul (rodokmenový export zůstává
-v export_web.py), držitelé a obyvatelé mají pole `os` (vazba na osobu z data/osoby.py), viz `nacti()`. Z 5c1715b: domy.py se čte s utf-8-sig a chybějící soubor hlásí srozumitelně.
+v export_web.py), držitelé a obyvatelé mají pole `os` (vazba na osobu z data/osoby.py), viz `nacti()`. Z 5c1715b: domy.py se čte s utf-8-sig a chybějící soubor hlásí srozumitelně. Z eb7e19c: `hlavni_dum: false`, údaje o snímku, galerie a rozměry fotek.
 """
 import os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from platnost import (chyba_odkazu, chyba_polohy, chyba_vyrezu, chyby_adres_domu, cislo_domu, proc_neprolinat,  # noqa: E402
-                      skupiny_map, slugify, vyhrady)
+                      galerie_snimku, rozmery_snimku, skupiny_map, slugify, udaje_snimku, vyhrady)
 
 STATUS = {"doc": "doloženo pramenem", "lit": "z literatury", "prob": "pravděpodobné", "fam": "od pamětníků",
           "unk": "neznámé"}
@@ -102,7 +102,7 @@ def sestav(ns, recs, docs_cfg, maps_cfg, mista, cfg, vyrezy, zdroje, osoby_slugs
             lat=d.get("lat"), lon=d.get("lon"), numbers=[dict(when=a, num=b) for a, b in d.get("cisla", [])],
             events=events, owners=owners, people=people, records=list(dict.fromkeys(refs)),
             story=dict(title=d.get("pribeh_nadpis", ""), paras=list(d["pribeh"])) if d.get("pribeh") else None,
-            docs=[dict(img=x["img"], caption=x["popis"]) for x in docs_cfg if str(cp) in [str(c) for c in x.get("domy", [])]
+            docs=[dict(img=x["img"], caption=x["popis"], **udaje_snimku(x)[0], **galerie_snimku(x), **rozmery_snimku(vyrezy, x["img"])) for x in docs_cfg if str(cp) in [str(c) for c in x.get("domy", [])]
                   and os.path.exists(os.path.join(vyrezy, x["img"] + ".jpg"))],
         )
     # `poradi` u domu (menší dřív, bez něj 0), hlavní část obce (bez `cast`) první, pak části podle abecedy, v nich podle čísla
@@ -137,7 +137,9 @@ def sestav(ns, recs, docs_cfg, maps_cfg, mista, cfg, vyrezy, zdroje, osoby_slugs
                  people=sum(len(h["people"]) for h in houses.values()),
                  owners=sum(len(h["owners"]) for h in houses.values()), oldest=min(years) if years else None)
 
-    main_house = slugify(cfg.get("hlavni_dum", "")) or next(iter(houses), "")
+    # hlavni_dum: false = projekt bez hlavního domu (celá ves, osada), žádný se nezvýrazní; prázdné = první dům v pořadí
+    hlavni = cfg.get("hlavni_dum", "")
+    main_house = None if hlavni is False else slugify(hlavni) or next(iter(houses), "")
     refs = {}
     for h in houses.values():
         for r in h["records"]:

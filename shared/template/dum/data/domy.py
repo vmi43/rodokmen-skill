@@ -7,7 +7,7 @@
 # `r` = klíče zápisů z data/zaznamy.json, které údaj dokládají.
 #
 # Původ: struktura (OBEC, OBEC_UDALOSTI, D, ISSUES) vychází ze souboru skills/dejiny-domu/template/data/domy.py
-# projektu dejiny-domu-skill (https://github.com/vzoha/dejiny-domu-skill), commit bda6028bae08307727a4449931497c9f163ea691. Z 5c1715b: komentář o přečíslování.
+# projektu dejiny-domu-skill (https://github.com/vzoha/dejiny-domu-skill), commit bda6028bae08307727a4449931497c9f163ea691. Z 5c1715b: komentář o přečíslování. Z eb7e19c: odkaz ve `zdroj`.
 # Naše úprava: pole `os` (vazba na osobu v data/osoby.py), viz níže.
 
 # Obec – vstupní stránka webu „Obec“
@@ -22,6 +22,7 @@ OBEC = dict(
 )
 
 # Časová osa obce: dict(rok="1352", text="…", st="lit", r=[klíče], zdroj="vlastivěda okresu, s. 389")
+# zdroj dostupný online jako odkaz: zdroj="[Vlastivěda okresu, s. 389](https://…)" – na časové ose je klikací (jen http/https).
 # rok jako text („1352“, „22. 7. 1352“, „asi 1600“, „1618–1620“) – web podle prvního čtyřčíslí řadí.
 OBEC_UDALOSTI = [
 ]

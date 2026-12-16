@@ -47,6 +47,27 @@ def _rok(x):
     return int(m.group(1)) if m else None
 
 
+def soukromi_obyvatele(o):
+    """Obyvatel posledních ~100 let s podrobnostmi (`f`) je možná žijící, nebo jeho děti ano (reference/soukromi.md).
+    Kdo zemřel před 30+ lety a narození uvedené nemá, se nehlásí: úmrtní zápis je po 30 letech veřejný
+    (reference/matriky.md) a `y` bez „*“ nemusí být rok narození. Původ: kontrola.py z vzoha/dejiny-domu-skill (eb7e19c)."""
+    fakta = [str(x) for x in (o.get("f") or []) if x]
+    if not fakta:
+        return None
+    rok, dnes = re.compile(r"\b(1[89]\d\d|20\d\d)\b"), datetime.date.today().year
+    hranice = dnes - 100
+
+    def rok_faktu(znak):
+        return next((int(m.group(1)) for x in fakta if x.strip().startswith(znak) and (m := rok.search(x))), None)
+    narozen, zemrel = rok_faktu("*"), rok_faktu("†")
+    if narozen is None and zemrel is not None and zemrel <= dnes - 30:
+        return None
+    roky = [narozen] if narozen else [int(y) for y in rok.findall(str(o.get("y", "")) + " " + " ".join(fakta))]
+    if roky and min(roky) >= hranice:
+        return f"narozen(a) po {hranice} a má podrobnosti – žijící lidé jen se souhlasem (reference/soukromi.md)"
+    return None
+
+
 def kontrola_domu(ns, P, keys):
     """Kontrola data/domy.py (skill rodokmen:dum): (chyby, upozornění, citované zápisy).
     Pole `os` u držitele a obyvatele je číslo osoby v data/osoby.py a musí tam existovat."""
@@ -109,6 +130,8 @@ def kontrola_domu(ns, P, keys):
             roky = [int(y) for y in re.findall(r"\d{4}", str(o.get("y", "")))]
             if len(roky) >= 2 and roky[0] > roky[-1]:
                 err.append(f"dům {cp}, obyvatel {o.get('n')}: roky {o['y']} jsou pozpátku")
+            if c := soukromi_obyvatele(o):
+                warn.append(f"SOUKROMÍ (dům {cp}, {o.get('n')}): {c}")
         if d.get("lat") is None and d.get("lon") is None:
             warn.append(f"dům {cp}: nemá polohu (tools/mista.py ruian \"Osada {cp}\" nebo z mapy, zapiš lat/lon)")
         else:
@@ -167,6 +190,42 @@ def kontrola_knih(svazky):
         out.append(f"{len(bez)} svazků s upload: manual nemá složku v {KNIHY}/ ({', '.join(bez[:5])}{' …' if len(bez) > 5 else ''}) "
                    "– snímky smazané (jdou stáhnout znovu), nebo kniha leží jinde?")
     return out
+
+
+# Stopy práce, které čtenáři webu nic neřeknou: cesty projektu, skripty a soubory dat, poznámka „na web ne…“.
+# Původ: kontrola.py z vzoha/dejiny-domu-skill (eb7e19c); u nás navíc osoby a boční příbuzní z osoby.py.
+PRACOVNI_STOPA = re.compile(r"(?<![\w/.])(?:pracovni|zdroje|vyrezy|tools|data)/|~/|/home/|\b[\w-]+\.(?:py|json)\b|\bna web ne\w*",
+                            re.I)
+
+
+def pracovni_stopy(text):
+    """Pracovní poznámky v textu, který jde na web (mimo <!-- … --> a mimo webové adresy)."""
+    text = re.sub(r"https?://\S+", "", re.sub(r"<!--.*?-->", "", str(text or ""), flags=re.S))
+    return sorted({m.group(0) for m in PRACOVNI_STOPA.finditer(text)})
+
+
+def texty_webu(P, SIDE, D):
+    """(kde, text) všeho, co export dá na web jako text: příběhy, deník, archivní dotazy, zajímavosti, fakta
+    a poznámky osob a bočních příbuzných, poznámky domů, držitelů, obyvatel a událostí."""
+    pribehy = sorted(fn for fn in (os.listdir(DATA) if os.path.isdir(DATA) else ())
+                     if re.fullmatch(r"pribeh(_[a-z0-9-]+)?\.md", fn))
+    for fn in pribehy + ["research_log.md", "archivni_dotazy.md", "zajimavosti.md", "novinky.md"]:
+        if os.path.exists(os.path.join(DATA, fn)):
+            yield fn, open(os.path.join(DATA, fn), encoding="utf-8-sig").read()
+    for k, p in P.items():
+        if isinstance(p, dict):
+            yield f"osoby.py osoba {k}", " ".join(map(str, p.get("f", []))) + " " + str(p.get("note") or "")
+    for s in SIDE:
+        if isinstance(s, dict):
+            yield f"osoby.py boční příbuzný {s.get('n')}", s.get("t", "")
+    for cp, d in D.items():
+        if not isinstance(d, dict):
+            continue
+        yield f"domy.py dům {cp}", d.get("note", "")
+        for pole in ("drzitele", "obyvatele", "udalosti"):
+            for x in d.get(pole, []):
+                if isinstance(x, dict):
+                    yield f"domy.py dům {cp} {pole} {x.get('n') or x.get('rok') or ''}".rstrip(), x.get("note", "")
 
 
 def tvary_jmena(jmeno):
@@ -292,6 +351,9 @@ def main():
     for d in jload("dokumenty.json", []):
         if isinstance(d, dict) and not (d.get("popis") or "").strip():
             warn.append(f"dokument {d.get('img')} nemá popis – na webu bude bez popisku")
+        if isinstance(d, dict) and "verejne" in d and not isinstance(d["verejne"], bool):
+            err.append(f"dokument {d.get('img')}: verejne = {d['verejne']!r} – má být true nebo false "
+                       f"(na web bez přihlášení teď nepůjde)")
         if isinstance(d, dict) and d.get("img") and not os.path.exists(os.path.join(ROOT, "vyrezy", d["img"] + ".jpg")):
             warn.append(f"dokument {d.get('img')}: chybí vyrezy/{d['img']}.jpg – na webu se nezobrazí "
                         "(originál z dokumenty/ zmenši do vyrezy/, reference/data.md)")
@@ -334,6 +396,8 @@ def main():
         if not z.get("odkaz") and not (sv or {}).get("url") and not (sv and not sv.get("portal")):
             # svazek bez „portal“ = doklad od rodiny nebo z badatelny, online odkaz nemá
             warn.append(f"zápis {k}: chybí odkaz na snímek (pole 'odkaz')")
+        if z.get("svazek") and not z.get("snimek"):
+            warn.append(f"zápis {k}: chybí číslo snímku (pole 'snimek') – bez něj se zápis ve svazku znovu nenajde")
         if not os.path.exists(os.path.join(ROOT, "vyrezy", k + ".jpg")):
             warn.append(f"zápis {k}: chybí výřez vyrezy/{k}.jpg")
         else:
@@ -538,6 +602,42 @@ def main():
         import mista as mista_modul
     except ImportError:   # kontrola zkopírovaná samostatně (testy) – bez mista.py tuto kontrolu přeskoč
         mista_modul = None
+    try:
+        import platnost
+    except ImportError:   # kontrola zkopírovaná samostatně (testy) – bez platnost.py tuto kontrolu přeskoč
+        platnost = None
+    if platnost:   # vlastní položky menu (web.md → menu.navic); export je odmítne
+        err += [f"web.json: {c}" for c in platnost.chyby_menu(cfg.get("menu"))]
+        if c := platnost.chyba_hostingu(cfg.get("prihlaseni")):
+            err.append(f"web.json: {c}")
+    pojmy = cfg.get("pojmy") if isinstance(cfg.get("pojmy"), dict) else {}   # jak se říká místu webu (web.md → pojmy)
+    vyplnene = [k for k in ("misto", "misto_2") if isinstance(pojmy.get(k), str) and pojmy[k].strip()]
+    if len(vyplnene) == 1:
+        chybi = "misto_2" if vyplnene == ["misto"] else "misto"
+        warn.append(f"web.json: pojmy.{vyplnene[0]} je vyplněné, pojmy.{chybi} ne – web použije „obec“; vyplň oba")
+    podle_url = {}
+    for k, sv in svazky.items():
+        url = str((sv or {}).get("url") or "") if isinstance(sv, dict) else ""
+        if platnost and (c := platnost.chyba_odkazu(url)):   # jde na web jako odkaz (export ho odmítne)
+            err.append(f"svazek {k}: url: {c}")
+        if re.search(r"\d{3,}|[0-9a-f]{8}-", url):   # odkaz na konkrétní knihu, ne úvod portálu
+            podle_url.setdefault(url.rstrip("/"), []).append(k)
+    for url, ks in podle_url.items():
+        if len(ks) > 1:   # snímky z jiné knihy, než byla otevřená, dostanou její odkaz
+            warn.append(f"svazky {', '.join(ks)} mají stejný odkaz {url} – je to opravdu jedna kniha?")
+    for d in (x for x in (jload("dokumenty.json", []) if platnost else []) if isinstance(x, dict)):   # odkazy v údajích o snímku (reference/data.md)
+        for c in platnost.udaje_snimku(d)[1]:
+            warn.append(f"dokument {d.get('img')}: {c} – export ho vynechá (oprav na https://…)")
+    if platnost:   # skupiny a dvojice galerie (reference/data.md, web.md → galerie.skupiny)
+        warn += platnost.chyby_galerie([x for x in jload("dokumenty.json", []) if isinstance(x, dict)],
+                                       (cfg.get("galerie") or {}).get("skupiny", []) if isinstance(cfg.get("galerie"), dict) else [])
+    if platnost and platnost.bez_brany(cfg.get("prihlaseni")):
+        nerozhodnute = [str(d.get("img")) for d in jload("dokumenty.json", [])
+                        if isinstance(d, dict) and "verejne" not in d and not d.get("skryt")]
+        if nerozhodnute:
+            warn.append(f"Web bez přihlášení: {len(nerozhodnute)} fotek bez verejne ({', '.join(nerozhodnute[:5])}"
+                        f"{', …' if len(nerozhodnute) > 5 else ''}) – jsou na webu; u každé rozhodni verejne: true, "
+                        f"nebo false (reference/data.md)")
     for name, ks in (mista_modul.chybejici(P, jload("mista.json", {})).items() if mista_modul else ()):
         warn.append(f"mapa: místo „{name}“ (osoby {ks}) není v data/mista.json – pusť `python3 -I tools/mista.py nova` "
                     f"(je-li to jméno osoby, ignoruj)")
@@ -574,9 +674,11 @@ def main():
         roky = [int(y) for y in re.findall(r"\b1[5-9]\d\d|20\d\d\b", p.get("y", "") + " " + text)]
         texty.append((f"osoba {k}", text + (f" {hranice}" if roky and min(roky) >= 1870 or k < 8 else "")))
     texty += [(f"boční příbuzný {s.get('n')}", s.get("n", "") + " " + s.get("t", "")) for s in SIDE]
-    for f in ("zajimavosti.md", "pribeh.md"):
+    for f in ("zajimavosti.md", "pribeh.md", "novinky.md"):
         if os.path.exists(os.path.join(DATA, f)):
             obsah = open(os.path.join(DATA, f), encoding="utf-8-sig").read()
+            if f == "novinky.md":   # datum v nadpisu je den nasazení, ne události – jinak by byla „nedávná“ každá novinka
+                obsah = re.sub(r"(?m)^## .*$", "##", obsah)
             texty += [(f, odst) for odst in re.split(r"\n\s*\n|\n(?=#)", obsah)]   # odstavce i oddíly „## …“
     for kde, text in texty:
         if not recent(text):
@@ -597,6 +699,11 @@ def main():
         if n >= 6:
             warn.append(f"rod {jmeno} má už {n} generací – je čas napsat příběh rodu "
                         f"(data/pribeh.md, reference/pribehy.md); koncept nejdřív ukaž uživateli v chatu")
+
+    for kde, text in texty_webu(P, SIDE, domy.get("D", {})):
+        if stopy := pracovni_stopy(text):
+            warn.append(f"{kde}: pracovní poznámka na webu ({', '.join(stopy[:3])}) – čtenáři nepomůže; přepiš ji, nebo dej "
+                        f"do <!-- … --> (v osoby.py a domy.py do komentáře #), reference/data.md")
 
     for rel, jmeno in chybejici_nastroje():
         warn.append(f"{rel} zmiňuje {jmeno}, ale v tools/ ani data/ není (přejmenovaný nebo odstraněný nástroj? "

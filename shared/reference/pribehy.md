@@ -29,6 +29,9 @@ Co bývá zajímavé (všechno z jednoho skutečného rodokmenu):
 | Noviny | výstřižek o jmenování, vyznamenání, penzi, parte – přidej obrázek do `dokumenty.json` |
 
 Styl: nadpis `## Krátký a zvědavý`, 2–5 vět, konkrétní data a místa, odkazy na osoby `[Jméno](/osoba/<slug>/)`.
+**Dlouhý nález** (přes ~120 slov) zapiš celý jako další příběh (`data/pribeh_<slug>.md`, níž) a do zajímavostí dej
+jen krátký úvod s odkazem `[Celý příběh](/pribehy/<slug>/)`. Platí to, i když uživatel řekne „dej to do zajímavostí“ –
+myslí tím „na web“, ne tvar; řekni mu, kam to dáváš. Zkrácením by se ztratily doložené údaje.
 Nejlepší 2–4 dej i na úvod webu (`web.json` → `zajimavosti_na_uvodu`).
 Citlivé věci z 20. století (sebevraždy, nemoci, rozvody, nemanželské děti u nedávno žijících) piš jen se souhlasem
 uživatele (`reference/soukromi.md`). `kontrola.py` je hlídá.
@@ -87,3 +90,12 @@ z upstreamu tu nejsou.
 - Poctivě: co nevíme, napiš jako otázku nebo domněnku („nejspíš“, „podle rodiny“). Nic nevymýšlej kvůli plynulosti.
 - Na konci kapitola o dnešku: jen jména a vztahy žijících, bez podrobností.
 - Ostatní rody dostanou svůj prostor na stránkách rodů (popis v `LINES`, `HYPOTEZY`) a v zajímavostech.
+
+**Příběh bez webu.** `python3 -I tools/pribeh_stranka.py` (se slugem `pribeh_<slug>.md`) udělá z příběhu jednu stránku
+`vystup/pribeh.html` s vloženými obrázky: pošle se mailem, otevře v mobilu, vytiskne. `--slozka` dá lehčí stránku
+s obrázky zvlášť (`vystup/pribeh/`). Obrázky bere z `vyrezy/` (`/img/klic.jpg` jako na webu) a u obrázku bez souhlasu
+archivu varuje: taková stránka je jen pro rodinu. `vystup/` nejde do gitu. Poznámky pod čarou (`[^1]`) umí stejně jako web.
+
+**Prameny v textu.** Poznámku napiš jako `[^1]` za větou a `[^1]: …` pod textem; web z nich udělá čísla a na konci stránky
+sbalený seznam „Prameny“. Odkaz na zápis nebo cizí web hned za koncem věty („… vyhořela. [Zápis](/zdroj/klic/)“) převede web
+na poznámku sám, v příbězích i zajímavostech. Odkaz uvnitř věty („podle [zápisu](…) z roku 1750“) zůstane v textu.

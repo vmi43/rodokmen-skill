@@ -7,6 +7,7 @@ import Record from '../../components/Record.astro';
 import Timeline from '../../components/Timeline.astro';
 import RecLinks from '../../components/RecLinks.astro';
 import Vyhrady from '../../components/Vyhrady.astro';
+import Fotky from '../../components/Fotky.astro';
 import HouseMap from '../../components/HouseMap.astro';
 import PersonLink from '../../components/PersonLink.astro';
 import { config, houses, records, dateKey, village, houseAddress, houseFullTitle, statusClass } from '../../lib/data.js';
@@ -93,7 +94,7 @@ const recs = h.records.filter((r) => records[r]).sort((a, b) => dateKey(records[
   {h.docs.length > 0 && (
     <>
       <h2>Fotografie a dokumenty</h2>
-      <div class="docs">{h.docs.map((d) => <figure><a href={`/img/${d.img}.jpg`} target="_blank" rel="noopener"><img src={`/img/${d.img}.jpg`} alt={d.caption} loading="lazy" /></a><figcaption>{d.caption}</figcaption></figure>)}</div>
+      <Fotky items={h.docs} />
     </>
   )}
 
