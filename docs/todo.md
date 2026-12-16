@@ -97,7 +97,7 @@ Rozdělaná práce, která se dokončuje jako první. Leží ve worktree `.claud
 - **Ruční ověření skupiny 1:** `cache.py z-chromu` na skutečném snímku ZA Opava nebo AHMP v Claude in Chrome; Slovensko 90 let proti znění zákona 395/2002 Z. z. (`metodika.md`, převzato z upstreamu neověřené).
 - **Export GEDCOM u uživatele:** import ve Family Tree Builderu (`--slozka --cp-v-miste`), na webu MyHeritage (`--bez-obrazku`), sloučení `--rozdil` na jeho stromu a import do MacFamilyTree 11 (výchozí 5.5.1 i `--verze 7`); výsledek do `decisions.md`. Dělá uživatel, Claude jen připraví příkazy.
 - **Brána `.htaccess` pro Apache** (zbytek skupiny 4) jen na přání uživatele; test by se přepsal z Dockeru na Podman.
-- **Ukázka sčítání 1921** (`template/ukazka/` z #255 se zástupným obrázkem): převzít až po sloučení #255 v upstreamu (`git fetch upstream` s `allowed_domains` `github.com`; upstream `main` stál 2026-12-07 na `57b6964`, PR #89, #189, #255 nesloučené).
+- **Ukázka sčítání 1921** (`template/ukazka/` z #255 se zástupným obrázkem): převzít až po sloučení #255 v upstreamu (`git fetch upstream` s `allowed_domains` `github.com`; upstream `main` stál 2026-12-17 na `9d3ef0d` (0.12.3), PR #89, #189, #255 dál nesloučené).
 
 **Vyvrácené a uzavřené.** Domněnka z 2026-11-27, že `installed_plugins.json` po `/reload-plugins` zůstává na staré verzi: po vydání 0.10.3 a `/reload-plugins` ukazuje 0.10.3, kontrola v `docs/vydani.md`, *Ověření*, je správná (`decisions.md`, „Číslo vydání po přebírání…“). Návrhy z popisu PR #189 (data v2 v JSON, průzkumník rodokmenu, ochrana vlastních úprav při aktualizaci) nejsou kód – nepřebírají se. `template/ukazka/osoby.py` z upstreamu se nepřebírá. V zsh se `$B:skills/…` čte jako modifikátor `:s` – v `git show` psát `"${B}:cesta"`.
 
@@ -146,9 +146,17 @@ Kód (`indexy.py mapa`/`prepsano`, evidence `<klíč>.pismena.json`, kontrola v 
 - **neověřeno na živém projektu:** že Claude podle `SKILL.md` před knihou najde rejstřík, zmapuje písmena a přepíše jen písmeno hledaného příjmení, a že se před kolem zeptá na stav limitů; při první zkoušce zapsat do `decisions.md` cenu mapy a jednoho písmene;
 - **známé omezení:** `mapa` drží jeden rozsah snímků na písmeno; u ročních rejstříků (písmeno po celé knize) doplnit víc rozsahů, až to bude na skutečné knize potřeba.
 
-## Vějíř s rodičem nebo prarodičem uprostřed: vydat a ověřit (provedeno 2026-11-28, do `main` přes `feat/fan-chart-center`)
+## Vějíř s rodičem nebo prarodičem uprostřed: vydat a ověřit (provedeno 2026-11-28, v `main` od 2026-12-16)
 
-Kód, testy a návody jsou hotové (`fd82276`); rozhodnutí v `decisions.md`, „Vějíř s jiným předkem uprostřed“; CHANGELOG „Nevydáno“. Zbývá:
+Kód, testy a návody jsou hotové (`fd82276`) a přimergované (PR #22, merge `256854b`); rozhodnutí v `decisions.md`, „Vějíř s jiným předkem uprostřed“; CHANGELOG „Nevydáno“. Zbývá:
 - vydat s příští verzí (`docs/vydani.md`);
 - **neověřeno:** stránka vějíře s výběrem „Uprostřed“ na mobilní šířce (lišta se zalamuje, výběr má `max-width: 52vw`); v prohlížeči ověřeno jen na počítači na ukázkovém projektu, před sloučením s 0.10.4;
 - **neověřeno na živém projektu:** `npm run data` vyrobí `web/public/vejir/2–7.svg` a výběr funguje i za přihlášením (nginx / Cloudflare / Netlify).
+
+## Převzít `sarsonj/rodokmen-skill` 0.12.2 a 0.12.3 (rozhodl uživatel 2026-12-17)
+
+Navazuje na převzetí do 0.12.1 (`57b6964`). Dva commity, 10 souborů, +190/−17: `git diff 57b6964 9d3ef0d` (upstream má soubory ve `skills/rodokmen/`, u nás jsou `tools/` a `reference/` v `shared/`).
+- **0.12.2 (`a92283a`):** když se zápis nedaří přečíst, Claude zjistí příčinu (rozlišení, kontrast, písmo, kontext), zkusí ji odstranit a napíše uživateli proč a co pomůže. Porovnat s naším `SKILL.md` a `matriky.md`, ať nevznikne dvojí pravidlo.
+- **0.12.3 (`9d3ef0d`):** gruntovní knihy a urbáře Porta fontium (`/amtsbuch/`) v `portafontium.py` (info, snimek, link, svazek), návod na husté písmo (pruhy 3–4 řádků v šedé s kontrastem), test `tests/portafontium/test_amtsbuch.py`. Zachovat naši brzdu 10 s a zvážit odkaz ze skillu `dum`.
+
+Jen přečtené popisy commitů a seznam souborů, rozdíly samotné zatím nikdo neprošel.

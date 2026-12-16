@@ -459,6 +459,7 @@ Uživatel se zeptal, jestli jde vějíř vygenerovat i pro jiné osoby než výc
 - **Zavrženo:** vějíř pro manžela nebo jinou rodinu v témž projektu. Jejich předci v datech nejsou (`SIDE` má jen krátký popis bez předků) a víc rodokmenů v jednom projektu by byla velká změna datového modelu; pro jinou rodinu je samostatný projekt. Vějíř pro sourozence by byl totožný, jen s jiným jménem uprostřed – nedělá se.
 - **Soubory `rodokmen_vejir_<N>.*`**, aby plakát předka nepřepsal hlavní plakát. Legenda rodů se u jiného středu vynechá (rody jsou osm pradědečků výchozí osoby a u jiného středu leží v jiném prstenci); počet zápisů v podtitulu zůstává za celý projekt.
 - **Na webu výběr „Uprostřed“ pro rodiče a prarodiče (2–7)** (rozhodl uživatel: stačí on a dvě generace zpět). Vějíře předgeneruje `export_web.py` týmž `fan_chart.py --stred` do `web/public/vejir/<číslo>.svg` a stránka je načte až po výběru (jeden má gzip ~13 KB). Zavrženo kreslení vějíře v prohlížeči (JavaScript): kreslení by existovalo dvakrát a rozešlo by se. Brána přihlášení chrání `.svg` stejně jako zbytek webu.
+- **Do `main` se to dostalo až 2026-12-16** (PR #22, merge `256854b`). Větev `feat/vejir-stred` nebyla pushnutá a poznámka o ní ležela jen v jejím vlastním `todo.md`, takže ji vydání 0.10.3 a 0.10.4 minula. Našla se přes `git branch --no-merged origin/main`; postup vydání to teď kontroluje (`docs/vydani.md`, *Pasti*).
 
 ## Přebírání `sarsonj/rodokmen-skill` 0.10.0 → 0.12.1, skupina 1: pravidla archivů (2026-12-05)
 
