@@ -419,4 +419,4 @@ Nedělej to pořád. Postup:
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh |
 | `zdravi.py [--rychle] [--jen aron,cuzk]` | zkontroluje, jestli nástroje ještě fungují proti živým portálům (archivy mění adresy bez ohlášení); pusť ho, když nástroj najednou selhává. Dělá ~25 požadavků, proto ne zbytečně |
 | `export_web.py` | data → web (volá ho `npm run data`) |
-| `fan_chart.py vystupy/` | vějíř předků jako plakát k tisku |
+| `fan_chart.py vystupy/ [--stred N]` | vějíř předků jako plakát k tisku; `--stred 4` dá doprostřed předka číslo 4 (otcova otce) a uloží `rodokmen_vejir_4.*` |

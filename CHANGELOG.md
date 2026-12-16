@@ -6,6 +6,12 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## Nevydáno
+
+**Novinky**
+- Na stránce s vějířem jde vybrat, kdo je uprostřed: výchozí osoba, rodiče nebo prarodiče. Jejich vějíře se vyrobí při `npm run data` a načtou se až po výběru.
+- Vějíř předků jako plakát i pro jiného předka než výchozí osobu: `fan_chart.py vystupy/ --stred 4` dá doprostřed třeba dědečka (číslo 4) a uloží `rodokmen_vejir_4.*` vedle hlavního plakátu.
+
 ## 0.10.4 – 16. 12. 2026
 
 Vydání přebírá opravy a nové funkce z projektu `vzoha/dejiny-domu-skill` (do verze 0.18.0) s našimi úpravami. Většina nových nástrojů slouží domu i rodokmenu. Číslo 0.10.4 navazuje na naši řadu, s verzemi upstreamu `sarsonj/rodokmen-skill` nesouvisí.
