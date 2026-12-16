@@ -1100,3 +1100,12 @@ Zdroj: `poznamky_pro_skill.md` uživatelova projektu. Poznámky do 2026-11-28 (p
 - **`STAV.md`, `stopy.md`, výjimka v `CLAUDE.md`:** podle toho, co si projekt zavedl sám. Práh 25 kB je odhad. Aktualizace existující `STAV.md` ani `CLAUDE.md` projektu nepřepisuje, změna šablony platí jen pro nové projekty.
 - **Nepřevzato:** zkrácení `SKILL.md` na rozcestník (poznámka ho nabízela místo výjimky v `CLAUDE.md`; úspora výjimky není změřená); volba „sloupec jmen + sloupec listu vedle sebe“ v `mapa_knihy.py` (stačí návod); spouštění `npm run data` přímo z `novy_projekt.py` (nespouští npm nikde; krok je v návodu).
 - **Už vyřešené dřív:** `ramecek.py --stranka` (od 0.10.3; projekt měl tehdy 0.9.9).
+
+## Číslo vydání po poznámkách z projektu a upstreamu 0.12.3: 0.10.5 (2026-12-17)
+
+Uživatel dal pokyn vydat a číslo neurčil. Claude zvolil 0.10.5 podle jeho dvou předchozích voleb (0.10.3 a 0.10.4: držet naši řadu).
+
+- **Kolize:** tag `v0.10.5` není u upstreamu ani u nás (`git ls-remote --tags`, 2026-12-17; upstream končí na `v0.12.3`).
+- **Zavrženo 0.13.0:** první volné číslo nad upstreamem, podle pravidla by nové funkce zvedly `Y`; uživatel ho už dvakrát odmítl.
+- **Postup:** nejdřív PR #23 (práce, merge `11d0dd7`), pak číslo verze na `chore/release-0.10.5` z `main`.
+- **Ověřeno před vydáním:** projekt založený 0.10.4 (`--ukazka`) aktualizovaný na tento stav, `npm install`, `npm run data` a `npm run build` rc=0.

@@ -6,7 +6,10 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
-## Nevydáno
+## 0.10.5 – 17. 12. 2026
+
+**Po aktualizaci projektu**
+- Spusť ve složce `web/` `npm run data` a `npm run build`; vyrobí se tím vějíře rodičů a prarodičů.
 
 **Novinky**
 - Na stránce s vějířem jde vybrat, kdo je uprostřed: výchozí osoba, rodiče nebo prarodiče. Jejich vějíře se vyrobí při `npm run data` a načtou se až po výběru.
