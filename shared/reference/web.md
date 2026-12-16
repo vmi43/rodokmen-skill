@@ -66,9 +66,15 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   Platí na stránce domu, osoby i příběhů; každá skupina dostane nadpis, fotky bez skupiny jdou na konec. Bez skupin
   a dvojic zůstane jedna mřížka jako dřív. Prohlížeč na celou obrazovku jde po fotkách v pořadí galerie, dvojici ukáže
   jako dva snímky se štítkem tehdy/dnes.
+- `pojmy` (jen projekt s domy): jak se říká místu webu, když to není obec, např.
+  `"pojmy": {"misto": "osada", "misto_2": "osady", "stred": "kapličky"}`. `misto` = 1. pád, `misto_2` = 2. pád, malým
+  písmenem; vyplň oba, jeden sám web nepoužije a `kontrola.py` na to upozorní. Převezme je menu, nadpisy, tlačítka,
+  přepínač na mapě a věty o místě; adresa `/obec/` a druh místa „Sousední vsi“ zůstanou. `stred` = 2. pád za „… od“
+  ve vzdálenosti na mapě (náměstí, kapličky), jde vyplnit i samostatně; bez něj „středu <misto_2>“. Bez `pojmy` píše
+  web obec / obce / návsi.
 - `menu.popisky`: jiný popisek stávající položky menu podle adresy stránky, např.
   `"menu": {"popisky": {"/zapisy/": "Prameny", "/obec/": "Osada"}}`. Adresa přesně jako v menu (s lomítky na obou
-  koncích); má přednost i před `pribeh.menu`. Novou položku menu tím nepřidáš (na to je `menu.navic`), prázdný popisek se nepoužije.
+  koncích); má přednost i před `pribeh.menu` a `pojmy`. Novou položku menu tím nepřidáš (na to je `menu.navic`), prázdný popisek se nepoužije.
 - `menu.navic`: odkaz na vlastní stránku (`web/src/pages/<název>.astro`) v menu bez úpravy `Base.astro`, např.
   `"menu": {"navic": [{"url": "/sousede/", "nazev": "Sousedé", "za": "/obec/"}]}`. `za` je adresa položky menu, za kterou
   se odkaz zařadí (přesně jako v menu); bez `za`, nebo když ta položka v menu není, jde na konec první skupiny. Víc

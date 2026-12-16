@@ -1,13 +1,13 @@
 ---
 import '../styles/global.css';
-import { config, hasPeople, hasHouses, maps } from '../lib/data.js';
+import { config, hasPeople, hasHouses, maps, pojmy, velke } from '../lib/data.js';
 import { sNavic, sPopisky } from '../lib/menu.js';
 const siteName = config.nazev || 'Rodokmen';
 const { title, description = config.popis || siteName, wide = false, wider = false, full = false } = Astro.props;
 const path = Astro.url.pathname;
 const groups = sPopisky(sNavic([
   [['/', 'Úvod'], ...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || (hasPeople ? 'Příběh rodu' : 'Příběh')]] : []), ['/zajimavosti/', 'Zajímavosti']],
-  ...(hasHouses ? [[['/obec/', 'Obec'], ['/domy/', 'Domy'], ...(maps.length ? [['/mapy/', 'Staré mapy']] : [])]] : []),
+  ...(hasHouses ? [[['/obec/', velke(pojmy.misto)], ['/domy/', 'Domy'], ...(maps.length ? [['/mapy/', 'Staré mapy']] : [])]] : []),
   ...(hasPeople ? [[['/rody/', 'Rody'], ['/mapa/', 'Mapa'], ['/vejir/', 'Vějíř'], ['/predci/', 'Předci'], ['/zapisy/', 'Zápisy'], ['/hledame/', 'Co hledáme']]]
     : [[['/zapisy/', 'Zápisy'], ['/hledame/', 'Co hledáme']]]),
   [['/hledat/', 'Hledat']],

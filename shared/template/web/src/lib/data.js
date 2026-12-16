@@ -1,5 +1,6 @@
 // Data exported from the research repo by tools/export_web.py (re-run `npm run data` after changes).
 import site from '../data/site.json';
+import { pojmyMista, velke } from './pojmy.js';
 
 export const { people = {}, families = {}, lines = {}, stats, issues, hypotheses = [], docs, config } = site;
 /** Počet rodů slovem pro nadpisy („Osm rodů“). */
@@ -12,6 +13,9 @@ export const hasHouses = Object.keys(site.houses ?? {}).length > 0;
 export const village = site.village ?? { name: '', events: [] };
 export const houses = site.houses ?? {};
 export const maps = site.maps ?? [];
+/** Jak se říká místu webu (web.json → pojmy, viz pojmy.js). */
+export const pojmy = pojmyMista(config.pojmy);
+export { velke };
 export const mapGroups = site.mapGroups ?? {};
 export const housePlaces = site.housePlaces ?? [];
 export const houseIssues = site.houseIssues ?? [];

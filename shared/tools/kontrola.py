@@ -608,6 +608,11 @@ def main():
         platnost = None
     if platnost:   # vlastní položky menu (web.md → menu.navic); export je odmítne
         err += [f"web.json: {c}" for c in platnost.chyby_menu(cfg.get("menu"))]
+    pojmy = cfg.get("pojmy") if isinstance(cfg.get("pojmy"), dict) else {}   # jak se říká místu webu (web.md → pojmy)
+    vyplnene = [k for k in ("misto", "misto_2") if isinstance(pojmy.get(k), str) and pojmy[k].strip()]
+    if len(vyplnene) == 1:
+        chybi = "misto_2" if vyplnene == ["misto"] else "misto"
+        warn.append(f"web.json: pojmy.{vyplnene[0]} je vyplněné, pojmy.{chybi} ne – web použije „obec“; vyplň oba")
     podle_url = {}
     for k, sv in svazky.items():
         url = str((sv or {}).get("url") or "") if isinstance(sv, dict) else ""

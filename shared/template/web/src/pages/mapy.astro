@@ -4,7 +4,7 @@
 // Naše úprava: styl porovnání map je v styles/domy.css.
 import Base from '../layouts/Base.astro';
 import '../styles/domy.css';
-import { maps, mapGroups } from '../lib/data.js';
+import { maps, mapGroups, pojmy } from '../lib/data.js';
 // Prolínat jen mapy s ověřeně stejným výřezem (export_web.py → mapGroups), ostatní skupiny vedle sebe.
 const plne = (m) => (m.full ? `/zdroje/${m.img}.jpg` : `/img/${m.img}.jpg`);
 const groups = Object.entries(Object.groupBy ? Object.groupBy(maps.filter((m) => m.group), (m) => m.group)
@@ -13,7 +13,7 @@ const groups = Object.entries(Object.groupBy ? Object.groupBy(maps.filter((m) =>
 ---
 <Base title="Staré mapy" wide>
   <h1>Staré mapy a letecké snímky</h1>
-  <p class="lead">Jak se ves a okolí měnily – od vojenských mapování 18. století přes stabilní katastr po letecké snímky. Mapu v plném rozlišení otevře odkaz pod ní.</p>
+  <p class="lead">{pojmy.vlastni ? `Proměny ${pojmy.misto_2} a okolí` : 'Jak se ves a okolí měnily'} – od vojenských mapování 18. století přes stabilní katastr po letecké snímky. Mapu v plném rozlišení otevře odkaz pod ní.</p>
 
   {groups.map(([g, list, overlay]) => (
     <section class={overlay ? 'cmp' : 'cmp cmp-2'} data-cmp>

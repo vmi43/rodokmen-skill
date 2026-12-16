@@ -1,6 +1,6 @@
 // Menu labels overridden by page address (web.json → menu.popisky, e.g. {"/zapisy/": "Prameny"})
 // and extra menu items for custom pages (web.json → menu.navic).
-// Origin: data.js and Base.astro from dejiny-domu-skill (eb7e19c), without `pojmy` (not adopted). Upstream places extra
+// Origin: data.js and Base.astro from dejiny-domu-skill (eb7e19c). Upstream places extra
 // items by group number; our number of groups depends on the project, so we use `za` (address of the preceding item).
 // Kept free of imports so tests can load it with plain node, without building Astro.
 

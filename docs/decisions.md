@@ -988,3 +988,14 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Vědomě bez kontroly:** že `za` v menu opravdu je a že stránka na `url` existuje. Seznam adres menu je jen v `Base.astro` a druhá kopie v Pythonu by se rozešla (stejně jako u `menu.popisky`).
 - **Zvážené a zavržené:** zápis shodný s upstreamem (číslo skupiny); nepřebírat.
 - **Ověřeno:** `tests/web/test_menu_popisky.py` 21/21 (proti `HEAD` 9/21), `test_export_domy.py` 30/30 (proti `HEAD` 29/30), `tests/kontrola/test_verejne.py` 8/8 (proti `HEAD` 7/8), `tests/podminky/test_platnost_odkazy.py` projde; ostatní `tests/web`, `tests/kontrola`, `tests/podminky` a `tests/aktualizace` projdou (`test_cloudflare.py` a `test_overit.py` mimo sandbox). Ukázkový web s vlastní stránkou sestavený Astrem (591 stránek): odkazy jsou v menu a stránka se v něm označí jako aktuální. **Neověřeno:** vzhled v prohlížeči a na mobilu.
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c, skupina 6: `pojmy` (2026-12-15)
+
+**Rozhodnuto 2026-12-15.**
+
+- **Proč:** web domu všude psal „obec“, „ves“ a „od návsi“, i když dům stojí v osadě nebo městské čtvrti. `menu.popisky` změní jen položku menu; nadpisy, tlačítka a vzdálenost šly změnit jen úpravou souborů šablony.
+- **Převzato (uživatel zvolil celé):** `web.json` → `pojmy` (`misto`, `misto_2`, `stred`) v menu, na úvodu, na stránkách obce, domů, starých map a příběhu obce, na přepínači mapy a ve vzdálenosti „… od“; upozornění v `kontrola.py`. Popsáno ve `web.md`, zmínka ve fázi 6 `skills/dum/SKILL.md`.
+- **Naše úprava proti upstreamu:** je-li vyplněný jen jeden z tvarů `misto` a `misto_2`, web nepoužije ani jeden a zůstane „obec“; upstream by míchal „obec“ a „osady“. Logika je v samostatném `src/lib/pojmy.js` bez importů, aby šla testovat v Node bez Astra.
+- **Nepřevzato:** věty s `pojmy` na stránkách, které v naší šabloně takový text nemají (`mapa`, `zapisy`, `zajimavosti`, `zdroj`, rozcestník příběhů). Adresa `/obec/` a druh místa „Sousední vsi“ zůstávají jako v upstreamu.
+- **Zvážené a zavržené:** převzít jen `stred` (nadpisy by dál psaly „obec“); nepřebírat.
+- **Ověřeno:** nový `tests/web/test_pojmy.py` 23/23, proti `HEAD` 3/23; ostatní sady, které jdou pustit v sandboxu, projdou. Ukázkový projekt s domy sestavený Astrem: bez `pojmy` je všech 594 stránek HTML shodných s `HEAD` (až na názvy souborů v `_astro`), s osadou sedí texty na pěti stránkách. V prohlížeči na počítači i v šířce 375 px přepínač „Osada“ a bublina „600 m od kapličky“. **Neověřeno:** aktualizace projektu, který má `STRED` v `places.js` ručně upravený.
