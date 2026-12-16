@@ -86,6 +86,10 @@ Repozitář vydání je `vmi43/rodokmen-skill` (fork); upstream `sarsonj/rodokme
 - **Sandbox Claude Code.** `git push` a `gh` potřebují přístup na GitHub (`github.com`, `api.github.com`) a `gh` navíc čte
   `~/.config/gh`, které sandbox blokuje; spouštějí se proto mimo sandbox, po schválení. `git push -u` v sandboxu dokončí
   push, ale ohlásí chybu při zápisu nastavení větve; push přesto proběhl (ověř `git ls-remote`).
+- **Testy v sandboxu Claude Code.** Sandbox nepustí `mktemp -d` ani `<(…)`; výstup testů piš do pevného souboru ve
+  scratchpadu. Skončí-li kódem 1 úplně všechny sady, nejspíš se nespustily – podívej se, jestli šel otevřít soubor
+  s výstupem (0.10.4, dvakrát). Lokální port potřebují a mimo sandbox se proto pouštějí `tests/verze/test_verze.py`,
+  `tests/web/test_cloudflare.py`, `test_overit.py` a `tests/brzda/` `test_brzda.py`, `test_certifikat.py`, `test_mezipamet.py`.
 - **Soubor s textem PR a vydání** ulož do scratchpadu session, ne do `$TMPDIR`: mimo sandbox je jiný a `gh` by soubor
   nenašel.
 - **Souběžná session.** Přebírá-li vydání jiná session, na větvi nic necommituj ani nepushuj a vydání nezakládej podruhé.

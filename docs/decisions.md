@@ -1051,3 +1051,14 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Vědomý důsledek:** číslo vypadá jako oprava, ačkoli přibyly nové funkce; CHANGELOG to říká obsahem. Pravidlo v `docs/vydani.md` se nemění, 0.10.4 je výjimka.
 - **Postup:** podle rozhodnutí z 2026-12-09 se nejdřív sloučí `fix/upstream-dum-opravy` vlastním PR, číslo verze a CHANGELOG jdou až na `chore/release-0.10.4` z `main`.
 - **Hlavičky „Původ“** doplněné o `eb7e19c` tam, kde se opravdu převzalo a chyběly: `podminky.md`, `podminky.json`, `prameny.md`, `domy_web.py`, `soal_zoomify.py`, `skills/dum/SKILL.md`, stránky `domy`, `obec`, `pribehy/[slug]` a `domy.css`. U `pamatky.py` a `heimatbuch.py` ne, kód z `eb7e19c` nemají.
+- **Provedení (2026-12-16):** PR #19 (práce, merge `d2414fd`) a PR #20 (`chore/release-0.10.4`, merge `d9fdf8f`), tag a vydání `v0.10.4` na `d9fdf8f`. Hlavní checkout stažený na 0.10.4. Co zůstalo neověřené, je v `todo.md`, „Po vydání 0.10.4“.
+
+## Přebírání `vzoha/dejiny-domu-skill` 5c1715b → eb7e19c: co se nepřebírá
+
+**Zapsáno 2026-12-16 při úklidu `todo.md`**, seznam je z rozboru upstreamu z 2026-12-10 (skupina 7). Při dalším přebírání z téhož upstreamu se k těmto věcem nevracet bez nového důvodu.
+
+- **Aktualizace webu v `novy_projekt.py`** (slučování vlastních úprav): náš mechanismus `.skill_sablona/` a `cekajici.json` je širší.
+- **`heimatbuch.py`, změny z upstreamu:** závisí na `kniha.py`. Ten je od 2026-12-13 převzatý, takže tenhle důvod odpadl a změny jde při příštím přebírání posoudit znovu.
+- **Pomocníci na Opus:** platí naše zúžení na čtení kurentu.
+- **Odesílání ze `sdileni.py`:** u nás ho dělá `prispevek.py`, a to jen do indexu.
+- **Bez zapsaného důvodu** (rozbor je jen vyjmenoval): User-Agent podle agenta, `commit_msg.py`, kořenové soubory upstreamu, rozcestník skupin zajímavostí a upstreamová `mapa.astro`.
