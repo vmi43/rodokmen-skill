@@ -446,6 +446,20 @@ Větev `claude/nove-podnety-zlepseni-bba235`, vydáno v 0.9.7 (do té doby CHANG
 - **Známé omezení:** `mapa` drží jeden rozsah snímků na písmeno. Roční rejstříky (písmeno roztroušené po knize) se řeší deníkem a označením písmene až po projití všech ročníků. Víc rozsahů na písmeno, až to bude potřeba.
 - **Limity:** výchozí stropy týden do ~98 %, pětihodinové okno neplánovat přes ~90 %, nedá-li uživatel jiné (stropy uživatel používá ve svém projektu). Claude stav limitů nevidí (`/usage` ukazuje čísla uživateli), proto se ptá před kolem a po první dávce, nemá-li nástroj. **Zavržené:** pevný strop na kolo bez ptaní (neví, kolik už je vyčerpáno).
 
+## Vydání 0.9.9 (2026-11-28)
+
+- **Číslo 0.9.9 zvolil uživatel.** Claude doporučoval 0.11.0 (nové funkce zvedají `Y`), ale ukázalo se, že upstream `sarsonj/rodokmen-skill` má tagy `v0.10.0` až `v0.11.1` (`git ls-remote --tags upstream`), takže by se 0.10.x i 0.11.x střetly; 0.9.8 se přeskočila. `docs/vydani.md` teď řadu upstreamových tagů uvádí a odkazuje na ověření.
+- **Vydávalo se z větve s nevydanou prací, ne z `main`:** `chore/release-0.9.9` vznikla z `feat/rejstrik-po-pismenech` (nesla i `feat/knihy-slozka`), protože ty větve nebyly pushnuté. PR #16, merge `a9c244a`, tag a vydání `v0.9.9`.
+
+## Vějíř s jiným předkem uprostřed (2026-11-28)
+
+Uživatel se zeptal, jestli jde vějíř vygenerovat i pro jiné osoby než výchozí; po rozboru zvolil doporučenou variantu.
+
+- **Jen předek výchozí osoby, volbou `fan_chart.py --stred N`.** Předci jsou v `data/osoby.py` číslovaní Kekulého čísly od osoby 1, takže větev předka N se jen přečísluje (předek k nad N dostane `(1 << g) | (k & ((1 << g) - 1))`). Zrcadlení (`SAME`) uvnitř větve zůstane, větev zrcadlená odjinud se zkopíruje.
+- **Zavrženo:** vějíř pro manžela nebo jinou rodinu v témž projektu. Jejich předci v datech nejsou (`SIDE` má jen krátký popis bez předků) a víc rodokmenů v jednom projektu by byla velká změna datového modelu; pro jinou rodinu je samostatný projekt. Vějíř pro sourozence by byl totožný, jen s jiným jménem uprostřed – nedělá se.
+- **Soubory `rodokmen_vejir_<N>.*`**, aby plakát předka nepřepsal hlavní plakát. Legenda rodů se u jiného středu vynechá (rody jsou osm pradědečků výchozí osoby a u jiného středu leží v jiném prstenci); počet zápisů v podtitulu zůstává za celý projekt.
+- **Na webu výběr „Uprostřed“ pro rodiče a prarodiče (2–7)** (rozhodl uživatel: stačí on a dvě generace zpět). Vějíře předgeneruje `export_web.py` týmž `fan_chart.py --stred` do `web/public/vejir/<číslo>.svg` a stránka je načte až po výběru (jeden má gzip ~13 KB). Zavrženo kreslení vějíře v prohlížeči (JavaScript): kreslení by existovalo dvakrát a rozešlo by se. Brána přihlášení chrání `.svg` stejně jako zbytek webu.
+
 ## Přebírání `sarsonj/rodokmen-skill` 0.10.0 → 0.12.1, skupina 1: pravidla archivů (2026-12-05)
 
 Větev `feat/upstream-archivy` (z `main`). Upstream `0fb0c03` → `57b6964`, 19 commitů, 51 souborů. Rozbor po commitech roztřídil změny do pěti skupin; uživatel zvolil začít skupinou 1 (pravidla archivů), protože jde o podmínky archivů a u AHMP o nefunkční nástroje. Ostatní skupiny čekají v `docs/todo.md`.

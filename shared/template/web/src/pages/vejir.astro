@@ -1,12 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
 import fan from '../generated/fan.svg?raw';
+import stredy from '../generated/fan_stredy.json';
 import { people } from '../lib/data.js';
+const root = Object.values(people).find((p) => p.k === 1);
 const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) => p.name))].sort((a, b) => a.localeCompare(b, 'cs'));
 ---
 <Base title="Vějíř předků" full>
   <div class="fan-bar">
     <strong>Vějíř předků</strong>
+    {stredy.length > 0 && (
+      <label class="fan-center">Uprostřed
+        <select aria-label="Kdo je uprostřed vějíře">
+          <option value="1">{root?.name ?? 'výchozí osoba'}</option>
+          {stredy.map((s) => <option value={s.k}>{s.name}</option>)}
+        </select>
+      </label>
+    )}
     <form class="fan-search" autocomplete="off">
       <input list="fan-names" placeholder="Najít předka…" aria-label="Najít předka" />
       <datalist id="fan-names">{names.map((n) => <option value={n} />)}</datalist>
@@ -23,10 +33,30 @@ const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) =
 
   <script>
     const stage = document.querySelector<HTMLElement>('.fan-stage')!;
-    const svg = stage.querySelector('svg')!;
-    const full = svg.viewBox.baseVal;
-    const home = { x: full.x, y: full.y, w: full.width, h: full.height };
+    let svg = stage.querySelector('svg')!;
+    let home = { x: 0, y: 0, w: 0, h: 0 };
     let vb = { ...home };
+    const bind = () => {
+      svg = stage.querySelector('svg')!;
+      const full = svg.viewBox.baseVal;
+      home = { x: full.x, y: full.y, w: full.width, h: full.height };
+      vb = { ...home };
+    };
+    bind();
+
+    // jiná osoba uprostřed: vějíře rodičů a prarodičů předgeneruje export_web.py do /vejir/<číslo>.svg
+    const original = stage.innerHTML;
+    const center = document.querySelector<HTMLSelectElement>('.fan-center select');
+    center?.addEventListener('change', async () => {
+      const k = center.value;
+      if (k === '1') stage.innerHTML = original;
+      else {
+        const res = await fetch(`/vejir/${k}.svg`);
+        if (!res.ok) return;
+        stage.innerHTML = await res.text();
+      }
+      bind();
+    });
     const apply = () => svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
     const toSvg = (cx: number, cy: number) => {
       const r = svg.getBoundingClientRect();
