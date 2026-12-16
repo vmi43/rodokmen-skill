@@ -1019,3 +1019,14 @@ Rozhodl uživatel 2026-12-07. Poslední naše vydání je 0.9.9; nevydaná prác
 - **Vědomě bez kontroly:** že heslo na hostingu opravdu je. Skill to nezjistí, `web.md` proto chce ověření v anonymním okně i na adrese obrázku.
 - **Nepřevzato:** brána `.htaccess` pro Apache, dál jen na přání.
 - **Ověřeno:** testy výš. **Neověřeno:** nasazení na skutečný webhosting.
+
+## Aktualizace z 0.10.3 před vydáním: ověření a `vystup/` v `.gitignore` (2026-12-16)
+
+**Rozhodnuto 2026-12-16.**
+
+- **Proč:** větev hodně mění šablonu webu a chyba při aktualizaci by poškodila weby, které už lidé mají.
+- **Postup:** dva projekty ze značky `v0.10.3` (`--ukazka --dum`, doplněný jeden dům a jedna stará mapa), aktualizované stavem `9644130`. Jeden bez úprav, druhý s vlastním `STRED`, položkou menu v `Base.astro`, stylem, stránkou a zásahy do `FamilyMap.astro` a `kontrola.py`.
+- **Výsledek:** `npm install`, `npm run data`, `npm run build` i `kontrola.py` prošly u obou, kontrola bez nových upozornění. Web má stejné stránky jako před aktualizací a text se liší jen na `/mapy/` (odkaz „Plné rozlišení“). V `data/` se nic nepřepsalo, jen přibyly `indexy/` a `ke_stazeni.md`.
+- **Vlastní úpravy zůstaly všechny:** `STRED` a menu skončily *Ke kontrole* (web s nimi dál funguje), ostatní se sloučily nebo ponechaly. Po převzetí nové šablony, přesunu do `pojmy.stred` a `menu.navic` a `--vyreseno` se web sestaví a další aktualizace soubory nehlásí.
+- **Nalezená chyba a oprava:** `pribeh_stranka.py` tvrdí, že `vystup/` (soukromé kopie příběhů s obrázky) nejde do gitu, ale aktualizace uměla do staršího `.gitignore` doplnit jen `knihy/`. `novy_projekt.py` teď doplní obojí (`gitignore_slozky`), existující zápis nezdvojí. `tests/aktualizace/test_aktualizace.py` 24/24, proti `HEAD` 23/24.
+- **Neověřeno:** vzhled v prohlížeči, projekt jen s domy (`--jen-dum`), projekty starší než 0.10.3 a Windows.

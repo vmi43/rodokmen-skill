@@ -23,7 +23,7 @@ vyrezy/, zdroje/, dokumenty/, pracovni/, knihy/, CLAUDE.md, .gitignore, .gitattr
 a .claude/launch.json (náhled v Claude desktop). Do .claude/settings.json doplní zákaz přímého curl/wget
 (stahování z archivů jde přes brzdu tools/slusne.py); ostatní nastavení v souboru nechá beze změny.
 Existující data nepřepisuje.
-Celé knihy patří do knihy/ (mimo git). Aktualizace doplní `knihy/` do existujícího .gitignore a přesune tam složky
+Celé knihy patří do knihy/ (mimo git). Aktualizace doplní `knihy/` a `vystup/` do existujícího .gitignore a do knihy/ přesune složky
 pracovni/*_manual/ (jen přejmenování, nic nekopíruje ani nemaže; složku, jejíž jméno v knihy/ už je, nechá a ohlásí);
 vypíše místa v textech projektu se starou cestou pracovni/<kniha>, sama je nepřepisuje. Druhý běh nic nedělá.
 Do .skill_sablona/ uloží kopii šablony web/ a tools/, ze které projekt vznikl (patří do gitu s projektem).
@@ -387,20 +387,28 @@ def nastaveni(dst, hlidac):
 
 
 KNIHY = "knihy"   # celé knihy; stejný název drží zarad.py a kontrola.py
-GITIGNORE_KNIHY = "\n# celé stažené knihy (velké, jdou stáhnout znovu; mimo git)\nknihy/\n"
+# Složky mimo git, které starší projekty v .gitignore nemají (stejné řádky jako template/.gitignore)
+GITIGNORE_SLOZKY = (
+    ("knihy", "celé stažené knihy (velké, jdou stáhnout znovu; mimo git)"),
+    ("vystup", "soukromé kopie příběhů z pribeh_stranka.py (s obrázky, pro rodinu)"),
+)
 
 
-def gitignore_knihy(dst):
-    """Doplní knihy/ do .gitignore projektu; True, když je knihy/ z gitu vyloučená (jinak migraci nedělat)."""
+def gitignore_slozky(dst):
+    """Doplní knihy/ a vystup/ do .gitignore projektu; True, když jsou z gitu vyloučené (jinak migraci knih nedělat)."""
     path = os.path.join(dst, ".gitignore")
     if os.path.islink(path) or not os.path.isfile(path):
         return False
-    text = open(path, encoding="utf-8-sig", errors="replace").read()
-    if re.search(r"(?m)^/?knihy/?[ \t]*$", text):
-        return True
-    with open(path, "a", encoding="utf-8", newline="\n") as f:
-        f.write(("" if text.endswith("\n") or not text else "\n") + GITIGNORE_KNIHY)
-    print(".gitignore: doplněno knihy/")
+    with open(path, encoding="utf-8-sig", errors="replace") as f:
+        text = f.read()
+    for slozka, popis in GITIGNORE_SLOZKY:
+        if re.search(rf"(?m)^/?{slozka}/?[ \t]*$", text):
+            continue
+        pridat = ("" if text.endswith("\n") or not text else "\n") + f"\n# {popis}\n{slozka}/\n"
+        with open(path, "a", encoding="utf-8", newline="\n") as f:
+            f.write(pridat)
+        text += pridat
+        print(f".gitignore: doplněno {slozka}/")
     return True
 
 
@@ -519,12 +527,12 @@ def main():
         if not os.path.lexists(out):
             copy(os.path.join(SKILL, "template", name), out)
     presunute, ponechane = [], []
-    if gitignore_knihy(dst):   # bez vyloučení z gitu by se desítky GB knih dostaly do historie
+    if gitignore_slozky(dst):   # bez vyloučení z gitu by se desítky GB knih dostaly do historie
         os.makedirs(os.path.join(dst, KNIHY), exist_ok=True)
         presunute, ponechane = presun_knihy(dst)
     else:
         print("POZOR: .gitignore chybí nebo je odkaz – knihy/ jsem nezaložil a knihy z pracovni/ nepřesunul. "
-              "Doplňte do .gitignore řádek knihy/ a spusťte aktualizaci znovu.")
+              "Doplňte do .gitignore řádky knihy/ a vystup/ a spusťte aktualizaci znovu.")
     with open(os.path.join(dst, ".skill_verze"), "w", encoding="utf-8") as f:   # SKILL.md podle něj nabídne aktualizaci
         f.write(open(os.path.join(SKILL, "VERZE"), encoding="utf-8").read())
     # .claude/ chrání sandbox Claude Code (zápis končí PermissionError): chyba nesmí shodit skript, ať je hotová
